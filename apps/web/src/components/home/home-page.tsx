@@ -6,11 +6,11 @@ import { HowItWorks } from "./how-it-works";
 
 export function HomePage() {
   return (
-    <main>
+    <main className="grid gap-y-24 pb-24 sm:gap-y-32 sm:pb-32 lg:gap-y-40 lg:pb-40">
       <div className="site-container">
         <section
           aria-labelledby="home-title"
-          className="grid items-center gap-9 py-9 sm:gap-12 sm:py-12 lg:grid-cols-2 lg:gap-12 lg:py-14"
+          className="grid items-center gap-9 pt-9 sm:gap-12 sm:pt-12 lg:grid-cols-2 lg:pt-14"
         >
           <div className="min-w-0">
             <h1

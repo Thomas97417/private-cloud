@@ -1,4 +1,5 @@
 import { ArrowDownToLine, FileUp, QrCode } from "lucide-react";
+import type { CSSProperties } from "react";
 import {
   MAX_TRANSFER_BYTES,
   MAX_TRANSFER_FILES,
@@ -7,6 +8,8 @@ import {
 
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
+import "./transfer-reveal.css";
+import { useTransferReveal } from "./use-transfer-reveal";
 
 // The outer markers follow the ribbon as it stretches beyond the content width.
 const steps = [
@@ -32,12 +35,11 @@ const steps = [
 ];
 
 export function HowItWorks() {
+  const { trackRef, reveal } = useTransferReveal();
+  const playing = Array.isArray(reveal);
+
   return (
-    <section
-      id="fonctionnement"
-      aria-labelledby="how-title"
-      className="pb-10 sm:pb-14"
-    >
+    <section id="fonctionnement" aria-labelledby="how-title">
       <div className="site-container">
         <h2
           id="how-title"
@@ -50,10 +52,14 @@ export function HowItWorks() {
         </h2>
       </div>
 
-      <div className="relative">
+      <div
+        ref={trackRef}
+        data-reveal={playing ? "playing" : reveal}
+        className="transfer-sequence relative"
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 hidden h-26 overflow-hidden md:block"
+          className="transfer-ribbon pointer-events-none absolute inset-x-0 top-0 hidden h-26 overflow-hidden md:block"
         >
           <img
             src="/images/transfer-ribbon.webp"
@@ -68,15 +74,22 @@ export function HowItWorks() {
 
         <div className="site-container">
           <ol className="relative grid md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, detail, markerOffset }) => (
+            {steps.map(({ icon: Icon, title, detail, markerOffset }, index) => (
               <li
                 key={title}
-                className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-4 pb-6 before:absolute before:inset-y-0 before:left-5 before:w-1 before:bg-[linear-gradient(90deg,#6a3bd1,#c8a9ff,#7242df)] last:pb-0 last:before:hidden md:block md:pb-0 md:before:hidden"
+                style={
+                  {
+                    "--step-index": index,
+                    "--ribbon-position": playing ? reveal[index] : undefined,
+                  } as CSSProperties
+                }
+                className="transfer-step relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-4 pb-6 before:absolute before:inset-y-0 before:left-5 before:w-1 before:bg-[linear-gradient(90deg,#6a3bd1,#c8a9ff,#7242df)] last:pb-0 last:before:hidden md:block md:pb-0 md:before:hidden"
               >
                 <div className="relative md:flex md:h-28 md:justify-center">
                   <span
+                    data-transfer-marker=""
                     className={cn(
-                      "grid size-11 shrink-0 place-items-center rounded-full border border-primary/30 bg-card text-primary shadow-sm",
+                      "transfer-step-reveal grid size-11 shrink-0 place-items-center rounded-full border border-primary/30 bg-card text-primary shadow-sm",
                       markerOffset,
                     )}
                   >
@@ -88,7 +101,7 @@ export function HowItWorks() {
                   </span>
                 </div>
 
-                <div className="min-w-0 md:px-2 md:text-center">
+                <div className="transfer-step-reveal min-w-0 md:px-2 md:text-center">
                   <h3 className="text-lg font-semibold tracking-tight">
                     {title}
                   </h3>
