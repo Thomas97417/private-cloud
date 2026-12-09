@@ -2,14 +2,14 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "my-better-t-app",
+      "name": "private-cloud",
       "dependencies": {
-        "@my-better-t-app/env": "workspace:*",
+        "@private-cloud/env": "workspace:*",
         "dotenv": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@my-better-t-app/config": "workspace:*",
+        "@private-cloud/config": "workspace:*",
         "turbo": "^2.6.3",
         "typescript": "catalog:",
       },
@@ -21,8 +21,8 @@
         "@convex-dev/better-auth": "catalog:",
         "@convex-dev/r2": "^0.9.1",
         "@convex-dev/react-query": "^0.1.0",
-        "@my-better-t-app/backend": "workspace:*",
-        "@my-better-t-app/env": "workspace:*",
+        "@private-cloud/backend": "workspace:*",
+        "@private-cloud/env": "workspace:*",
         "@tailwindcss/vite": "^4.1.8",
         "@tanstack/react-form": "^1.28.0",
         "@tanstack/react-query": "^5.80.6",
@@ -50,7 +50,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@my-better-t-app/config": "workspace:*",
+        "@private-cloud/config": "workspace:*",
         "@tanstack/react-router-devtools": "^1.141.1",
         "@testing-library/dom": "^10.4.0",
         "@testing-library/react": "^16.2.0",
@@ -64,11 +64,12 @@
       },
     },
     "packages/backend": {
-      "name": "@my-better-t-app/backend",
+      "name": "@private-cloud/backend",
       "version": "1.0.0",
       "dependencies": {
         "@convex-dev/better-auth": "catalog:",
         "@convex-dev/r2": "^0.9.1",
+        "@convex-dev/rate-limiter": "^0.3.2",
         "@convex-dev/resend": "^0.2.3",
         "@react-email/components": "^1.0.8",
         "@react-email/render": "^2.0.4",
@@ -82,17 +83,18 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@my-better-t-app/config": "workspace:*",
+        "@private-cloud/config": "workspace:*",
         "@types/node": "^24.3.0",
+        "@types/react": "19.2.7",
         "typescript": "catalog:",
       },
     },
     "packages/config": {
-      "name": "@my-better-t-app/config",
+      "name": "@private-cloud/config",
       "version": "0.0.0",
     },
     "packages/env": {
-      "name": "@my-better-t-app/env",
+      "name": "@private-cloud/env",
       "version": "0.0.0",
       "dependencies": {
         "@t3-oss/env-core": "^0.13.1",
@@ -100,7 +102,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@my-better-t-app/config": "workspace:*",
+        "@private-cloud/config": "workspace:*",
         "typescript": "catalog:",
       },
     },
@@ -398,11 +400,11 @@
 
     "@mswjs/interceptors": ["@mswjs/interceptors@0.41.3", "", { "dependencies": { "@open-draft/deferred-promise": "^2.2.0", "@open-draft/logger": "^0.3.0", "@open-draft/until": "^2.0.0", "is-node-process": "^1.2.0", "outvariant": "^1.4.3", "strict-event-emitter": "^0.5.1" } }, "sha512-cXu86tF4VQVfwz8W1SPbhoRyHJkti6mjH/XJIxp40jhO4j2k1m4KYrEykxqWPkFF3vrK4rgQppBh//AwyGSXPA=="],
 
-    "@my-better-t-app/backend": ["@my-better-t-app/backend@workspace:packages/backend"],
+    "@private-cloud/backend": ["@private-cloud/backend@workspace:packages/backend"],
 
-    "@my-better-t-app/config": ["@my-better-t-app/config@workspace:packages/config"],
+    "@private-cloud/config": ["@private-cloud/config@workspace:packages/config"],
 
-    "@my-better-t-app/env": ["@my-better-t-app/env@workspace:packages/env"],
+    "@private-cloud/env": ["@private-cloud/env@workspace:packages/env"],
 
     "@noble/ciphers": ["@noble/ciphers@2.1.1", "", {}, "sha512-bysYuiVfhxNJuldNXlFEitTVdNnYUc+XNJZd7Qm2a5j1vZHgY+fazadNFWFaMK/2vye0JVlxV3gHmC0WDfAOQw=="],
 

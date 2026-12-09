@@ -12,8 +12,8 @@
     "@convex-dev/better-auth": "catalog:",
     "@convex-dev/r2": "^0.9.1",
     "@convex-dev/react-query": "^0.1.0",
-    "@my-better-t-app/backend": "workspace:*",
-    "@my-better-t-app/env": "workspace:*",
+    "@private-cloud/backend": "workspace:*",
+    "@private-cloud/env": "workspace:*",
     "@tailwindcss/vite": "^4.1.8",
     "@tanstack/react-form": "^1.28.0",
     "@tanstack/react-query": "^5.80.6",
@@ -41,7 +41,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@my-better-t-app/config": "workspace:*",
+    "@private-cloud/config": "workspace:*",
     "@tanstack/react-router-devtools": "^1.141.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",

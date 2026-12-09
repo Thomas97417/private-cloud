@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { api } from "@my-better-t-app/backend/convex/_generated/api";
+import { api } from "@private-cloud/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { Loader2, Camera, User } from "lucide-react";

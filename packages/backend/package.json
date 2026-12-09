@@ -1,5 +1,5 @@
 {
-  "name": "@my-better-t-app/backend",
+  "name": "@private-cloud/backend",
   "version": "1.0.0",
   "description": "",
   "license": "ISC",
@@ -25,9 +25,9 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@my-better-t-app/config": "workspace:*",
+    "@private-cloud/config": "workspace:*",
     "@types/node": "^24.3.0",
-    "@types/react": "19,2,7",
+    "@types/react": "19.2.7",
     "typescript": "catalog:"
   }
 }

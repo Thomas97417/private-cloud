@@ -1,5 +1,5 @@
 {
-  "name": "my-better-t-app",
+  "name": "private-cloud",
   "private": true,
   "workspaces": {
     "packages": [
@@ -22,16 +22,16 @@
     "check-types": "turbo check-types",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
-    "dev:server": "turbo -F @my-better-t-app/backend dev",
-    "dev:setup": "turbo -F @my-better-t-app/backend dev:setup"
+    "dev:server": "turbo -F @private-cloud/backend dev",
+    "dev:setup": "turbo -F @private-cloud/backend dev:setup"
   },
   "dependencies": {
-    "@my-better-t-app/env": "workspace:*",
+    "@private-cloud/env": "workspace:*",
     "dotenv": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@my-better-t-app/config": "workspace:*",
+    "@private-cloud/config": "workspace:*",
     "turbo": "^2.6.3",
     "typescript": "catalog:"
   },

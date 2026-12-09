@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { api } from "@my-better-t-app/backend/convex/_generated/api";
+import { api } from "@private-cloud/backend/convex/_generated/api";
 import { useMutation, usePaginatedQuery } from "convex/react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
