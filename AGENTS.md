@@ -9,6 +9,7 @@
 ## Stack et interface
 
 - Utiliser TanStack Start pour les routes et le rendu de l’application, et Convex pour les données et les opérations du backend.
+- Utiliser Bun pour installer les dépendances et lancer les scripts du monorepo. Utiliser Vite pour le serveur de développement et la compilation de `apps/web`.
 - Privilégier les classes utilitaires Tailwind CSS et les tokens du thème existant pour les styles.
 - Privilégier les composants shadcn/ui. Réutiliser les composants présents dans `apps/web/src/components/ui` et consulter le catalogue shadcn/ui lorsqu’il manque un composant adapté.
 
