@@ -29,8 +29,8 @@ export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     defaultPreload: "intent",
+    scrollRestoration: true,
     defaultPendingComponent: () => <Loader />,
-    defaultNotFoundComponent: () => <div>Not Found</div>,
     context: { queryClient, convexQueryClient },
   });
 

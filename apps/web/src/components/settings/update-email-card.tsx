@@ -1,117 +1,128 @@
-import { Input } from "@/components/ui/input";
-
-import {
-  SettingsCard,
-  SettingsCardContent,
-  SettingsCardFooter,
-  SettingsCardHeader,
-} from "./settings-card";
-import { Label } from "../ui/label";
 import { useForm } from "@tanstack/react-form";
-import { authClient } from "@/lib/auth-client";
+import { useState } from "react";
 import { toast } from "sonner";
 import z from "zod";
-import { Button } from "../ui/button";
-import { Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 
-export default function UpdateEmailCard({ email }: { email: string }) {
-  const { data: accounts } = useQuery({
-    queryKey: ["accounts"],
-    queryFn: async () => {
-      const { data } = await authClient.listAccounts();
-      return data;
-    },
-  });
-  const isSocialOnly =
-    accounts !== undefined &&
-    accounts !== null &&
-    !accounts.some((account) => account.providerId === "credential");
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { authClient } from "@/lib/auth-client";
+import { SettingRow } from "./settings-card";
 
+export default function UpdateEmailCard({
+  email,
+  hasPassword,
+}: {
+  email: string;
+  hasPassword: boolean | undefined;
+}) {
+  const [pendingEmail, setPendingEmail] = useState<string>();
   const form = useForm({
     defaultValues: { newEmail: email },
-    onSubmit: async ({ value }) => {
-      await authClient.changeEmail(
-        { newEmail: value.newEmail },
-        {
-          onSuccess: () => {
-            toast.success("Email updated successfully.");
-          },
-          onError: (error) => {
-            toast.error(error.error.message);
-          },
-        },
-      );
-    },
     validators: {
       onSubmit: z.object({
-        newEmail: z.string().email("Invalid email address"),
+        newEmail: z.email("Saisissez une adresse e-mail valide."),
       }),
     },
+    onSubmit: async ({ value }) => {
+      const { error } = await authClient.changeEmail({
+        newEmail: value.newEmail,
+        callbackURL: "/settings",
+      });
+      if (error) {
+        toast.error(
+          error.status === 422
+            ? "Cette adresse est déjà utilisée."
+            : "Impossible de modifier l’adresse. Réessayez.",
+        );
+        return;
+      }
+      setPendingEmail(value.newEmail);
+      form.reset({ newEmail: email });
+      toast.success("Lien de confirmation envoyé.");
+    },
   });
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        form.handleSubmit();
-      }}
+    <SettingRow
+      title="Adresse e-mail"
+      description="Adresse utilisée pour vous connecter à Private Cloud."
     >
-      <SettingsCard>
-        <SettingsCardContent>
-          <SettingsCardHeader
-            title="Email Address"
-            description="The email address associated with your account."
-          />
-          <form.Field
-            name="newEmail"
-            children={(field) => (
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="newEmail">Email</Label>
-                <Input
-                  id="newEmail"
-                  autoComplete="off"
-                  required
-                  disabled={isSocialOnly}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  className="w-80 bg-transparent"
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          />
-        </SettingsCardContent>
-        <SettingsCardFooter>
-          <p className="text-sm text-muted-foreground">
-            {isSocialOnly
-              ? "Email is managed by your social login provider."
-              : "Please enter a valid email address."}
-          </p>
+      {hasPassword === undefined ? (
+        <div role="status">
+          <span className="sr-only">Chargement du mode de connexion…</span>
+          <Skeleton className="h-11 w-full" />
+        </div>
+      ) : hasPassword ? (
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        >
+          <form.Field name="newEmail">
+            {(field) => {
+              const error = field.state.meta.errors[0]?.message;
+              return (
+                <div>
+                  <Input
+                    type="email"
+                    name="newEmail"
+                    aria-label="Adresse e-mail"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "email-error" : undefined}
+                    autoComplete="email"
+                    required
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                  {error && (
+                    <p
+                      id="email-error"
+                      role="alert"
+                      className="mt-2 text-sm text-destructive"
+                    >
+                      {error}
+                    </p>
+                  )}
+                </div>
+              );
+            }}
+          </form.Field>
+          {pendingEmail && pendingEmail !== email && (
+            <p
+              role="status"
+              className="text-sm break-words text-accent-foreground"
+            >
+              Un lien de confirmation a été envoyé à {pendingEmail}.
+            </p>
+          )}
           <form.Subscribe>
             {(state) => (
               <Button
                 type="submit"
                 size="sm"
                 disabled={
-                  isSocialOnly || !state.canSubmit || state.isSubmitting
+                  state.values.newEmail.toLowerCase() === email.toLowerCase() ||
+                  !state.canSubmit ||
+                  state.isSubmitting
                 }
               >
-                {state.isSubmitting ? (
-                  <Loader2 className="animate-spin size-4" />
-                ) : (
-                  "Save"
-                )}
+                {state.isSubmitting ? "Envoi…" : "Modifier l’adresse"}
               </Button>
             )}
           </form.Subscribe>
-        </SettingsCardFooter>
-      </SettingsCard>
-    </form>
+        </form>
+      ) : (
+        <div className="rounded-lg bg-muted/65 p-3.5">
+          <p className="text-sm font-medium break-words">{email}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Cette adresse est gérée par votre fournisseur de connexion.
+          </p>
+        </div>
+      )}
+    </SettingRow>
   );
 }

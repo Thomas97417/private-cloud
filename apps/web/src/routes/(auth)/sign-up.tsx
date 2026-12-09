@@ -1,24 +1,25 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import SignUpForm from "@/components/sign-up-form";
+
+import SignUpForm from "@/components/auth/sign-up-form";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
-  head: () => ({
-    meta: [
-      { title: "Sign Up — Toma Stack" },
-      {
-        name: "description",
-        content: "Create a new Toma Stack account.",
-      },
-    ],
+  validateSearch: (search: Record<string, unknown>): { next?: "settings" } => ({
+    next: search.next === "settings" ? search.next : undefined,
   }),
-  beforeLoad: async ({ context }) => {
+  head: () => ({ meta: [{ title: "Créer un compte — Private Cloud" }] }),
+  beforeLoad: ({ context, search }) => {
     if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
+      throw redirect({
+        to: search.next === "settings" ? "/settings" : "/upload",
+      });
     }
   },
-  component: RouteComponent,
+  component: SignUpRoute,
 });
 
-function RouteComponent() {
-  return <SignUpForm />;
+function SignUpRoute() {
+  const { next } = Route.useSearch();
+  return (
+    <SignUpForm returnTo={next === "settings" ? "/settings" : "/upload"} />
+  );
 }

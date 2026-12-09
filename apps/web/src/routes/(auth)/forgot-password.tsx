@@ -1,24 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import ForgotPasswordForm from "@/components/forgot-password-form";
+
+import { EmailLinkForm } from "@/components/auth/email-link-form";
 
 export const Route = createFileRoute("/(auth)/forgot-password")({
-  head: () => ({
-    meta: [
-      { title: "Forgot Password — Toma Stack" },
-      {
-        name: "description",
-        content: "Reset your Toma Stack account password.",
-      },
-    ],
-  }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
+  head: () => ({ meta: [{ title: "Mot de passe oublié — Private Cloud" }] }),
+  beforeLoad: ({ context }) => {
+    if (context.isAuthenticated) throw redirect({ to: "/upload" });
   },
-  component: RouteComponent,
+  component: () => <EmailLinkForm kind="reset" />,
 });
-
-function RouteComponent() {
-  return <ForgotPasswordForm />;
-}

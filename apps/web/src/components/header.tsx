@@ -1,51 +1,75 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Authenticated, Unauthenticated } from "convex/react";
-import { ArrowLeftRight } from "lucide-react";
+import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 
-import UserMenu from "./user-menu";
+import { Brand } from "./brand";
 import { ModeToggle } from "./mode-toggle";
 import { buttonVariants } from "./ui/button";
+import UserMenu from "./user-menu";
 
-const linkStyles =
-  "text-sm text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground [&.active]:font-medium";
+const navLink =
+  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.active]:bg-accent [&.active]:text-accent-foreground";
 
 export default function Header() {
-  const receiving = useRouterState({ select: (state) => state.location.pathname === "/t" });
+  const receiving = useRouterState({
+    select: (state) => state.location.pathname === "/t",
+  });
+  const { isAuthenticated } = useRouteContext({ from: "__root__" });
 
   return (
-    <header lang="fr" className="border-b bg-card">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight">
-            <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <ArrowLeftRight aria-hidden="true" className="size-4" />
-            </span>
-            Private Cloud
-          </Link>
+    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
+      <div className="site-container flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5 lg:h-[4.5rem]">
+        <Brand />
+        <div className="hidden md:block">
           {!receiving && (
-            <nav aria-label="Navigation principale" className="hidden items-center gap-4 sm:flex">
-              <Authenticated>
-                <Link to="/upload" className={linkStyles}>Envoyer</Link>
-                <Link to="/dashboard" className={linkStyles}>Tableau de bord</Link>
-                <Link to="/settings" className={linkStyles}>Paramètres</Link>
-              </Authenticated>
+            <nav
+              aria-label="Navigation principale"
+              className="flex items-center gap-1"
+            >
+              <Link
+                to="/"
+                activeOptions={{ exact: true, includeHash: true }}
+                className={navLink}
+              >
+                Accueil
+              </Link>
+              <Link to="/upload" className={navLink}>
+                Envoyer
+              </Link>
+              {isAuthenticated ? (
+                <Link to="/settings" className={navLink}>
+                  Paramètres
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  hash="fonctionnement"
+                  activeOptions={{ exact: true, includeHash: true }}
+                  className={navLink}
+                >
+                  Comment ça marche
+                </Link>
+              )}
             </nav>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
           <ModeToggle />
-          {!receiving && (
-            <>
-              <Authenticated>
-                <UserMenu />
-              </Authenticated>
-              <Unauthenticated>
-                <Link to="/sign-in" className={buttonVariants({ variant: "outline" })}>
-                  Connexion
-                </Link>
-              </Unauthenticated>
-            </>
-          )}
+          {!receiving &&
+            (isAuthenticated ? (
+              <UserMenu />
+            ) : (
+              <Link
+                to="/sign-in"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "gap-2 px-3",
+                })}
+              >
+                Connexion{" "}
+                <ArrowUpRight aria-hidden="true" className="hidden sm:block" />
+              </Link>
+            ))}
         </div>
       </div>
     </header>

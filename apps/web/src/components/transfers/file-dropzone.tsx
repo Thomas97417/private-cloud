@@ -1,9 +1,15 @@
-import { Upload } from "lucide-react";
+import { FilePlus2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-export function FileDropzone({ onSelect }: { onSelect: (files: File[]) => void }) {
+export function FileDropzone({
+  onSelect,
+  hasFiles,
+}: {
+  onSelect: (files: File[]) => void;
+  hasFiles: boolean;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -23,8 +29,10 @@ export function FileDropzone({ onSelect }: { onSelect: (files: File[]) => void }
       <button
         type="button"
         className={cn(
-          "flex w-full cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-input bg-muted/40 px-4 py-9 text-center transition-colors hover:border-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          dragging && "border-primary bg-primary/10",
+          "group flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-primary/45 bg-accent/40 px-4 py-6 text-center transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          !hasFiles && "min-h-54 sm:min-h-65",
+          hasFiles && "flex-row gap-3 text-left",
+          dragging && "border-primary bg-accent",
         )}
         onClick={() => input.current?.click()}
         onDragOver={(event) => {
@@ -39,12 +47,30 @@ export function FileDropzone({ onSelect }: { onSelect: (files: File[]) => void }
           onSelect(Array.from(event.dataTransfer.files));
         }}
       >
-        <span className="pointer-events-none grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-          <Upload aria-hidden="true" className="size-5" />
+        <span
+          className={cn(
+            "pointer-events-none grid shrink-0 place-items-center rounded-xl border border-primary/14 bg-card text-primary shadow-sm transition-transform motion-safe:group-hover:-translate-y-0.5",
+            hasFiles ? "size-9" : "size-14",
+          )}
+        >
+          <FilePlus2
+            aria-hidden="true"
+            className={hasFiles ? "size-4.5" : "size-6"}
+            strokeWidth={1.7}
+          />
         </span>
         <span className="pointer-events-none">
-          <span className="block text-sm font-semibold">Choisir des fichiers</span>
-          <span className="mt-1 block text-xs text-muted-foreground">ou les déposer ici</span>
+          <span
+            className={cn(
+              "block font-semibold tracking-tight",
+              hasFiles ? "text-sm" : "text-lg",
+            )}
+          >
+            {hasFiles ? "Ajouter des fichiers" : "Choisir des fichiers"}
+          </span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            ou les déposer ici
+          </span>
         </span>
       </button>
     </>
