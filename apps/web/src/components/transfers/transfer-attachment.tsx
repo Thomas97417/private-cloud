@@ -21,6 +21,7 @@ interface TransferAttachmentProps {
   state?: ComponentProps<typeof Attachment>["state"];
   file?: File;
   action?: ReactNode;
+  wrapName?: boolean;
 }
 
 export function TransferAttachment({
@@ -29,12 +30,16 @@ export function TransferAttachment({
   state,
   file,
   action,
+  wrapName = false,
 }: TransferAttachmentProps) {
   return (
     <Attachment state={state} className="w-full flex-nowrap rounded-xl">
       <FileMedia file={file} />
       <AttachmentContent>
-        <AttachmentTitle title={name} className="text-sm">
+        <AttachmentTitle
+          title={name}
+          className={wrapName ? "wrap-anywhere text-sm whitespace-normal" : "text-sm"}
+        >
           {name}
         </AttachmentTitle>
         <AttachmentDescription>{description}</AttachmentDescription>
