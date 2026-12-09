@@ -5,7 +5,12 @@ export const UPLOAD_PART_BYTES = 16 * 1024 * 1024;
 export const PARALLEL_UPLOAD_PARTS = 3;
 export const TRANSFER_LIFETIME_MS = 2 * 60 * 60 * 1000;
 
-export const SHARE_TOKEN_PATTERN = /^[0-9a-f]{48}$/;
+export const LEGACY_SHARE_TOKEN_PATTERN = /^[0-9a-f]{48}$/;
+export const SIGNED_SHARE_TOKEN_PATTERN = /^v1\.([a-zA-Z0-9_-]{1,64})\.([0-9a-f]{64})$/;
+
+export function isShareToken(token: string) {
+  return LEGACY_SHARE_TOKEN_PATTERN.test(token) || SIGNED_SHARE_TOKEN_PATTERN.test(token);
+}
 
 export interface TransferFile {
   name: string;

@@ -14,6 +14,12 @@ export function formatExpiry(expiresAt: number) {
   return timeFormat.format(expiresAt);
 }
 
+export function transferUrl(token: string) {
+  const url = new URL("/t", window.location.origin);
+  url.hash = token;
+  return url.href;
+}
+
 export function transferError(error: unknown, fallback: string) {
   return error instanceof ConvexError && typeof error.data === "string" ? error.data : fallback;
 }

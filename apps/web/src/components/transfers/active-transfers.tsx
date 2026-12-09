@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AttachmentAction } from "@/components/ui/attachment";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatExpiry, transferError } from "@/lib/transfer-format";
+import { ActiveTransferShare } from "./active-transfer-share";
 import { TransferAttachment } from "./transfer-attachment";
 
 export function ActiveTransfers({
@@ -51,38 +52,37 @@ export function ActiveTransfers({
         )}
       </div>
       {transfers === undefined ? (
-        <div role="status" className="grid gap-2 sm:grid-cols-2">
+        <div role="status" className="grid gap-2 md:grid-cols-2">
           <span className="sr-only">Chargement des transferts actifs…</span>
           <Skeleton className="h-15 w-full rounded-xl" />
           <Skeleton className="h-15 w-full rounded-xl" />
         </div>
       ) : remaining.length > 0 ? (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2 md:grid-cols-2">
           {remaining.map(({ id, name, count, expiresAt }) => (
             <li key={id} className="min-w-0">
               <TransferAttachment
                 name={name}
                 description={`${count} fichier${count === 1 ? "" : "s"} · Expire à ${formatExpiry(expiresAt)}`}
                 action={
-                  <AttachmentAction
-                    type="button"
-                    size="sm"
-                    className="text-muted-foreground hover:text-destructive"
-                    disabled={revoking !== undefined}
-                    onClick={() => void remove(id)}
-                    aria-label={`Révoquer le transfert ${name}`}
-                    title="Révoquer le lien"
-                  >
-                    {revoking === id ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="motion-safe:animate-spin"
-                      />
-                    ) : (
-                      <X aria-hidden="true" />
-                    )}
-                    <span className="hidden min-[420px]:inline">Révoquer</span>
-                  </AttachmentAction>
+                  <div className="flex items-center gap-1">
+                    <ActiveTransferShare id={id} name={name} />
+                    <AttachmentAction
+                      type="button"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-destructive"
+                      disabled={revoking !== undefined}
+                      onClick={() => void remove(id)}
+                      aria-label={`Révoquer le transfert ${name}`}
+                      title="Révoquer le lien"
+                    >
+                      {revoking === id ? (
+                        <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
+                      ) : (
+                        <X aria-hidden="true" />
+                      )}
+                    </AttachmentAction>
+                  </div>
                 }
               />
             </li>

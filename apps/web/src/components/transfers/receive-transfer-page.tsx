@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { api } from "@private-cloud/backend/convex/_generated/api";
 import {
-  SHARE_TOKEN_PATTERN,
+  isShareToken,
   type SharedTransfer,
 } from "@private-cloud/backend/shared/transfers";
 import { useAction } from "convex/react";
@@ -42,7 +42,7 @@ export function ReceiveTransferPage() {
     async function load() {
       const current = ++request;
       const token = window.location.hash.slice(1);
-      if (!SHARE_TOKEN_PATTERN.test(token)) {
+      if (!isShareToken(token)) {
         setView({ kind: "unavailable" });
         return;
       }

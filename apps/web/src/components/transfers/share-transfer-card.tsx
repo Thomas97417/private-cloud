@@ -1,23 +1,12 @@
-import {
-  Check,
-  CircleCheck,
-  Clock3,
-  Copy,
-  Plus,
-  Share2,
-  X,
-} from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
-import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { CircleCheck, Clock3, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { useExpired } from "@/hooks/use-expired";
 import type { FileProgress, SentTransfer } from "@/hooks/use-transfer-upload";
 import { formatExpiry } from "@/lib/transfer-format";
 import { TransferAttachments } from "./transfer-attachments";
+import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 
 interface ShareTransferCardProps {
   transfer: SentTransfer;
@@ -38,33 +27,7 @@ export function ShareTransferCard({
   onRevoke,
   onNewTransfer,
 }: ShareTransferCardProps) {
-  const input = useRef<HTMLInputElement>(null);
-  const [copied, setCopied] = useState(false);
   const expired = useExpired(transfer.expiresAt);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(transfer.url);
-      setCopied(true);
-      toast.success("Lien copié.");
-    } catch {
-      input.current?.focus();
-      input.current?.select();
-      toast.info("Le lien est sélectionné. Copiez-le depuis le champ.");
-    }
-  }
-
-  async function share() {
-    try {
-      await navigator.share({
-        title: "Transfert de fichiers",
-        url: transfer.url,
-      });
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError"))
-        await copy();
-    }
-  }
 
   return (
     <Card className="gap-0 rounded-[1.65rem] py-0 sm:py-0">
@@ -98,43 +61,12 @@ export function ShareTransferCard({
               : "Ouvrez le lien ou scannez le QR code sur l’autre appareil pour télécharger sans compte."}
           </p>
           {!expired && (
-            <div className="mt-4 space-y-3">
-              <Input
-                ref={input}
-                value={transfer.url}
-                readOnly
-                aria-label="Lien de transfert"
-                className="bg-card"
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={copy}>
-                  {copied ? (
-                    <Check aria-hidden="true" />
-                  ) : (
-                    <Copy aria-hidden="true" />
-                  )}
-                  {copied ? "Lien copié" : "Copier le lien"}
-                </Button>
-                {typeof navigator !== "undefined" &&
-                  typeof navigator.share === "function" && (
-                    <Button type="button" variant="outline" onClick={share}>
-                      <Share2 aria-hidden="true" /> Partager
-                    </Button>
-                  )}
-              </div>
+            <div className="mt-4">
+              <TransferShareControls key={transfer.url} url={transfer.url} />
             </div>
           )}
         </div>
-        {!expired && (
-          <div className="w-fit rounded-xl border border-input bg-white p-2 justify-self-center">
-            <QRCodeSVG
-              value={transfer.url}
-              size={136}
-              marginSize={4}
-              title="QR code du transfert"
-            />
-          </div>
-        )}
+        {!expired && <TransferQrCode url={transfer.url} />}
       </CardContent>
 
       <CardContent className="space-y-3 border-t py-4 sm:py-5">

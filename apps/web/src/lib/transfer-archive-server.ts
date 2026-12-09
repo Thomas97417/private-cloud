@@ -1,5 +1,5 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
-import { SHARE_TOKEN_PATTERN } from "@private-cloud/backend/shared/transfers";
+import { isShareToken } from "@private-cloud/backend/shared/transfers";
 import { env } from "@private-cloud/env/web";
 import { makeZip, predictLength } from "client-zip";
 import { ConvexHttpClient } from "convex/browser";
@@ -103,7 +103,7 @@ async function readToken(request: Request) {
     reader.releaseLock();
   }
   const token = new URLSearchParams(form + decoder.decode()).get("token");
-  return token && SHARE_TOKEN_PATTERN.test(token) ? token : null;
+  return token && isShareToken(token) ? token : null;
 }
 
 function archiveError(kind: "unavailable" | "failed") {

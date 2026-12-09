@@ -4,7 +4,7 @@ import { useAction, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useRef, useState } from "react";
 
-import { transferError } from "@/lib/transfer-format";
+import { transferError, transferUrl } from "@/lib/transfer-format";
 import {
   makeShareToken,
   uploadFiles,
@@ -46,6 +46,7 @@ export function useTransferUpload() {
   const create = useMutation(api.transfers.create);
   const getUrls = useAction(api.transferUploads.getUrls);
   const finish = useAction(api.transferUploads.finish);
+  const share = useAction(api.transferDownloads.share);
   const revoke = useMutation(api.transfers.revoke);
   const draft = useRef<Draft | null>(null);
   const active = useRef<ActiveUpload | null>(null);
@@ -103,9 +104,11 @@ export function useTransferUpload() {
       setPhase("processing");
       const expiresAt = await finish({ transferId });
       signal.throwIfAborted();
-      const url = new URL("/t", window.location.origin);
-      url.hash = current.token;
-      setResult({ id: transferId, url: url.href, expiresAt });
+      const { token } = await share({ transferId }).catch(() => ({
+        token: current.token,
+      }));
+      signal.throwIfAborted();
+      setResult({ id: transferId, url: transferUrl(token), expiresAt });
       setPhase("ready");
     } catch (failure) {
       if (signal.aborted) return;

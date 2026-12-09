@@ -19,6 +19,10 @@ function isDraft(transfer: Doc<"transfers">) {
   return transfer.state === "draft" && transfer.expiresAt > Date.now();
 }
 
+function shareable(transfer: Doc<"transfers"> | null) {
+  return transfer?.state === "ready" && transfer.expiresAt > Date.now() ? transfer : null;
+}
+
 export const getForFinalization = internalQuery({
   args: { transferId: v.id("transfers") },
   handler: async (ctx, { transferId }) => {
@@ -79,6 +83,15 @@ export const publish = internalMutation({
   },
 });
 
+export const getShareExpiry = internalQuery({
+  args: { transferId: v.id("transfers") },
+  handler: async (ctx, { transferId }) => {
+    const transfer = shareable(await ownedTransfer(ctx, transferId));
+    if (!transfer) throw new ConvexError("Ce transfert est indisponible.");
+    return transfer.expiresAt;
+  },
+});
+
 export const findShared = internalQuery({
   args: { shareHash: v.string() },
   handler: async (ctx, { shareHash }) => {
@@ -86,7 +99,14 @@ export const findShared = internalQuery({
       .query("transfers")
       .withIndex("by_share_hash", (q) => q.eq("shareHash", shareHash))
       .unique();
-    if (transfer?.state !== "ready" || transfer.expiresAt <= Date.now()) return null;
-    return transfer;
+    return shareable(transfer);
+  },
+});
+
+export const findSharedById = internalQuery({
+  args: { transferId: v.string() },
+  handler: async (ctx, { transferId }) => {
+    const id = ctx.db.normalizeId("transfers", transferId);
+    return id ? shareable(await ctx.db.get(id)) : null;
   },
 });
