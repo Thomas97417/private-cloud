@@ -30,6 +30,8 @@ VITE_CONVEX_SITE_URL=https://ton-deploiement.convex.site
 
 L’URL en `.cloud` sert au client Convex et celle en `.site` aux routes HTTP de l’authentification. Copier les URL complètes affichées, y compris leur suffixe régional. Garder les secrets dans **Settings → Environment Variables** du déploiement Convex. Les variables `VITE_*` sont accessibles au navigateur. [Variables d’environnement Convex](https://docs.convex.dev/production/environment-variables)
 
+Les pages `/terms` et `/privacy` affichent les coordonnées publiques de l’exploitant. Les variables frontend `VITE_LEGAL_OPERATOR` et `VITE_LEGAL_CONTACT_EMAIL` définissent son nom et son adresse e-mail de contact pour chaque déploiement.
+
 ### 3. Configurer la connexion et les emails
 
 Renseigner les variables d’authentification sur le déploiement **Development**. Les fonctions Convex lisent les valeurs de ce déploiement. Le script ci-dessous s’exécute depuis la racine du clone.

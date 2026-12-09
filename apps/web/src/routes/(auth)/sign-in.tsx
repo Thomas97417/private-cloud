@@ -1,28 +1,30 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import SignInForm from "@/components/sign-in-form";
+
+import SignInForm from "@/components/auth/sign-in-form";
 
 export const Route = createFileRoute("/(auth)/sign-in")({
-  validateSearch: (search: Record<string, unknown>): { next?: "upload" } => ({
-    next: search.next === "upload" ? "upload" : undefined,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { next?: "upload" | "settings" } => ({
+    next:
+      search.next === "settings" || search.next === "upload"
+        ? search.next
+        : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Sign In — Toma Stack" },
-      {
-        name: "description",
-        content: "Sign in to your Toma Stack account.",
-      },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Connexion — Private Cloud" }] }),
   beforeLoad: ({ context, search }) => {
     if (context.isAuthenticated) {
-      throw redirect({ to: search.next === "upload" ? "/upload" : "/dashboard" });
+      throw redirect({
+        to: search.next === "settings" ? "/settings" : "/upload",
+      });
     }
   },
-  component: RouteComponent,
+  component: SignInRoute,
 });
 
-function RouteComponent() {
+function SignInRoute() {
   const { next } = Route.useSearch();
-  return <SignInForm returnTo={next === "upload" ? "/upload" : "/dashboard"} />;
+  return (
+    <SignInForm returnTo={next === "settings" ? "/settings" : "/upload"} />
+  );
 }

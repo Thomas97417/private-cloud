@@ -1,17 +1,11 @@
-import { authClient } from "@/lib/auth-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "../ui/button";
-import { Loader2, Monitor, Smartphone, Globe, X, LogOut } from "lucide-react";
+import { Loader2, LogOut, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "@tanstack/react-router";
-import {
-  SettingsCard,
-  SettingsCardContent,
-  SettingsCardFooter,
-  SettingsCardHeader,
-} from "./settings-card";
-import { Skeleton } from "../ui/skeleton";
+import { toast } from "sonner";
+
+import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,226 +14,217 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+import { SettingsCard } from "./settings-card";
+
+const sessionDate = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function browserName(userAgent: string) {
+  if (/firefox|fxios/i.test(userAgent)) return "Firefox";
+  if (/edg/i.test(userAgent)) return "Edge";
+  if (/opera|opr/i.test(userAgent)) return "Opera";
+  if (/chrome|crios/i.test(userAgent)) return "Chrome";
+  if (/safari/i.test(userAgent)) return "Safari";
+  return "Navigateur inconnu";
+}
 
 export default function SessionsCard() {
   const queryClient = useQueryClient();
-  const [revokingId, setRevokingId] = useState<string | null>(null);
-  const [revokingAll, setRevokingAll] = useState(false);
-  const router = useRouter();
-
-  const { data: sessions, isLoading } = useQuery({
+  const [pending, setPending] = useState<string>();
+  const sessions = useQuery({
     queryKey: ["sessions"],
     queryFn: async () => {
-      const { data } = await authClient.listSessions();
+      const { data, error } = await authClient.listSessions();
+      if (error) throw error;
       return data;
     },
   });
-
-  const { data: currentSession } = useQuery({
+  const current = useQuery({
     queryKey: ["current-session"],
     queryFn: async () => {
-      const { data } = await authClient.getSession();
-      return data;
+      const { data, error } = await authClient.getSession();
+      if (error) throw error;
+      return data?.session.id;
     },
   });
+  const otherSessions =
+    sessions.data?.filter((session) => session.id !== current.data) ?? [];
 
-  const currentSessionId = currentSession?.session?.id;
-
-  async function revokeSession(sessionId: string, sessionToken: string) {
-    const isCurrent = sessionId === currentSessionId;
-    setRevokingId(sessionToken);
-    await authClient.revokeSession(
-      { token: sessionToken },
-      {
-        onSuccess: () => {
-          if (isCurrent) {
-            router.navigate({ to: "/" });
-            return;
-          }
-          toast.success("Session revoked.");
-          queryClient.invalidateQueries({ queryKey: ["sessions"] });
-        },
-        onError: (error) => {
-          toast.error(error.error.message);
-        },
-      },
-    );
-    setRevokingId(null);
-  }
-
-  async function revokeOtherSessions() {
-    setRevokingAll(true);
-    const { error } = await authClient.revokeOtherSessions();
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("All other sessions revoked.");
-      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  async function revoke(token?: string, currentSession = false) {
+    setPending(token ?? "others");
+    try {
+      const { error } = token
+        ? await authClient.revokeSession({ token })
+        : await authClient.revokeOtherSessions();
+      if (error) throw error;
+      if (currentSession) {
+        window.location.assign("/");
+        return;
+      }
+      toast.success(
+        token ? "Appareil déconnecté." : "Autres appareils déconnectés.",
+      );
+      await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    } catch {
+      toast.error("Impossible de déconnecter les appareils. Réessayez.");
+    } finally {
+      setPending(undefined);
     }
-    setRevokingAll(false);
   }
-
-  function getDeviceIcon(userAgent: string | null | undefined) {
-    if (!userAgent) return <Globe className="size-4" />;
-    const ua = userAgent.toLowerCase();
-    if (ua.includes("mobile") || ua.includes("android") || ua.includes("iphone")) {
-      return <Smartphone className="size-4" />;
-    }
-    return <Monitor className="size-4" />;
-  }
-
-  function getBrowserName(userAgent: string | null | undefined) {
-    if (!userAgent) return "Unknown browser";
-    const ua = userAgent.toLowerCase();
-    if (ua.includes("firefox")) return "Firefox";
-    if (ua.includes("edg")) return "Edge";
-    if (ua.includes("safari") && !ua.includes("chrome")) return "Safari";
-    if (ua.includes("chrome")) return "Chrome";
-    if (ua.includes("opera") || ua.includes("opr")) return "Opera";
-    return "Unknown browser";
-  }
-
-  const otherSessions = sessions?.filter(
-    (s) => s.id !== currentSessionId,
-  );
 
   return (
     <SettingsCard>
-      <SettingsCardContent>
-        <SettingsCardHeader
-          title="Active Sessions"
-          description="Manage your active sessions across devices."
-        />
-        <div className="flex flex-col gap-2">
-          {isLoading ? (
-            <>
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </>
-          ) : sessions?.length ? (
-            sessions.map((session) => {
-              const isCurrent = session.id === currentSessionId;
+      <section className="space-y-4 px-4 py-5 sm:px-6 sm:py-6">
+        <h3 className="font-semibold tracking-tight">Appareils connectés</h3>
+
+        {sessions.isPending || current.isPending ? (
+          <div role="status" className="space-y-2.5">
+            <span className="sr-only">Chargement des appareils…</span>
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : sessions.isError || current.isError ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p role="alert" className="text-sm text-muted-foreground">
+              Impossible de charger les appareils connectés.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void sessions.refetch();
+                void current.refetch();
+              }}
+            >
+              Réessayer
+            </Button>
+          </div>
+        ) : sessions.data?.length ? (
+          <ul className="divide-y overflow-hidden rounded-xl border">
+            {sessions.data.map((session) => {
+              const isCurrent = session.id === current.data;
+              const device = session.userAgent ?? "";
+              const Icon = /mobile|android|iphone|ipad/i.test(device)
+                ? Smartphone
+                : Monitor;
+              const browser = browserName(device);
+              const label = isCurrent
+                ? "Déconnecter cet appareil"
+                : `Déconnecter la session ${browser}`;
+              const trigger = (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={label}
+                  title={label}
+                  disabled={pending !== undefined}
+                />
+              );
+              const icon =
+                pending === session.token ? (
+                  <Loader2 aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <LogOut
+                    aria-hidden="true"
+                    className="text-muted-foreground"
+                  />
+                );
               return (
-                <div
-                  key={session.token}
-                  className="flex items-center justify-between rounded-md border p-3"
+                <li
+                  key={session.id}
+                  className="flex items-center justify-between gap-2 p-2.5 sm:p-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="text-muted-foreground">
-                      {getDeviceIcon(session.userAgent)}
-                    </div>
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-2 text-sm">
-                        <span>{getBrowserName(session.userAgent)}</span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
+                      <Icon aria-hidden="true" className="size-4.5" />
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                        {browser}
                         {isCurrent && (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.65rem] font-medium text-primary">
-                            Current
+                          <span className="rounded-full bg-accent px-2 py-0.5 text-[0.68rem] text-accent-foreground">
+                            Cet appareil
                           </span>
                         )}
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        Last active{" "}
-                        {new Date(session.updatedAt).toLocaleDateString(
-                          undefined,
-                          {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          },
-                        )}
-                      </span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Activité le{" "}
+                        {sessionDate.format(new Date(session.updatedAt))}
+                      </p>
                     </div>
                   </div>
                   {isCurrent ? (
                     <AlertDialog>
-                      <AlertDialogTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            className="hover:cursor-pointer text-muted-foreground hover:text-destructive"
-                            disabled={revokingId === session.token}
-                          />
-                        }
-                      >
-                        {revokingId === session.token ? (
-                          <Loader2 className="size-3 animate-spin" />
-                        ) : (
-                          <X className="size-3" />
-                        )}
+                      <AlertDialogTrigger render={trigger}>
+                        {icon}
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogMedia>
-                            <LogOut className="size-5" />
-                          </AlertDialogMedia>
                           <AlertDialogTitle>
-                            Revoke current session?
+                            Déconnecter cet appareil&nbsp;?
                           </AlertDialogTitle>
                           <AlertDialogDescription>
-                            You will be logged out immediately and redirected to
-                            the home page.
+                            Vous reviendrez à l’accueil après la déconnexion.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel disabled={pending !== undefined}>
+                            Annuler
+                          </AlertDialogCancel>
                           <AlertDialogAction
                             variant="destructive"
-                            onClick={() =>
-                              revokeSession(session.id, session.token)
-                            }
+                            disabled={pending !== undefined}
+                            onClick={() => void revoke(session.token, true)}
                           >
-                            Log out
+                            Déconnecter
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
                   ) : (
                     <Button
+                      type="button"
                       variant="ghost"
-                      size="icon-xs"
-                      className="hover:cursor-pointer text-muted-foreground hover:text-destructive"
-                      disabled={revokingId === session.token}
-                      onClick={() => revokeSession(session.id, session.token)}
+                      size="icon-sm"
+                      aria-label={label}
+                      title={label}
+                      disabled={pending !== undefined}
+                      onClick={() => void revoke(session.token)}
                     >
-                      {revokingId === session.token ? (
-                        <Loader2 className="size-3 animate-spin" />
-                      ) : (
-                        <X className="size-3" />
-                      )}
+                      {icon}
                     </Button>
                   )}
-                </div>
+                </li>
               );
-            })
-          ) : (
-            <p className="text-sm text-muted-foreground">No active sessions.</p>
-          )}
-        </div>
-      </SettingsCardContent>
-      <SettingsCardFooter>
-        <p className="text-sm text-muted-foreground">
-          Revoke access from devices you don't recognize.
-        </p>
-        <Button
-          size="sm"
-          variant="destructive"
-          className="hover:cursor-pointer"
-          disabled={!otherSessions?.length || revokingAll}
-          onClick={revokeOtherSessions}
-        >
-          {revokingAll ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            "Revoke all others"
-          )}
-        </Button>
-      </SettingsCardFooter>
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Aucun appareil connecté.
+          </p>
+        )}
+
+        {current.data && otherSessions.length > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pending !== undefined}
+            onClick={() => void revoke()}
+          >
+            {pending === "others"
+              ? "Déconnexion…"
+              : "Déconnecter les autres appareils"}
+          </Button>
+        )}
+      </section>
     </SettingsCard>
   );
 }

@@ -1,48 +1,18 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/utils";
 
 export function SettingsCard({
   children,
   className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "flex w-full flex-col items-start rounded-lg border border-border bg-card",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function SettingsCardContent({
-  children,
-  className,
 }: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex w-full flex-col gap-4 p-6", className)}>
-      {children}
-    </div>
-  );
-}
-
-export function SettingsCardFooter({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex min-h-14 w-full items-center justify-between rounded-b-lg border-t border-border bg-muted px-6",
+        "divide-y overflow-hidden rounded-2xl border bg-card",
         className,
       )}
     >
@@ -51,17 +21,26 @@ export function SettingsCardFooter({
   );
 }
 
-export function SettingsCardHeader({
+export function SettingRow({
   title,
   description,
+  children,
 }: {
   title: string;
-  description: string;
+  description?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h2 className="text-lg font-medium">{title}</h2>
-      <p className="text-sm text-muted-foreground">{description}</p>
-    </div>
+    <section className="grid gap-4 px-4 py-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-start sm:gap-6 sm:px-6 sm:py-6">
+      <div>
+        <h3 className="font-semibold tracking-tight">{title}</h3>
+        {description && (
+          <p className="mt-1 text-[0.83rem] leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        )}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
 }

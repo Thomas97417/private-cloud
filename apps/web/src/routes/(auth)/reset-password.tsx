@@ -1,24 +1,19 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import ResetPasswordForm from "@/components/reset-password-form";
+
+import ResetPasswordForm from "@/components/auth/reset-password-form";
 
 export const Route = createFileRoute("/(auth)/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Reset Password — Toma Stack" },
-      {
-        name: "description",
-        content: "Set a new password for your Toma Stack account.",
-      },
-    ],
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    token: typeof search.token === "string" ? search.token : undefined,
   }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
+  head: () => ({ meta: [{ title: "Nouveau mot de passe — Private Cloud" }] }),
+  beforeLoad: ({ context }) => {
+    if (context.isAuthenticated) throw redirect({ to: "/upload" });
   },
-  component: RouteComponent,
+  component: ResetPasswordRoute,
 });
 
-function RouteComponent() {
-  return <ResetPasswordForm />;
+function ResetPasswordRoute() {
+  const { token } = Route.useSearch();
+  return <ResetPasswordForm token={token} />;
 }

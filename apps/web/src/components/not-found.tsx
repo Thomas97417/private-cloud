@@ -1,23 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { Button } from "./ui/button";
+import { ArrowLeft, FileQuestion } from "lucide-react";
+
+import { PageHeading } from "./page-heading";
+import { buttonVariants } from "./ui/button";
 
 export default function NotFound() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-[10rem] leading-none font-bold tracking-tighter select-none">
-          404
-        </span>
-        <h1 className="text-foreground text-xl font-semibold">
-          Page not found
-        </h1>
-        <p className="text-muted-foreground max-w-sm text-sm">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-      </div>
-      <Link to="/">
-        <Button variant="outline" size="lg">Go back home</Button>
+    <main className="site-container flex flex-col items-center gap-5 py-16 text-center sm:py-24">
+      <span className="grid size-14 place-items-center rounded-xl bg-accent text-accent-foreground">
+        <FileQuestion aria-hidden="true" className="size-6" />
+      </span>
+      <PageHeading
+        title="Page introuvable"
+        description="Vérifiez l’adresse ou revenez à l’accueil."
+      />
+      <Link to="/" className={buttonVariants({ variant: "outline" })}>
+        <ArrowLeft aria-hidden="true" /> Retour à l’accueil
       </Link>
-    </div>
+    </main>
   );
 }

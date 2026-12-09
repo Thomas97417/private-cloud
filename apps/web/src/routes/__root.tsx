@@ -13,6 +13,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createServerFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
+import { SiteFooter } from "@/components/site-footer";
 import { authClient } from "@/lib/auth-client";
 import { getToken } from "@/lib/auth-server";
 
@@ -50,6 +51,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         rel: "stylesheet",
         href: appCss,
       },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "36x36",
+        href: "/favicon.png",
+      },
     ],
   }),
 
@@ -76,25 +83,33 @@ function RootDocument() {
       authClient={authClient}
       initialToken={context.token}
     >
-      <html lang="en" suppressHydrationWarning>
+      <html lang="fr" suppressHydrationWarning>
         <head>
           <HeadContent />
         </head>
-        <body>
+        <body className="flex min-h-svh flex-col">
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
             disableTransitionOnChange
             storageKey="vite-ui-theme"
           >
-            <div className="grid h-svh grid-rows-[auto_1fr]">
-              <Header />
-              <div className="overflow-y-auto">
-                <Outlet />
-              </div>
+            <button
+              type="button"
+              onClick={() => document.getElementById("contenu")?.focus()}
+              className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+            >
+              Aller au contenu
+            </button>
+            <Header />
+            <div id="contenu" tabIndex={-1} className="flex-1 outline-none">
+              <Outlet />
             </div>
+            <SiteFooter />
             <Toaster richColors />
-            {import.meta.env.DEV && <TanStackRouterDevtools position="bottom-left" />}
+            {import.meta.env.DEV && (
+              <TanStackRouterDevtools position="bottom-left" />
+            )}
             <Scripts />
           </ThemeProvider>
         </body>

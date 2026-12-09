@@ -1,24 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import VerifyEmailForm from "@/components/verify-email-form";
+
+import { EmailLinkForm } from "@/components/auth/email-link-form";
 
 export const Route = createFileRoute("/(auth)/verify-email")({
-  head: () => ({
-    meta: [
-      { title: "Verify Email — Toma Stack" },
-      {
-        name: "description",
-        content: "Resend your email verification link.",
-      },
-    ],
-  }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
+  head: () => ({ meta: [{ title: "Vérifier votre adresse — Private Cloud" }] }),
+  beforeLoad: ({ context }) => {
+    if (context.isAuthenticated) throw redirect({ to: "/upload" });
   },
-  component: RouteComponent,
+  component: () => <EmailLinkForm kind="verify" />,
 });
-
-function RouteComponent() {
-  return <VerifyEmailForm />;
-}

@@ -1,0 +1,106 @@
+import { useForm } from "@tanstack/react-form";
+import { Send } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import z from "zod";
+
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth-client";
+import { AuthLayout, BackToSignIn } from "./auth-layout";
+
+export function EmailLinkForm({ kind }: { kind: "reset" | "verify" }) {
+  const [sent, setSent] = useState(false);
+  const resetting = kind === "reset";
+  const form = useForm({
+    defaultValues: { email: "" },
+    validators: {
+      onSubmit: z.object({
+        email: z.email("Saisissez une adresse e-mail valide."),
+      }),
+    },
+    onSubmit: async ({ value }) => {
+      const { email } = value;
+      const { error } = resetting
+        ? await authClient.requestPasswordReset({
+            email,
+            redirectTo: "/reset-password",
+          })
+        : await authClient.sendVerificationEmail({
+            email,
+            callbackURL: "/sign-in",
+          });
+      if (error) toast.error("Impossible d’envoyer le lien. Réessayez.");
+      else setSent(true);
+    },
+  });
+
+  if (sent) {
+    return (
+      <AuthLayout
+        title="Vérifiez votre boîte mail"
+        description="Si un compte est associé à cette adresse, vous recevrez un e-mail avec votre lien."
+      >
+        <BackToSignIn />
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout
+      title={resetting ? "Mot de passe oublié" : "Vérifier votre adresse"}
+      description={
+        resetting
+          ? "Recevez un lien pour choisir un nouveau mot de passe."
+          : "Recevez un nouveau lien de vérification par e-mail."
+      }
+    >
+      <form
+        className="space-y-4"
+        method="post"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <form.Field name="email">
+          {(field) => {
+            const error = field.state.meta.errors[0]?.message;
+            return (
+              <FormField id="email" label="Adresse e-mail" error={error}>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "email-error" : undefined}
+                  required
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                />
+              </FormField>
+            );
+          }}
+        </form.Field>
+        <form.Subscribe>
+          {(state) => (
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={!state.canSubmit || state.isSubmitting}
+            >
+              <Send aria-hidden="true" />{" "}
+              {state.isSubmitting ? "Envoi…" : "Envoyer le lien"}
+            </Button>
+          )}
+        </form.Subscribe>
+      </form>
+      <div className="mt-4">
+        <BackToSignIn />
+      </div>
+    </AuthLayout>
+  );
+}
