@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "deploy": "wrangler deploy --config dist/server/wrangler.json",
     "serve": "vite preview",
     "dev": "vite dev"
   },
@@ -41,6 +42,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1",
     "@private-cloud/config": "workspace:*",
     "@tanstack/react-router-devtools": "^1.141.1",
     "@testing-library/dom": "^10.4.0",
@@ -50,6 +52,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "jsdom": "^26.0.0",
     "typescript": "catalog:",
-    "vite": "^7.0.2"
+    "vite": "^7.0.2",
+    "wrangler": "4.172.1"
   }
 }
