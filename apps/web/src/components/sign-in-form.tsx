@@ -11,7 +11,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import PasswordInput from "./ui/password-input";
 
-export default function SignInForm() {
+export default function SignInForm({ returnTo }: { returnTo: "/dashboard" | "/upload" }) {
   const navigate = useNavigate({
     from: "/",
   });
@@ -30,7 +30,7 @@ export default function SignInForm() {
         {
           onSuccess: () => {
             navigate({
-              to: "/dashboard",
+              to: returnTo,
             });
             toast.success("Sign in successful");
           },
@@ -57,6 +57,7 @@ export default function SignInForm() {
       <h1 className="mb-6 text-center text-3xl font-bold">Welcome Back</h1>
 
       <form
+        method="post"
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -144,8 +145,8 @@ export default function SignInForm() {
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <GitHubLoginButton />
-        <GoogleLoginButton />
+        <GitHubLoginButton callbackURL={returnTo === "/upload" ? returnTo : undefined} />
+        <GoogleLoginButton callbackURL={returnTo === "/upload" ? returnTo : undefined} />
       </div>
 
       <div className="mt-4 text-center text-sm text-muted-foreground">

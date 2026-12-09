@@ -9,12 +9,22 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as env from "../env.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as privateData from "../privateData.js";
 import type * as r2 from "../r2.js";
 import type * as sendEmails from "../sendEmails.js";
+import type * as transferCleanup from "../transferCleanup.js";
+import type * as transferCleanupDb from "../transferCleanupDb.js";
+import type * as transferDownloads from "../transferDownloads.js";
+import type * as transferState from "../transferState.js";
+import type * as transferUploads from "../transferUploads.js";
+import type * as transfers from "../transfers.js";
+import type * as transfers_rules from "../transfers/rules.js";
+import type * as transfers_storage from "../transfers/storage.js";
+import type * as transfers_uploadStorage from "../transfers/uploadStorage.js";
 
 import type {
   ApiFromModules,
@@ -24,12 +34,22 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   env: typeof env;
   healthCheck: typeof healthCheck;
   http: typeof http;
   privateData: typeof privateData;
   r2: typeof r2;
   sendEmails: typeof sendEmails;
+  transferCleanup: typeof transferCleanup;
+  transferCleanupDb: typeof transferCleanupDb;
+  transferDownloads: typeof transferDownloads;
+  transferState: typeof transferState;
+  transferUploads: typeof transferUploads;
+  transfers: typeof transfers;
+  "transfers/rules": typeof transfers_rules;
+  "transfers/storage": typeof transfers_storage;
+  "transfers/uploadStorage": typeof transfers_uploadStorage;
 }>;
 
 /**

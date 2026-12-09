@@ -1,0 +1,37 @@
+export const MAX_TRANSFER_BYTES = 1_000_000_000;
+export const MAX_TRANSFER_FILES = 10;
+export const SINGLE_UPLOAD_LIMIT = 64 * 1024 * 1024;
+export const UPLOAD_PART_BYTES = 16 * 1024 * 1024;
+export const PARALLEL_UPLOAD_PARTS = 3;
+export const TRANSFER_LIFETIME_MS = 2 * 60 * 60 * 1000;
+
+export const SHARE_TOKEN_PATTERN = /^[0-9a-f]{48}$/;
+
+export interface TransferFile {
+  name: string;
+  size: number;
+}
+
+export interface SignedUpload {
+  url: string;
+  headers: Record<string, string>;
+}
+
+export type UploadAuthorization =
+  | { kind: "stored" }
+  | { kind: "single"; request: SignedUpload }
+  | { kind: "multipart"; parts: (SignedUpload & { number: number })[] };
+
+export interface SharedTransfer {
+  files: TransferFile[];
+  expiresAt: number;
+  serverTime: number;
+}
+
+export function uploadPartCount(size: number) {
+  return Math.ceil(size / UPLOAD_PART_BYTES);
+}
+
+export function uploadPartSize(size: number, part: number) {
+  return Math.min(UPLOAD_PART_BYTES, size - (part - 1) * UPLOAD_PART_BYTES);
+}
