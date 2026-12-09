@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { MAX_TRANSFER_BYTES } from "@private-cloud/backend/shared/transfers";
 
 import { buttonVariants } from "@/components/ui/button";
-import { formatFileSize } from "@/lib/transfer-format";
 import { HowItWorks } from "./how-it-works";
 
 export function HomePage() {
@@ -25,9 +23,10 @@ export function HomePage() {
               </em>
             </h1>
             <p className="mt-7 max-w-[39ch] text-base leading-relaxed text-muted-foreground sm:mt-8 sm:text-[1.07rem]">
-              Envoyez jusqu’à {formatFileSize(MAX_TRANSFER_BYTES)} de fichiers
-              d’un appareil à l’autre par lien ou QR code. Le destinataire les
-              récupère sans compte.
+              Envoyez vos fichiers en quelques clics.
+              <strong className="mt-1.5 block font-semibold text-foreground">
+                Le destinataire télécharge sans compte.
+              </strong>
             </p>
             <Link
               to="/upload"
