@@ -42,7 +42,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Toma Stack",
+        title: "Private Cloud",
       },
     ],
     links: [
@@ -55,7 +55,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
   component: RootDocument,
   beforeLoad: async (ctx) => {
-    const token = await getAuth();
+    const token = ctx.location.pathname === "/t" ? undefined : await getAuth();
     if (token) {
       ctx.context.convexQueryClient.serverHttpClient?.setAuth(token);
     }
@@ -94,7 +94,7 @@ function RootDocument() {
               </div>
             </div>
             <Toaster richColors />
-            <TanStackRouterDevtools position="bottom-left" />
+            {import.meta.env.DEV && <TanStackRouterDevtools position="bottom-left" />}
             <Scripts />
           </ThemeProvider>
         </body>

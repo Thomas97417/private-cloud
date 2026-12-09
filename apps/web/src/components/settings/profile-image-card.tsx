@@ -29,7 +29,7 @@ export default function ProfileImageCard({
 
   const metadata = useQuery(
     api.r2.getMetadata,
-    image ? { key: image } : "skip",
+    image?.startsWith("avatars/") ? { key: image } : "skip",
   );
 
   const imageUrl = preview ?? metadata?.url;
@@ -51,11 +51,12 @@ export default function ProfileImageCard({
 
       try {
         const { key, url } = await generateAvatarUploadUrl();
-        await fetch(url, {
+        const response = await fetch(url, {
           method: "PUT",
           headers: { "Content-Type": file.type },
           body: file,
         });
+        if (!response.ok) throw new Error("Avatar upload failed");
         await syncMetadata({ key });
         await authClient.updateUser(
           { image: key },

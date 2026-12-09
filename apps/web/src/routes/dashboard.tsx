@@ -122,7 +122,7 @@ function RouteComponent() {
               <CardTitle>Storage</CardTitle>
             </div>
             <CardDescription>
-              Upload and manage files with Cloudflare R2.
+              Share temporary files with another device.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -133,7 +133,7 @@ function RouteComponent() {
                 className="hover:cursor-pointer"
               >
                 <Upload className="size-3.5" />
-                Upload files
+                Send files
               </Button>
             </Link>
           </CardContent>

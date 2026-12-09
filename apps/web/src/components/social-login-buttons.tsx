@@ -20,12 +20,12 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-export function GitHubLoginButton() {
+export function GitHubLoginButton({ callbackURL }: { callbackURL?: string }) {
   return (
     <Button
       type="button"
       variant="outline"
-      onClick={() => authClient.signIn.social({ provider: "github" })}
+      onClick={() => authClient.signIn.social({ provider: "github", callbackURL })}
     >
       <GitHubIcon className="mr-2 h-4 w-4" />
       GitHub
@@ -33,12 +33,12 @@ export function GitHubLoginButton() {
   );
 }
 
-export function GoogleLoginButton() {
+export function GoogleLoginButton({ callbackURL }: { callbackURL?: string }) {
   return (
     <Button
       type="button"
       variant="outline"
-      onClick={() => authClient.signIn.social({ provider: "google" })}
+      onClick={() => authClient.signIn.social({ provider: "google", callbackURL })}
     >
       <GoogleIcon className="mr-2 h-4 w-4" />
       Google
