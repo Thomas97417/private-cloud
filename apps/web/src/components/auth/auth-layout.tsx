@@ -21,7 +21,7 @@ export function AuthLayout({
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[1.55rem] border bg-card lg:grid-cols-[1fr_1.04fr]">
         <div
           aria-hidden="true"
-          className="relative hidden min-h-[31rem] bg-[#aa96df] bg-[url('/images/transfer-loop.webp')] bg-cover bg-center lg:block"
+          className="relative hidden min-h-[31rem] bg-[#aa96df] bg-[url('/images/transfer-bridge.webp')] bg-cover bg-center lg:block"
         >
           <div className="absolute inset-4 rounded-xl border border-white/25" />
         </div>

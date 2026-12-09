@@ -1,9 +1,14 @@
-import { Check } from "lucide-react";
+import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { themeOptions } from "@/components/mode-toggle";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
+
+const themeOptions = [
+  { value: "light", label: "Clair", icon: Sun },
+  { value: "dark", label: "Sombre", icon: Moon },
+  { value: "system", label: "Système", icon: Monitor },
+] as const;
 
 export function AppearanceSettings() {
   const [mounted, setMounted] = useState(false);

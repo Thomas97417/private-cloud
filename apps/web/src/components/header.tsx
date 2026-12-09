@@ -2,7 +2,6 @@ import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import { Brand } from "./brand";
-import { ModeToggle } from "./mode-toggle";
 import { buttonVariants } from "./ui/button";
 import UserMenu from "./user-menu";
 
@@ -52,10 +51,9 @@ export default function Header() {
             </nav>
           )}
         </div>
-        <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
-          <ModeToggle />
-          {!receiving &&
-            (isAuthenticated ? (
+        {!receiving && (
+          <div className="justify-self-end">
+            {isAuthenticated ? (
               <UserMenu />
             ) : (
               <Link
@@ -69,8 +67,9 @@ export default function Header() {
                 Connexion{" "}
                 <ArrowUpRight aria-hidden="true" className="hidden sm:block" />
               </Link>
-            ))}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

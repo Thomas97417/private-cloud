@@ -1,33 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight, Clock3, Files, QrCode } from "lucide-react";
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-  TRANSFER_LIFETIME_MS,
-} from "@private-cloud/backend/shared/transfers";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { MAX_TRANSFER_BYTES } from "@private-cloud/backend/shared/transfers";
 
 import { Brand } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
 import { HowItWorks } from "./how-it-works";
-
-const facts = [
-  {
-    icon: Files,
-    title: `Jusqu’à ${formatFileSize(MAX_TRANSFER_BYTES)}`,
-    detail: `${MAX_TRANSFER_FILES} fichiers par transfert`,
-  },
-  {
-    icon: QrCode,
-    title: "Lien et QR code",
-    detail: "Téléchargement sans compte",
-  },
-  {
-    icon: Clock3,
-    title: `${TRANSFER_LIFETIME_MS / 3_600_000} heures`,
-    detail: "Avant expiration du lien",
-  },
-];
 
 export function HomePage() {
   return (
@@ -56,8 +34,9 @@ export function HomePage() {
                 </em>
               </h1>
               <p className="mt-7 max-w-[39ch] text-base leading-relaxed text-muted-foreground sm:mt-8 sm:text-[1.07rem]">
-                Envoyez vos fichiers d’un appareil à l’autre par lien ou QR
-                code. Le destinataire les récupère dans son navigateur.
+                Envoyez jusqu’à {formatFileSize(MAX_TRANSFER_BYTES)} de fichiers
+                d’un appareil à l’autre par lien ou QR code. Le destinataire les
+                récupère sans compte.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 sm:mt-8">
                 <Link
@@ -84,8 +63,8 @@ export function HomePage() {
 
             <div className="relative mx-auto aspect-[1.12] w-full max-w-[42rem] overflow-hidden rounded-[1.55rem] bg-[#aa96df] lg:max-w-none">
               <img
-                src="/images/transfer-loop.webp"
-                srcSet="/images/transfer-loop-small.webp 660w, /images/transfer-loop.webp 1254w"
+                src="/images/transfer-bridge.webp"
+                srcSet="/images/transfer-bridge-small.webp 660w, /images/transfer-bridge.webp 1254w"
                 sizes="(min-width: 1280px) 576px, (min-width: 1024px) 46vw, (min-width: 768px) 672px, 100vw"
                 width={1254}
                 height={1254}
@@ -99,31 +78,6 @@ export function HomePage() {
               />
             </div>
           </section>
-
-          <ul className="grid divide-y border-t pb-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-6 lg:py-7">
-            {facts.map(({ icon: Icon, title, detail }) => (
-              <li
-                key={title}
-                className="flex items-center gap-3.5 py-3.5 sm:px-4 sm:py-0 sm:first:pl-0 lg:gap-4 lg:px-7"
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-                  <Icon
-                    aria-hidden="true"
-                    className="size-5"
-                    strokeWidth={1.7}
-                  />
-                </span>
-                <div>
-                  <h2 className="text-[0.9rem] font-semibold tracking-tight sm:text-[0.98rem]">
-                    {title}
-                  </h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-[0.82rem]">
-                    {detail}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <HowItWorks />
