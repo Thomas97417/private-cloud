@@ -6,7 +6,7 @@ L’application utilise React, TanStack Start, Convex, Better Auth et Cloudflare
 
 ## Après clonage
 
-Prévoir Bun `1.3.0`, Node.js compatible avec Vite (`20.19+` dans la branche 20, ou `22.12+`), un compte Convex et un compte Cloudflare avec R2 activé. Pour l’inscription par email, il faut aussi une clé Resend. OpenSSL est utilisé dans la commande qui génère le secret Better Auth.
+Prévoir Bun `1.3.0`, Node.js `22.12+` pour Vite et Wrangler, un compte Convex et un compte Cloudflare avec R2 activé. Pour l’inscription par email, il faut aussi une clé Resend. OpenSSL est utilisé dans la commande qui génère le secret Better Auth.
 
 ### 1. Installer les dépendances et initialiser Convex
 
@@ -107,6 +107,19 @@ bun run dev
 4. Révoquer le lien depuis l’écran d’envoi et vérifier que la page de réception le signale comme indisponible après rechargement.
 
 Pour tester le QR code entre deux appareils, servir le frontend à une URL HTTPS accessible aux deux et configurer cette origine dans Convex et dans le CORS de R2. Après une modification de `apps/web/.env`, relancer le frontend.
+
+## Déployer en production
+
+Dans Convex **Production**, configurer les variables d’authentification et de stockage des étapes 3 et 4. Utiliser l’origine HTTPS du Worker dans `SITE_URL`, `BETTER_AUTH_URL` et `AllowedOrigins` du bucket R2. Déployer le backend depuis `packages/backend` avec `bunx --bun convex deploy`.
+
+Pour Cloudflare Workers Builds, choisir la racine du dépôt comme **Root directory**. Renseigner `VITE_CONVEX_URL` et `VITE_CONVEX_SITE_URL` dans les variables de build avec les URL du déploiement Convex **Production**. Exécuter les mêmes commandes depuis la racine pour un déploiement manuel, avec ces variables exportées dans le terminal. [Configuration Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+| Réglage | Commande |
+| --- | --- |
+| Build command | `bun run --cwd apps/web build` |
+| Deploy command | `bun run --cwd apps/web deploy` |
+
+Le build Vite utilise `apps/web/wrangler.jsonc`. La commande de déploiement cible `apps/web/dist/server/wrangler.json`, qui associe le serveur compilé aux fichiers statiques.
 
 ## Dépannage
 
