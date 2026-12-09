@@ -5,7 +5,12 @@ import { ConvexError } from "convex/values";
 import { useEffect, useRef, useState } from "react";
 
 import { transferError } from "@/lib/transfer-format";
-import { makeShareToken, uploadFiles, uploadedBytes, type UploadEntry } from "@/lib/upload-transfer";
+import {
+  makeShareToken,
+  uploadFiles,
+  uploadedBytes,
+  type UploadEntry,
+} from "@/lib/upload-transfer";
 
 interface Draft {
   entries: UploadEntry[];
@@ -19,10 +24,22 @@ interface ActiveUpload {
   task: Promise<void>;
 }
 
+export type TransferPhase =
+  "idle" | "sending" | "processing" | "paused" | "ready";
+
+export interface FileProgress {
+  bytes: number;
+  uploaded: boolean;
+}
+
 export interface SentTransfer {
   id: Id<"transfers">;
   url: string;
   expiresAt: number;
+}
+
+function readProgress(entry: UploadEntry): FileProgress {
+  return { bytes: uploadedBytes(entry), uploaded: entry.uploaded };
 }
 
 export function useTransferUpload() {
@@ -32,42 +49,58 @@ export function useTransferUpload() {
   const revoke = useMutation(api.transfers.revoke);
   const draft = useRef<Draft | null>(null);
   const active = useRef<ActiveUpload | null>(null);
-  const [phase, setPhase] = useState<"idle" | "sending" | "paused" | "ready">("idle");
-  const [sent, setSent] = useState<number[]>([]);
+  const cancellingRef = useRef(false);
+  const [phase, setPhase] = useState<TransferPhase>("idle");
+  const [files, setFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<FileProgress[]>([]);
   const [result, setResult] = useState<SentTransfer | null>(null);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => () => active.current?.controller.abort(), []);
 
-  async function send(files: File[], signal: AbortSignal) {
+  async function send(batch: File[], signal: AbortSignal) {
     try {
       if (!draft.current) {
         const keys = await makeShareToken();
         signal.throwIfAborted();
         draft.current = {
           ...keys,
-          entries: files.map((file) => ({ file, uploadedParts: new Set(), uploaded: false })),
+          entries: batch.map((file) => ({
+            file,
+            uploadedParts: new Set(),
+            uploaded: false,
+          })),
         };
       }
       const current = draft.current;
       current.id ??= await create({
         shareHash: current.shareHash,
-        files: current.entries.map(({ file: { name, size } }) => ({ name, size })),
+        files: current.entries.map(({ file: { name, size } }) => ({
+          name,
+          size,
+        })),
       });
       signal.throwIfAborted();
       const transferId = current.id;
-      setSent(current.entries.map(uploadedBytes));
+      setProgress(current.entries.map(readProgress));
       await uploadFiles(
         current.entries,
         (fileIndex, parts) => getUrls({ transferId, fileIndex, parts }),
         (index, bytes) => {
           if (signal.aborted) return;
-          setSent((previous) => previous.map((value, i) => i === index ? bytes : value));
+          const fileProgress = {
+            bytes,
+            uploaded: current.entries[index].uploaded,
+          };
+          setProgress((previous) =>
+            previous.map((entry, i) => (i === index ? fileProgress : entry)),
+          );
         },
         signal,
       );
       signal.throwIfAborted();
+      setPhase("processing");
       const expiresAt = await finish({ transferId });
       signal.throwIfAborted();
       const url = new URL("/t", window.location.origin);
@@ -76,50 +109,96 @@ export function useTransferUpload() {
       setPhase("ready");
     } catch (failure) {
       if (signal.aborted) return;
-      if (draft.current) setSent(draft.current.entries.map(uploadedBytes));
-      setError(transferError(failure, "L’envoi est interrompu. Vous pouvez le reprendre."));
-      // When no reservation was made, the selection can be edited before trying again.
+      if (draft.current) setProgress(draft.current.entries.map(readProgress));
+      // A rejected reservation can be retried with a fresh draft.
       if (!draft.current?.id && failure instanceof ConvexError) {
         draft.current = null;
       }
-      setPhase(draft.current ? "paused" : "idle");
+      setError(
+        transferError(
+          failure,
+          "L’envoi est interrompu. Vous pouvez le reprendre.",
+        ),
+      );
+      setPhase("paused");
     }
   }
 
-  function start(files: File[]) {
-    if (!files.length || active.current || cancelling) return;
+  function run(batch: File[]) {
     setError("");
     setPhase("sending");
     const controller = new AbortController();
-    const task = send(files, controller.signal).finally(() => {
+    const task = send(batch, controller.signal).finally(() => {
       if (active.current?.controller === controller) active.current = null;
     });
     active.current = { controller, task };
   }
 
+  function start(batch: File[]) {
+    if (
+      phase !== "idle" ||
+      !batch.length ||
+      active.current ||
+      cancellingRef.current
+    )
+      return false;
+    setFiles(batch);
+    setProgress(batch.map(() => ({ bytes: 0, uploaded: false })));
+    run(batch);
+    return true;
+  }
+
+  function resume() {
+    if (phase !== "paused" || active.current || cancellingRef.current) return;
+    run(files);
+  }
+
   function reset() {
     draft.current = null;
     setPhase("idle");
+    setFiles([]);
+    setProgress([]);
     setResult(null);
-    setSent([]);
     setError("");
   }
 
   async function cancel() {
+    if (cancellingRef.current) return;
+    cancellingRef.current = true;
+    setCancelling(true);
     const running = active.current;
     running?.controller.abort();
-    setCancelling(true);
+
     try {
       await running?.task;
       if (draft.current?.id) await revoke({ transferId: draft.current.id });
       reset();
     } catch (failure) {
-      setError(transferError(failure, "L’annulation a échoué. Réessayez."));
+      setError(
+        transferError(
+          failure,
+          result
+            ? "La révocation a échoué. Réessayez."
+            : "L’annulation a échoué. Réessayez.",
+        ),
+      );
       if (!result) setPhase("paused");
     } finally {
+      cancellingRef.current = false;
       setCancelling(false);
     }
   }
 
-  return { phase, sent, result, error, cancelling, start, cancel, reset };
+  return {
+    phase,
+    files,
+    progress,
+    result,
+    error,
+    cancelling,
+    start,
+    resume,
+    cancel,
+    reset,
+  };
 }
