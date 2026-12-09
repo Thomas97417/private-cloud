@@ -43,7 +43,7 @@ export function HowItWorks() {
       <div className="site-container">
         <h2
           id="how-title"
-          className="mb-7 text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.06em] md:mb-5 md:text-center"
+          className="mb-9 text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.06em] sm:mb-10 md:text-center"
         >
           Un transfert{" "}
           <em className="block font-serif text-[1.19em] font-normal tracking-[-0.04em] text-primary sm:inline">
@@ -83,7 +83,7 @@ export function HowItWorks() {
                     "--ribbon-position": playing ? reveal[index] : undefined,
                   } as CSSProperties
                 }
-                className="transfer-step relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-4 pb-6 before:absolute before:inset-y-0 before:left-5 before:w-1 before:bg-[linear-gradient(90deg,#6a3bd1,#c8a9ff,#7242df)] last:pb-0 last:before:hidden md:block md:pb-0 md:before:hidden"
+                className="transfer-step relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-6 pb-6 before:absolute before:inset-y-0 before:left-5 before:w-1 before:bg-[linear-gradient(90deg,#6a3bd1,#c8a9ff,#7242df)] last:pb-0 last:before:hidden md:block md:pb-0 md:before:hidden"
               >
                 <div className="relative md:flex md:h-28 md:justify-center">
                   <span
@@ -101,7 +101,7 @@ export function HowItWorks() {
                   </span>
                 </div>
 
-                <div className="transfer-step-reveal min-w-0 md:px-2 md:text-center">
+                <div className="transfer-step-reveal min-w-0 md:mt-5 md:px-2 md:text-center">
                   <h3 className="text-lg font-semibold tracking-tight">
                     {title}
                   </h3>
