@@ -6,6 +6,8 @@ export const env = createEnv({
   client: {
     VITE_CONVEX_URL: z.url(),
     VITE_CONVEX_SITE_URL: z.url(),
+    VITE_LEGAL_OPERATOR: z.string().trim().min(1).optional(),
+    VITE_LEGAL_CONTACT_EMAIL: z.email().optional(),
   },
   runtimeEnv: (import.meta as any).env,
   emptyStringAsUndefined: true,

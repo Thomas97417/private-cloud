@@ -13,6 +13,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createServerFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
+import { SiteFooter } from "@/components/site-footer";
 import { authClient } from "@/lib/auth-client";
 import { getToken } from "@/lib/auth-server";
 
@@ -86,7 +87,7 @@ function RootDocument() {
         <head>
           <HeadContent />
         </head>
-        <body>
+        <body className="flex min-h-svh flex-col">
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -101,9 +102,10 @@ function RootDocument() {
               Aller au contenu
             </button>
             <Header />
-            <div id="contenu" tabIndex={-1} className="outline-none">
+            <div id="contenu" tabIndex={-1} className="flex-1 outline-none">
               <Outlet />
             </div>
+            <SiteFooter />
             <Toaster richColors />
             {import.meta.env.DEV && (
               <TanStackRouterDevtools position="bottom-left" />
