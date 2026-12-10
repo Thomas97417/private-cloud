@@ -12,16 +12,17 @@ export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElemen
     const story = storyRef.current;
     if (!canvas || !story) return;
 
-    const [send, share, receive, finish] = transferAnchors.map((name) =>
+    const [send, share, receive] = transferAnchors.map((name) =>
       story.querySelector<HTMLElement>(`[data-transfer-anchor="${name}"]`),
     );
     const origin = send?.querySelector("[data-transfer-origin]");
-    const destination = finish?.querySelector("[data-transfer-destination]");
-    if (!send || !share || !receive || !finish || !origin || !destination) return;
+    const destination = receive?.querySelector("[data-transfer-destination]");
+    if (!send || !share || !receive || !origin || !destination) return;
 
     const draw = createParticleRenderer(canvas);
     if (!draw) return;
 
+    receive.dataset.transferStatus = "pending";
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame: number | null = null;
     let needsLayout = true;
@@ -69,7 +70,6 @@ export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElemen
         send: bounds(send),
         share: bounds(share),
         receive: bounds(receive),
-        finish: bounds(finish),
       }, center(origin), center(destination), width);
     };
 
@@ -125,7 +125,7 @@ export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElemen
         const nextArrived = revealed >= final.distance && (reducedMotion || arrived || reached);
         if (nextArrived !== arrived) {
           arrived = nextArrived;
-          destination.toggleAttribute("data-transfer-arrived", arrived);
+          receive.dataset.transferStatus = arrived ? "arrived" : "pending";
         }
       }
       lastReducedMotion = reducedMotion;
@@ -149,7 +149,7 @@ export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElemen
     const resizeObserver = typeof ResizeObserver === "function"
       ? new ResizeObserver(requestLayout)
       : undefined;
-    for (const element of [story, send, share, receive, finish]) {
+    for (const element of [story, send, share, receive]) {
       resizeObserver?.observe(element);
     }
     window.addEventListener("scroll", requestRender, { passive: true });
@@ -165,7 +165,7 @@ export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElemen
       preference.removeEventListener("change", requestRender);
       document.removeEventListener("visibilitychange", refresh);
       if (frame !== null) window.cancelAnimationFrame(frame);
-      destination.removeAttribute("data-transfer-arrived");
+      delete receive.dataset.transferStatus;
     };
   }, [storyRef]);
 

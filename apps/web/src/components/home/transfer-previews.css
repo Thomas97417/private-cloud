@@ -21,10 +21,6 @@
     --preview-confirm-delay: 620ms;
   }
 
-  [data-transfer-preview="receive"] {
-    --preview-confirm-delay: 760ms;
-  }
-
   [data-transfer-motion="ready"] :is(.transfer-preview-confirmed, .upload-preview-file) {
     opacity: 0;
   }
@@ -33,8 +29,8 @@
     opacity: 1;
   }
 
-  [data-transfer-motion="ready"] .download-preview-fill {
-    scale: 0 1;
+  [data-transfer-motion="ready"] .upload-phone-progress {
+    scale: 0.12 1;
   }
 
   [data-transfer-motion="ready"] .share-preview-qr {
@@ -55,6 +51,10 @@
 
   [data-transfer-motion="playing"] .upload-preview-origin {
     animation: preview-origin-pulse 620ms ease-out both;
+  }
+
+  [data-transfer-motion="playing"] .upload-phone-progress {
+    animation: preview-phone-progress 620ms ease-out both;
   }
 
   [data-transfer-motion="playing"] .upload-preview-flight {
@@ -88,16 +88,6 @@
   [data-transfer-motion="playing"] .share-preview-scan {
     animation: preview-qr-scan 500ms 305ms ease-in-out both;
   }
-
-  [data-transfer-motion="playing"] .download-preview-arrow {
-    animation:
-      preview-download-arrow 550ms ease-out both,
-      preview-dismiss 120ms var(--preview-confirm-delay) ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .download-preview-fill {
-    animation: preview-download-fill 690ms 70ms ease-out both;
-  }
 }
 
 .share-preview-link,
@@ -105,8 +95,7 @@
   transform-origin: right center;
 }
 
-.share-preview-link-light,
-.download-preview-fill {
+.share-preview-link-light {
   transform-origin: left center;
 }
 
@@ -125,6 +114,12 @@
   from { opacity: 0.42; scale: 0.72; }
   27% { opacity: 1; scale: 1.62; }
   to { opacity: 1; scale: 1; }
+}
+
+@keyframes preview-phone-progress {
+  from { scale: 0.12 1; }
+  70% { scale: 0.81 1; }
+  to { scale: 1; }
 }
 
 @keyframes preview-file-flight {
@@ -188,18 +183,4 @@
   from { opacity: 0; top: 0; }
   15%, 85% { opacity: 1; }
   to { opacity: 0; top: 100%; }
-}
-
-@keyframes preview-download-arrow {
-  from { transform: translateY(-4px); }
-  50% { transform: translateY(4px); }
-  72% { transform: translateY(-1px); }
-  to { transform: none; }
-}
-
-@keyframes preview-download-fill {
-  from { scale: 0 1; }
-  34% { scale: 0.48 1; }
-  70% { scale: 0.82 1; }
-  to { scale: 1; }
 }

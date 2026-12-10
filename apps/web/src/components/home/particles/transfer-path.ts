@@ -1,4 +1,4 @@
-export const transferAnchors = ["send", "share", "receive", "finish"] as const;
+export const transferAnchors = ["send", "share", "receive"] as const;
 
 type Bounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
 type Anchors = Record<(typeof transferAnchors)[number], Bounds>;
@@ -18,7 +18,7 @@ function inPanel(bounds: Bounds, x: number, y: number, spread: number): Waypoint
 }
 
 function stackedRoute(anchors: Anchors, rail: number): Waypoint[] {
-  const { send, share, receive, finish } = anchors;
+  const { send, share, receive } = anchors;
   const enter = (panel: Bounds): Waypoint => ({ x: rail - 5, y: panel.top - 29, spread: 0.39 });
   const leave = (panel: Bounds): Waypoint => ({
     x: rail,
@@ -28,7 +28,7 @@ function stackedRoute(anchors: Anchors, rail: number): Waypoint[] {
 
   // Keep the smaller layout's trail clear of the descriptions.
   return [
-    inPanel(send, 0.58, 0.70, 0.8),
+    inPanel(send, 0.58, 0.73, 0.8),
     inPanel(send, 0.80, 0.92, 0.63),
     leave(send),
     enter(share),
@@ -36,10 +36,7 @@ function stackedRoute(anchors: Anchors, rail: number): Waypoint[] {
     inPanel(share, 0.62, 0.87, 0.70),
     leave(share),
     enter(receive),
-    inPanel(receive, 0.55, 0.51, 0.86),
-    inPanel(receive, 0.75, 0.87, 0.65),
-    leave(receive),
-    enter(finish),
+    inPanel(receive, 0.67, 0.15, 0.66),
   ];
 }
 
@@ -47,14 +44,13 @@ function alternatingRoute(anchors: Anchors): Waypoint[] {
   const { send, share, receive } = anchors;
 
   return [
-    inPanel(send, 0.49, 0.67, 0.8),
+    inPanel(send, 0.49, 0.72, 0.8),
     inPanel(send, 0.36, 0.88, 0.82),
     inPanel(share, 0.46, 0.45, 0.94),
     inPanel(share, 0.37, 0.66, 0.87),
     inPanel(share, 0.62, 0.92, 0.86),
-    inPanel(receive, 0.46, 0.23, 0.94),
-    inPanel(receive, 0.64, 0.64, 0.85),
-    inPanel(receive, 0.61, 0.97, 0.74),
+    inPanel(receive, 0.21, 0.11, 0.83),
+    inPanel(receive, 0.30, 0.22, 0.63),
   ];
 }
 
@@ -66,10 +62,7 @@ export function createTransferPath(
 ) {
   const { send, share } = anchors;
   const stacked = Math.abs(send.left - share.left) < 1;
-  const rail = Math.min(
-    viewportWidth - (stacked ? 15 : 30),
-    send.left + send.width + 32,
-  );
+  const rail = Math.min(viewportWidth - 15, send.left + send.width + 32);
 
   return sampleCurve([
     { ...origin, spread: 0.84 },
