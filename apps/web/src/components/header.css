@@ -1,0 +1,12 @@
+.site-header[data-over-hero] {
+  --foreground: #fcf8ff;
+  --muted-foreground: #ded4e8;
+  --muted: rgb(229 212 255 / 0.12);
+  --accent: rgb(213 185 255 / 0.17);
+  --accent-foreground: #f3e7ff;
+  --card: rgb(229 212 255 / 0.08);
+  --input: rgb(229 212 255 / 0.26);
+  --primary: #cbb4ff;
+  --primary-foreground: #26154a;
+  --ring: #dcc6ff;
+}

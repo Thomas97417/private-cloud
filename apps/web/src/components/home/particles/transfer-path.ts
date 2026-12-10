@@ -1,36 +1,35 @@
-export const ribbonAnchors = ["hero", "send", "share", "receive", "finish"] as const;
+export const transferAnchors = ["send", "share", "receive", "finish"] as const;
 
 type Bounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
-type Anchors = Record<(typeof ribbonAnchors)[number], Bounds>;
+type Anchors = Record<(typeof transferAnchors)[number], Bounds>;
 
 export type Position = { x: number; y: number };
 
-type Waypoint = Position & { width: number };
+type Waypoint = Position & { spread: number };
 
-export type RibbonPoint = Waypoint & { dx: number; dy: number; distance: number };
+export type TransferPoint = Waypoint & { dx: number; dy: number; distance: number };
 
-function inPanel(bounds: Bounds, x: number, y: number, width: number): Waypoint {
+function inPanel(bounds: Bounds, x: number, y: number, spread: number): Waypoint {
   return {
     x: bounds.left + bounds.width * x,
     y: bounds.top + bounds.height * y,
-    width,
+    spread,
   };
 }
 
 function stackedRoute(anchors: Anchors, rail: number): Waypoint[] {
   const { send, share, receive, finish } = anchors;
-  const enter = (panel: Bounds): Waypoint => ({ x: rail - 5, y: panel.top - 29, width: 0.39 });
+  const enter = (panel: Bounds): Waypoint => ({ x: rail - 5, y: panel.top - 29, spread: 0.39 });
   const leave = (panel: Bounds): Waypoint => ({
     x: rail,
     y: panel.top + panel.height + 35,
-    width: 0.38,
+    spread: 0.38,
   });
 
-  // Keep the ribbon in the margin while it passes the copy.
+  // Keep the smaller layout's trail clear of the descriptions.
   return [
-    enter(send),
-    inPanel(send, 0.48, 0.50, 0.88),
-    inPanel(send, 0.70, 0.89, 0.66),
+    inPanel(send, 0.58, 0.70, 0.8),
+    inPanel(send, 0.80, 0.92, 0.63),
     leave(send),
     enter(share),
     inPanel(share, 0.36, 0.52, 0.92),
@@ -44,13 +43,12 @@ function stackedRoute(anchors: Anchors, rail: number): Waypoint[] {
   ];
 }
 
-function alternatingRoute(anchors: Anchors, rail: number): Waypoint[] {
+function alternatingRoute(anchors: Anchors): Waypoint[] {
   const { send, share, receive } = anchors;
 
   return [
-    { x: rail, y: send.top - 74, width: 0.70 },
-    inPanel(send, 0.66, 0.47, 0.92),
-    inPanel(send, 0.32, 0.85, 0.83),
+    inPanel(send, 0.49, 0.67, 0.8),
+    inPanel(send, 0.36, 0.88, 0.82),
     inPanel(share, 0.46, 0.45, 0.94),
     inPanel(share, 0.37, 0.66, 0.87),
     inPanel(share, 0.62, 0.92, 0.86),
@@ -60,24 +58,23 @@ function alternatingRoute(anchors: Anchors, rail: number): Waypoint[] {
   ];
 }
 
-export function createRibbonPath(
+export function createTransferPath(
   anchors: Anchors,
   origin: Position,
   destination: Position,
   viewportWidth: number,
 ) {
-  const { hero, send, share } = anchors;
+  const { send, share } = anchors;
   const stacked = Math.abs(send.left - share.left) < 1;
   const rail = Math.min(
     viewportWidth - (stacked ? 15 : 30),
-    Math.max(hero.left + hero.width, send.left + send.width) + 32,
+    send.left + send.width + 32,
   );
 
   return sampleCurve([
-    { ...origin, width: 0.84 },
-    { x: rail, y: hero.top + hero.height + 36, width: stacked ? 0.38 : 0.74 },
-    ...(stacked ? stackedRoute(anchors, rail) : alternatingRoute(anchors, rail)),
-    { ...destination, width: 0.68 },
+    { ...origin, spread: 0.84 },
+    ...(stacked ? stackedRoute(anchors, rail) : alternatingRoute(anchors)),
+    { ...destination, spread: 0.68 },
   ]);
 }
 
@@ -97,7 +94,7 @@ function sampleCurve(waypoints: Waypoint[]) {
     const harmonic = (2 * before * after) / (before + after);
     return Math.sign(harmonic) * Math.min(Math.abs(harmonic), Math.abs(before) * 1.2, Math.abs(after) * 1.2);
   });
-  const points: RibbonPoint[] = [];
+  const points: TransferPoint[] = [];
   let distance = 0;
 
   for (let index = 0; index < waypoints.length - 1; index += 1) {
@@ -122,15 +119,15 @@ function sampleCurve(waypoints: Waypoint[]) {
       if (previous) distance += Math.hypot(x - previous.x, y - previous.y);
 
       const ease = t * t * (3 - 2 * t);
-      const width = from.width + (to.width - from.width) * ease;
-      points.push({ x, y, dx: slope / tangentLength, dy: 1 / tangentLength, distance, width });
+      const spread = from.spread + (to.spread - from.spread) * ease;
+      points.push({ x, y, dx: slope / tangentLength, dy: 1 / tangentLength, distance, spread });
     }
   }
 
   return points;
 }
 
-export function distanceAtHeight(points: RibbonPoint[], height: number) {
+export function distanceAtHeight(points: TransferPoint[], height: number) {
   if (height <= points[0].y) return 0;
   const next = points.findIndex((point) => point.y >= height);
   if (next < 0) return points[points.length - 1].distance;
@@ -138,4 +135,25 @@ export function distanceAtHeight(points: RibbonPoint[], height: number) {
   const before = points[next - 1];
   const after = points[next];
   return before.distance + (after.distance - before.distance) * (height - before.y) / (after.y - before.y);
+}
+
+export function pointAtDistance(points: TransferPoint[], distance: number) {
+  let low = 1;
+  let high = points.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (points[middle].distance < distance) low = middle + 1;
+    else high = middle;
+  }
+
+  const from = points[low - 1];
+  const to = points[low];
+  const t = (distance - from.distance) / (to.distance - from.distance);
+  return {
+    x: from.x + (to.x - from.x) * t,
+    y: from.y + (to.y - from.y) * t,
+    dx: from.dx + (to.dx - from.dx) * t,
+    dy: from.dy + (to.dy - from.dy) * t,
+    spread: from.spread + (to.spread - from.spread) * t,
+  };
 }

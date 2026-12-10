@@ -2,7 +2,7 @@ import { useRef } from "react";
 
 import { HomeHero } from "./home-hero";
 import { HowItWorks } from "./how-it-works";
-import { StoryRibbon } from "./ribbon/story-ribbon";
+import { TransferParticles } from "./particles/transfer-particles";
 import { TransferCallout } from "./transfer-callout";
 
 export function HomePage() {
@@ -10,7 +10,7 @@ export function HomePage() {
 
   return (
     <main ref={storyRef} className="relative isolate pb-16 sm:pb-20 lg:pb-24">
-      <StoryRibbon storyRef={storyRef} />
+      <TransferParticles storyRef={storyRef} />
 
       <HomeHero />
       <HowItWorks />

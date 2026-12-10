@@ -1,12 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
-import { createCanvasRibbon } from "./draw-ribbon";
-import { createRibbonMesh } from "./ribbon-mesh";
-import { createRibbonPath, distanceAtHeight, ribbonAnchors } from "./ribbon-path";
-import { createWebGlRibbon } from "./webgl-ribbon";
+import { createParticleRenderer } from "./particle-renderer";
+import { createTransferPath, distanceAtHeight, transferAnchors } from "./transfer-path";
 
-export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | null> }) {
+export function TransferParticles({ storyRef }: { storyRef: RefObject<HTMLElement | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -14,15 +12,15 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
     const story = storyRef.current;
     if (!canvas || !story) return;
 
-    const [hero, send, share, receive, finish] = ribbonAnchors.map((name) =>
-      story.querySelector<HTMLElement>(`[data-ribbon-anchor="${name}"]`),
+    const [send, share, receive, finish] = transferAnchors.map((name) =>
+      story.querySelector<HTMLElement>(`[data-transfer-anchor="${name}"]`),
     );
-    const origin = hero?.querySelector("[data-ribbon-origin]");
-    const destination = finish?.querySelector("[data-ribbon-destination]");
-    if (!hero || !send || !share || !receive || !finish || !origin || !destination) return;
+    const origin = send?.querySelector("[data-transfer-origin]");
+    const destination = finish?.querySelector("[data-transfer-destination]");
+    if (!send || !share || !receive || !finish || !origin || !destination) return;
 
-    let renderer = createWebGlRibbon(canvas) ?? createCanvasRibbon(canvas);
-    if (!renderer) return;
+    const draw = createParticleRenderer(canvas);
+    if (!draw) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame: number | null = null;
@@ -36,9 +34,11 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
     let sliceTop = -1;
     let revealed = 0;
     let lastTime = 0;
+    let seconds = 0;
     let lastScroll = 0;
     let lastReducedMotion = false;
-    let path: ReturnType<typeof createRibbonPath> = [];
+    let arrived = false;
+    let path: ReturnType<typeof createTransferPath> = [];
 
     const measure = (scroll: number) => {
       const scene = story.getBoundingClientRect();
@@ -51,7 +51,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
       if (!width || !height) return;
 
       canvas.style.height = `${height}px`;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.65, Math.sqrt(2_400_000 / (width * height)));
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_200_000 / (width * height)));
       const pixelWidth = Math.round(width * ratio);
       const pixelHeight = Math.round(height * ratio);
       if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
@@ -65,8 +65,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
         const { left, top, width, height } = bounds(element);
         return { x: left + width / 2, y: top + height / 2 };
       };
-      path = createRibbonPath({
-        hero: bounds(hero),
+      path = createTransferPath({
         send: bounds(send),
         share: bounds(share),
         receive: bounds(receive),
@@ -76,6 +75,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
 
     const render = (time: number) => {
       frame = null;
+      if (document.hidden) return;
       const scroll = window.scrollY;
       const layoutChanged = needsLayout;
       if (layoutChanged) {
@@ -97,7 +97,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
 
       const reducedMotion = preference.matches;
       const target = distanceAtHeight(path, reducedMotion ? Infinity : top + viewportHeight * 0.88);
-      const elapsed = Math.min(34, time - lastTime);
+      const elapsed = lastTime ? Math.min(80, time - lastTime) : 16;
       const close = Math.abs(target - revealed) < 0.35;
       const previous = revealed;
       if (reducedMotion || layoutChanged || close || Math.abs(scroll - lastScroll) > viewportHeight * 0.75) {
@@ -106,19 +106,34 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
         revealed += (target - revealed) * (1 - Math.exp(-elapsed / 46));
       }
 
-      lastTime = time;
+      const final = path[path.length - 1];
+      const moving = !reducedMotion && revealed > 0 && top < final.y + 48 && top + viewportHeight > path[0].y - 48;
+      const step = moving ? elapsed / 1000 : 0;
+      seconds += step;
+      lastTime = moving ? time : 0;
       lastScroll = scroll;
-      if (renderer && (layoutChanged || sliceChanged || revealed !== previous || reducedMotion !== lastReducedMotion)) {
-        const mesh = createRibbonMesh(path, { width, height, sliceTop, distance: revealed, reducedMotion });
-        renderer.draw(mesh, width, height);
-        destination.toggleAttribute("data-ribbon-arrived", revealed >= path[path.length - 1].distance);
+      if (moving || layoutChanged || sliceChanged || revealed !== previous || reducedMotion !== lastReducedMotion) {
+        const reached = draw(path, {
+          width,
+          height,
+          sliceTop,
+          revealed,
+          seconds: reducedMotion ? 0 : seconds,
+          elapsed: step,
+          dark: document.documentElement.classList.contains("dark"),
+        });
+        const nextArrived = revealed >= final.distance && (reducedMotion || arrived || reached);
+        if (nextArrived !== arrived) {
+          arrived = nextArrived;
+          destination.toggleAttribute("data-transfer-arrived", arrived);
+        }
       }
       lastReducedMotion = reducedMotion;
-      if (revealed !== target) requestRender();
+      if (moving || revealed !== target) requestRender();
     };
 
     function requestRender() {
-      frame ??= window.requestAnimationFrame(render);
+      if (!document.hidden) frame ??= window.requestAnimationFrame(render);
     }
 
     function requestLayout() {
@@ -126,27 +141,21 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
       requestRender();
     }
 
-    const handleContextLost = (event: Event) => {
-      event.preventDefault();
-      renderer = null;
-      destination.removeAttribute("data-ribbon-arrived");
-    };
-    const restoreContext = () => {
-      renderer = createWebGlRibbon(canvas);
-      requestLayout();
+    const refresh = () => {
+      lastTime = 0;
+      requestRender();
     };
 
     const resizeObserver = typeof ResizeObserver === "function"
       ? new ResizeObserver(requestLayout)
       : undefined;
-    for (const element of [story, hero, send, share, receive, finish]) {
+    for (const element of [story, send, share, receive, finish]) {
       resizeObserver?.observe(element);
     }
     window.addEventListener("scroll", requestRender, { passive: true });
     window.addEventListener("resize", requestLayout);
     preference.addEventListener("change", requestRender);
-    canvas.addEventListener("webglcontextlost", handleContextLost);
-    canvas.addEventListener("webglcontextrestored", restoreContext);
+    document.addEventListener("visibilitychange", refresh);
     requestLayout();
 
     return () => {
@@ -154,11 +163,9 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
       window.removeEventListener("scroll", requestRender);
       window.removeEventListener("resize", requestLayout);
       preference.removeEventListener("change", requestRender);
-      canvas.removeEventListener("webglcontextlost", handleContextLost);
-      canvas.removeEventListener("webglcontextrestored", restoreContext);
+      document.removeEventListener("visibilitychange", refresh);
       if (frame !== null) window.cancelAnimationFrame(frame);
-      destination.removeAttribute("data-ribbon-arrived");
-      renderer?.dispose?.();
+      destination.removeAttribute("data-transfer-arrived");
     };
   }, [storyRef]);
 
@@ -166,6 +173,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      data-transfer-particles=""
       className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0 w-full"
     />
   );

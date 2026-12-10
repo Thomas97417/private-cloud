@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { authClient, isSessionActive } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
 import { buttonVariants } from "./ui/button";
 import UserMenu from "./user-menu";
+import "./header.css";
 
 const navLink =
   "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.active]:bg-accent [&.active]:text-accent-foreground";
@@ -16,21 +18,61 @@ export default function Header({
 }: {
   initiallyAuthenticated: boolean;
 }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({
+    select: ({ location, resolvedLocation }) => (resolvedLocation ?? location).pathname,
+  });
+  const home = pathname === "/";
   const receiving = pathname === "/t";
+  const headerRef = useRef<HTMLElement>(null);
+  const [heroBehindHeader, setHeroBehindHeader] = useState(true);
   const { data: session, isPending } = authClient.useSession();
   const isAuthenticated = isPending
     ? initiallyAuthenticated
     : isSessionActive(session);
 
+  useLayoutEffect(() => {
+    if (!home) return;
+    const header = headerRef.current;
+    const hero = document.getElementById("home-hero");
+    if (!header || !hero) {
+      setHeroBehindHeader(false);
+      return;
+    }
+
+    let visibility: IntersectionObserver | undefined;
+    const observeHero = () => {
+      const height = header.offsetHeight;
+      setHeroBehindHeader(hero.getBoundingClientRect().bottom > height);
+      visibility?.disconnect();
+      visibility = new IntersectionObserver(([entry]) => setHeroBehindHeader(entry.isIntersecting), {
+        rootMargin: `-${height}px 0px 0px`,
+      });
+      visibility.observe(hero);
+    };
+
+    const dimensions = new ResizeObserver(observeHero);
+    dimensions.observe(header);
+    observeHero();
+    return () => {
+      dimensions.disconnect();
+      visibility?.disconnect();
+    };
+  }, [home]);
+
   return (
     <header
+      ref={headerRef}
+      data-over-hero={home && heroBehindHeader ? "" : undefined}
       className={cn(
-        "sticky top-0 z-30 border-b",
-        pathname === "/" ? "bg-background backdrop-blur-[2px]" : "bg-background/95 backdrop-blur-md",
+        "site-header group/header sticky top-0 z-30 isolate shrink-0 text-foreground motion-safe:transition-colors motion-safe:duration-200",
+        home && "-mb-(--site-header-height)",
       )}
     >
-      <div className="site-container flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5 lg:h-[4.5rem]">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 border-b bg-background/95 backdrop-blur-md group-data-[over-hero]/header:opacity-0 motion-safe:transition-opacity motion-safe:duration-200"
+      />
+      <div className="site-container flex h-(--site-header-height) items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5">
         <Brand />
         <div className="hidden md:block">
           {!receiving && (

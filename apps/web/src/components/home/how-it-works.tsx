@@ -4,9 +4,11 @@ import {
   MAX_TRANSFER_FILES,
   TRANSFER_LIFETIME_MS,
 } from "@private-cloud/backend/shared/transfers";
+import { useRef } from "react";
 
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
+import { useTransferPreviewMotion } from "./transfer-preview-motion";
 import {
   DownloadPreview,
   SharePreview,
@@ -38,6 +40,9 @@ const steps = [
 ] as const;
 
 export function HowItWorks() {
+  const stepsRef = useRef<HTMLOListElement>(null);
+  useTransferPreviewMotion(stepsRef);
+
   return (
     <section
       id="fonctionnement"
@@ -54,7 +59,7 @@ export function HowItWorks() {
         </em>
       </h2>
 
-      <ol className="mt-12 grid gap-y-16 sm:mt-16 sm:gap-y-24 lg:mt-20 lg:gap-y-30">
+      <ol ref={stepsRef} className="mt-12 grid gap-y-16 sm:mt-16 sm:gap-y-24 lg:mt-20 lg:gap-y-30">
         {steps.map(({ anchor, icon: Icon, title, detail, Preview }) => (
           <li
             key={anchor}
@@ -79,7 +84,8 @@ export function HowItWorks() {
 
             <div
               aria-hidden="true"
-              data-ribbon-anchor={anchor}
+              data-transfer-anchor={anchor}
+              data-transfer-preview={anchor}
               className="relative grid aspect-[1.45] min-w-0 place-items-center sm:aspect-[1.65]"
             >
               <div className="absolute inset-0 overflow-hidden rounded-[1.65rem] border border-primary/10 bg-accent/60">

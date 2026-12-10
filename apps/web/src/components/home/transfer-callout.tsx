@@ -45,7 +45,7 @@ function TransferArtwork() {
   return (
     <div
       aria-hidden="true"
-      data-ribbon-anchor="finish"
+      data-transfer-anchor="finish"
       className="relative grid place-items-center px-6 pb-6 sm:px-8 sm:pb-8 md:self-stretch md:p-8 lg:py-9"
     >
       <div className="absolute inset-0 rounded-b-[1.55rem] bg-[radial-gradient(ellipse_closest-side_at_53%_49%,#7449aa,transparent)] md:rounded-bl-none md:rounded-r-[1.55rem]" />
@@ -60,7 +60,7 @@ function TransferArtwork() {
           className="h-auto w-full drop-shadow-[0_16px_17px_#0c051a9c]"
         />
         <span
-          data-ribbon-destination=""
+          data-transfer-destination=""
           className="absolute top-[40%] left-1/2 z-20 size-[clamp(2.65rem,5.6vw,4.35rem)] -translate-1/2 rotate-8"
         >
           <span className="transfer-received relative grid size-full place-items-center rounded-[0.95rem] border border-white/65 bg-[#eedfff] text-[#57348b] shadow-xl shadow-[#190a2b]/50">
