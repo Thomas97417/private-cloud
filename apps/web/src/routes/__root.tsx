@@ -7,25 +7,20 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  useMatch,
   useRouteContext,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { createServerFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
 import { SiteFooter } from "@/components/site-footer";
 import { authClient } from "@/lib/auth-client";
-import { getToken } from "@/lib/auth-server";
 
 import Header from "../components/header";
 import ErrorBoundary from "../components/error-boundary";
 import NotFound from "../components/not-found";
 import appCss from "../index.css?url";
 import { ThemeProvider } from "@/components/theme-provider";
-
-const getAuth = createServerFn({ method: "GET" }).handler(async () => {
-  return await getToken();
-});
 
 export interface RouterAppContext {
   queryClient: QueryClient;
@@ -61,27 +56,22 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   }),
 
   component: RootDocument,
-  beforeLoad: async (ctx) => {
-    const token = ctx.location.pathname === "/t" ? undefined : await getAuth();
-    if (token) {
-      ctx.context.convexQueryClient.serverHttpClient?.setAuth(token);
-    }
-    return {
-      isAuthenticated: !!token,
-      token,
-    };
-  },
   errorComponent: ErrorBoundary,
   notFoundComponent: NotFound,
 });
 
 function RootDocument() {
   const context = useRouteContext({ from: Route.id });
+  const initialToken = useMatch({
+    from: "/_authenticated",
+    shouldThrow: false,
+    select: (match) => match.context.initialToken,
+  });
   return (
     <ConvexBetterAuthProvider
       client={context.convexQueryClient.convexClient}
       authClient={authClient}
-      initialToken={context.token}
+      initialToken={initialToken}
     >
       <html lang="fr" suppressHydrationWarning>
         <head>
@@ -101,7 +91,7 @@ function RootDocument() {
             >
               Aller au contenu
             </button>
-            <Header />
+            <Header initiallyAuthenticated={Boolean(initialToken)} />
             <div id="contenu" tabIndex={-1} className="flex-1 outline-none">
               <Outlet />
             </div>

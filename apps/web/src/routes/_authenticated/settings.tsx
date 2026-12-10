@@ -1,11 +1,11 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import {
   SettingsPage,
   type SettingsSection,
 } from "@/components/settings/settings-page";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (
     search: Record<string, unknown>,
   ): { section?: SettingsSection } => ({
@@ -15,11 +15,6 @@ export const Route = createFileRoute("/settings")({
         : undefined,
   }),
   head: () => ({ meta: [{ title: "Paramètres — Private Cloud" }] }),
-  beforeLoad: ({ context }) => {
-    if (!context.isAuthenticated) {
-      throw redirect({ to: "/sign-in", search: { next: "settings" } });
-    }
-  },
   component: SettingsRoute,
 });
 
