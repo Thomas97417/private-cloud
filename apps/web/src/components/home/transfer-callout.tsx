@@ -3,6 +3,7 @@ import { ArrowUpRight, FileCheck2 } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import "./transfer-callout.css";
 
 export function TransferCallout() {
   return (
@@ -60,9 +61,11 @@ function TransferArtwork() {
         />
         <span
           data-ribbon-destination=""
-          className="absolute top-[40%] left-1/2 z-20 grid size-[clamp(2.65rem,5.6vw,4.35rem)] -translate-1/2 rotate-8 place-items-center rounded-[0.95rem] border border-white/65 bg-[#eedfff] text-[#57348b] shadow-xl shadow-[#190a2b]/50"
+          className="absolute top-[40%] left-1/2 z-20 size-[clamp(2.65rem,5.6vw,4.35rem)] -translate-1/2 rotate-8"
         >
-          <FileCheck2 className="size-[49%]" strokeWidth={1.55} />
+          <span className="transfer-received relative grid size-full place-items-center rounded-[0.95rem] border border-white/65 bg-[#eedfff] text-[#57348b] shadow-xl shadow-[#190a2b]/50">
+            <FileCheck2 className="size-[49%]" strokeWidth={1.55} />
+          </span>
         </span>
       </div>
     </div>

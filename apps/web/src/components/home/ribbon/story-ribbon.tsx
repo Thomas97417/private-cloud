@@ -108,9 +108,10 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
 
       lastTime = time;
       lastScroll = scroll;
-      if (layoutChanged || sliceChanged || revealed !== previous || reducedMotion !== lastReducedMotion) {
+      if (renderer && (layoutChanged || sliceChanged || revealed !== previous || reducedMotion !== lastReducedMotion)) {
         const mesh = createRibbonMesh(path, { width, height, sliceTop, distance: revealed, reducedMotion });
-        renderer?.draw(mesh, width, height);
+        renderer.draw(mesh, width, height);
+        destination.toggleAttribute("data-ribbon-arrived", revealed >= path[path.length - 1].distance);
       }
       lastReducedMotion = reducedMotion;
       if (revealed !== target) requestRender();
@@ -125,7 +126,11 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
       requestRender();
     }
 
-    const handleContextLost = (event: Event) => event.preventDefault();
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      renderer = null;
+      destination.removeAttribute("data-ribbon-arrived");
+    };
     const restoreContext = () => {
       renderer = createWebGlRibbon(canvas);
       requestLayout();
@@ -152,6 +157,7 @@ export function StoryRibbon({ storyRef }: { storyRef: RefObject<HTMLElement | nu
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("webglcontextrestored", restoreContext);
       if (frame !== null) window.cancelAnimationFrame(frame);
+      destination.removeAttribute("data-ribbon-arrived");
       renderer?.dispose?.();
     };
   }, [storyRef]);
