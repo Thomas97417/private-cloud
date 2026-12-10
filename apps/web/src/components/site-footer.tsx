@@ -1,23 +1,16 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowUp } from "lucide-react";
 
 import { Brand } from "./brand";
-import { TransferCallout } from "./footer/transfer-callout";
 import { Button } from "./ui/button";
 
 const footerLink =
   "inline-flex min-h-9 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline aria-[current=page]:text-foreground aria-[current=page]:underline";
 
 export function SiteFooter() {
-  const home = useRouterState({
-    select: (state) => state.location.pathname === "/",
-  });
-
   return (
     <footer className="border-t bg-accent/35">
       <div className="site-container">
-        {home && <TransferCallout />}
-
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 sm:py-5 md:grid-cols-[1fr_auto_1fr]">
           <div className="col-span-2 md:col-span-1">
             <Brand />

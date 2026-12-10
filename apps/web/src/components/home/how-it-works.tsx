@@ -1,5 +1,4 @@
 import { ArrowDownToLine, FileUp, QrCode } from "lucide-react";
-import type { CSSProperties } from "react";
 import {
   MAX_TRANSFER_BYTES,
   MAX_TRANSFER_FILES,
@@ -8,112 +7,89 @@ import {
 
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
-import "./transfer-reveal.css";
-import { useTransferReveal } from "./use-transfer-reveal";
+import {
+  DownloadPreview,
+  SharePreview,
+  UploadPreview,
+} from "./transfer-previews";
 
-// The outer markers follow the ribbon as it stretches beyond the content width.
 const steps = [
   {
+    anchor: "send",
     icon: FileUp,
     title: "Déposez vos fichiers",
-    detail: `${MAX_TRANSFER_FILES} fichiers max. · ${formatFileSize(MAX_TRANSFER_BYTES)} au total`,
-    markerOffset: "md:mt-3 2xl:mt-[clamp(0.75rem,calc(1.2vw_-_0.3rem),2.5rem)]",
+    detail: `Ajoutez jusqu’à ${MAX_TRANSFER_FILES} fichiers, pour un total de ${formatFileSize(MAX_TRANSFER_BYTES)} par transfert.`,
+    Preview: UploadPreview,
   },
   {
+    anchor: "share",
     icon: QrCode,
     title: "Partagez le transfert",
-    detail: "Lien ou QR code",
-    markerOffset: "md:mt-15",
+    detail: "Copiez le lien pour l’envoyer à distance ou faites scanner le QR code à quelqu’un près de vous.",
+    Preview: SharePreview,
   },
   {
+    anchor: "receive",
     icon: ArrowDownToLine,
     title: "Téléchargez sans compte",
-    detail: `Lien valable ${TRANSFER_LIFETIME_MS / 3_600_000} heures`,
-    markerOffset:
-      "md:mt-2 2xl:mt-[clamp(0.5rem,calc(2.1vw_-_1.325rem),3.75rem)]",
+    detail: `Le destinataire dispose de ${TRANSFER_LIFETIME_MS / 3_600_000} heures après l’envoi pour ouvrir le lien et récupérer vos fichiers.`,
+    Preview: DownloadPreview,
   },
-];
+] as const;
 
 export function HowItWorks() {
-  const { trackRef, reveal } = useTransferReveal();
-  const playing = Array.isArray(reveal);
-
   return (
-    <section id="fonctionnement" aria-labelledby="how-title">
-      <div className="site-container">
-        <h2
-          id="how-title"
-          className="mb-9 text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.06em] sm:mb-10 md:text-center"
-        >
-          Un transfert{" "}
-          <em className="block font-serif text-[1.19em] font-normal tracking-[-0.04em] text-primary sm:inline">
-            en trois étapes.
-          </em>
-        </h2>
-      </div>
-
-      <div
-        ref={trackRef}
-        data-reveal={playing ? "playing" : reveal}
-        className="transfer-sequence relative"
+    <section
+      id="fonctionnement"
+      aria-labelledby="how-title"
+      className="site-container mt-24 sm:mt-28 lg:mt-36"
+    >
+      <h2
+        id="how-title"
+        className="relative z-20 pr-5 text-[clamp(2.65rem,5.65vw,5.15rem)] leading-[0.97] font-semibold tracking-[-0.065em] md:pr-0 md:text-center"
       >
-        <div
-          aria-hidden="true"
-          className="transfer-ribbon pointer-events-none absolute inset-x-0 top-0 hidden h-26 overflow-hidden md:block"
-        >
-          <img
-            src="/images/transfer-ribbon.webp"
-            width={1600}
-            height={534}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute top-1/2 left-1/2 h-72 w-[106%] max-w-none -translate-1/2 object-fill"
-          />
-        </div>
+        Un transfert{" "}
+        <em className="block font-serif text-[1.14em] leading-[0.9] font-normal tracking-[-0.04em] text-primary md:inline">
+          en trois étapes.
+        </em>
+      </h2>
 
-        <div className="site-container">
-          <ol className="relative grid md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, detail, markerOffset }, index) => (
-              <li
-                key={title}
-                style={
-                  {
-                    "--step-index": index,
-                    "--ribbon-position": playing ? reveal[index] : undefined,
-                  } as CSSProperties
-                }
-                className="transfer-step relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-x-6 pb-6 before:absolute before:inset-y-0 before:left-5 before:w-1 before:bg-[linear-gradient(90deg,#6a3bd1,#c8a9ff,#7242df)] last:pb-0 last:before:hidden md:block md:pb-0 md:before:hidden"
-              >
-                <div className="relative md:flex md:h-28 md:justify-center">
-                  <span
-                    data-transfer-marker=""
-                    className={cn(
-                      "transfer-step-reveal grid size-11 shrink-0 place-items-center rounded-full border border-primary/30 bg-card text-primary shadow-sm",
-                      markerOffset,
-                    )}
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="size-5"
-                      strokeWidth={1.65}
-                    />
-                  </span>
-                </div>
+      <ol className="mt-12 grid gap-y-16 sm:mt-16 sm:gap-y-24 lg:mt-20 lg:gap-y-30">
+        {steps.map(({ anchor, icon: Icon, title, detail, Preview }) => (
+          <li
+            key={anchor}
+            className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-24"
+          >
+            <div
+              className={cn(
+                "relative z-20 max-w-md pr-5 md:pr-0",
+                anchor === "share" && "md:order-last",
+              )}
+            >
+              <span className="mb-4 grid size-11 place-items-center rounded-xl border border-primary/15 bg-accent text-primary lg:mb-5">
+                <Icon aria-hidden="true" className="size-5" strokeWidth={1.7} />
+              </span>
+              <h3 className="text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em]">
+                {title}
+              </h3>
+              <p className="mt-3 max-w-[36ch] text-base leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
+                {detail}
+              </p>
+            </div>
 
-                <div className="transfer-step-reveal min-w-0 md:mt-5 md:px-2 md:text-center">
-                  <h3 className="text-lg font-semibold tracking-tight">
-                    {title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {detail}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+            <div
+              aria-hidden="true"
+              data-ribbon-anchor={anchor}
+              className="relative grid aspect-[1.45] min-w-0 place-items-center sm:aspect-[1.65]"
+            >
+              <div className="absolute inset-0 overflow-hidden rounded-[1.65rem] border border-primary/10 bg-accent/60">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_62%,var(--primary),transparent_72%)] opacity-13 dark:opacity-15" />
+              </div>
+              <Preview />
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
