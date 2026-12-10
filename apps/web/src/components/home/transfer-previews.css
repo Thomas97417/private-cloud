@@ -5,7 +5,6 @@
 
 .transfer-preview-pending,
 .upload-preview-flight,
-.upload-preview-highlight,
 .share-preview-link-light,
 .share-preview-scan {
   opacity: 0;
@@ -63,10 +62,6 @@
 
   [data-transfer-motion="playing"] .upload-preview-file {
     animation: preview-file-settle 330ms 575ms ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .upload-preview-highlight {
-    animation: preview-dock-glow 520ms 530ms ease-out both;
   }
 
   [data-transfer-motion="playing"] .share-preview-link {
@@ -148,12 +143,6 @@
 @keyframes preview-file-settle {
   from { opacity: 0; translate: 0 3px; }
   to { opacity: 1; translate: 0 0; }
-}
-
-@keyframes preview-dock-glow {
-  from { opacity: 0; scale: 0.99; }
-  26% { opacity: 1; }
-  to { opacity: 0; scale: 1.06; }
 }
 
 @keyframes preview-link-open {

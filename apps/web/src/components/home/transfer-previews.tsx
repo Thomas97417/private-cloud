@@ -12,23 +12,6 @@ const panel =
 const tile =
   "grid place-items-center rounded-2xl border border-primary/15 bg-accent text-primary";
 
-function UploadedFile() {
-  return (
-    <div className="upload-preview-file flex items-center gap-2 rounded-[0.82rem] border bg-background p-2 sm:gap-3 sm:p-3">
-      <span
-        data-upload-target=""
-        className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-primary sm:size-9"
-      >
-        <FileText className="size-4" strokeWidth={1.65} />
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-xs font-semibold sm:text-sm">{transferExample.name}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{transferExample.size}</p>
-      </div>
-    </div>
-  );
-}
-
 export function UploadPreview() {
   return (
     <>
@@ -36,16 +19,19 @@ export function UploadPreview() {
       <span className="upload-preview-flight pointer-events-none absolute z-30 grid size-8 place-items-center rounded-lg border border-white/65 bg-[#eee0ff] text-[#542694] shadow-lg shadow-[#452282]/25 sm:size-10">
         <FileText className="size-[52%]" strokeWidth={1.6} />
       </span>
-      <div className={cn(panel, "mr-[6%] w-[57%] max-w-[19rem] justify-self-end p-2.5 sm:p-4")}>
-        <span className={cn(tile, "absolute -top-4 -right-3 size-10 rotate-12 shadow-lg sm:size-13")}>
-          <Upload className="transfer-preview-pending size-4 sm:size-5" strokeWidth={1.6} />
-          <Check className="transfer-preview-confirmed size-4 sm:size-5" strokeWidth={1.85} />
+      <div className={cn(panel, "mr-[6%] flex w-[57%] max-w-[17.25rem] items-center gap-2 justify-self-end px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3")}>
+        <span
+          data-upload-target=""
+          className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-primary sm:size-9"
+        >
+          <Upload className="transfer-preview-pending size-4" strokeWidth={1.65} />
+          <FileText className="transfer-preview-confirmed size-4" strokeWidth={1.65} />
         </span>
-        <div className="relative rounded-xl border border-dashed border-primary/30 p-2 sm:p-2.5">
-          <span className="upload-preview-highlight pointer-events-none absolute -inset-px rounded-[inherit] border border-primary/70" />
-          <p className="upload-preview-file mb-2 pl-1 text-xs font-semibold text-primary">Fichier ajouté</p>
-          <UploadedFile />
+        <div className="upload-preview-file min-w-0 flex-1">
+          <p className="text-xs leading-tight font-semibold [overflow-wrap:anywhere] sm:text-sm">{transferExample.name}</p>
+          <p className="mt-0.5 text-xs leading-tight text-muted-foreground">{transferExample.size}</p>
         </div>
+        <Check className="transfer-preview-confirmed size-3.5 shrink-0 text-primary sm:size-4" strokeWidth={1.9} />
       </div>
     </>
   );
