@@ -9,14 +9,12 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
-import { AuthLayout, authLinkClass, type AuthDestination } from "./auth-layout";
+import { authDestination, type AuthNext } from "@/lib/auth-destination";
+import { AuthLayout, authLinkClass } from "./auth-layout";
 import { SocialLoginButtons } from "./social-login-buttons";
 
-export default function SignInForm({
-  returnTo,
-}: {
-  returnTo: AuthDestination;
-}) {
+export default function SignInForm({ next }: { next?: AuthNext }) {
+  const returnTo = authDestination(next);
   const form = useForm({
     defaultValues: { email: "", password: "" },
     validators: {
@@ -123,13 +121,14 @@ export default function SignInForm({
       <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t pt-4 text-sm">
         <Link
           to="/sign-up"
-          search={{ next: returnTo === "/settings" ? "settings" : undefined }}
+          search={{ next }}
           className={authLinkClass}
         >
           Créer un compte
         </Link>
         <Link
           to="/verify-email"
+          search={{ next }}
           className="rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           Vérifier mon adresse e-mail

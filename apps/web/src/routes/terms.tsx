@@ -23,10 +23,11 @@ function TermsPage() {
     >
       <LegalSection title="Envoyer et recevoir des fichiers">
         <p>
-          Un compte est nécessaire pour envoyer jusqu’à {MAX_TRANSFER_FILES}{" "}
-          fichiers, dans la limite de {formatFileSize(MAX_TRANSFER_BYTES)} par
-          transfert. Des quotas d’envoi s’appliquent sur 24 heures. Le
-          téléchargement est accessible sans compte.
+          Un compte est nécessaire pour envoyer des fichiers. L’offre gratuite
+          permet d’envoyer jusqu’à {MAX_TRANSFER_FILES} fichiers et {formatFileSize(MAX_TRANSFER_BYTES)} par
+          transfert. Les <Link to="/pricing" className="font-medium text-primary underline">tarifs</Link>{" "}
+          présentent les plafonds par offre et les quotas sur 24 heures glissantes.
+          Le téléchargement est accessible sans compte.
         </p>
       </LegalSection>
       <LegalSection title="Partager un lien">

@@ -1,9 +1,10 @@
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-} from "@private-cloud/backend/shared/transfers";
+import { api } from "@private-cloud/backend/convex/_generated/api";
+import { transferPlans } from "@private-cloud/backend/shared/plans";
+import { Link } from "@tanstack/react-router";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
 import { ActiveTransfers } from "./active-transfers";
@@ -12,6 +13,8 @@ import { ShareTransferCard } from "./share-transfer-card";
 import { TransferProgress } from "./transfer-progress";
 
 export function UploadTransferPage() {
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const billing = useQuery(api.billing.getAccount, isAuthenticated ? {} : "skip");
   const [selectionError, setSelectionError] = useState("");
   const upload = useTransferUpload();
   const workspace = useRef<HTMLDivElement>(null);
@@ -35,18 +38,19 @@ export function UploadTransferPage() {
   }, [view]);
 
   function selectFiles(batch: File[]) {
-    if (!batch.length || view !== "select") return;
-    if (batch.length > MAX_TRANSFER_FILES) {
+    if (!billing || !batch.length || view !== "select") return;
+    const { maxFiles, maxBytes } = billing.limits;
+    if (batch.length > maxFiles) {
       setSelectionError(
-        `Choisissez jusqu’à ${MAX_TRANSFER_FILES} fichiers par transfert.`,
+        `Choisissez jusqu’à ${maxFiles} fichiers par transfert.`,
       );
       return;
     }
     if (
-      batch.reduce((total, file) => total + file.size, 0) > MAX_TRANSFER_BYTES
+      batch.reduce((total, file) => total + file.size, 0) > maxBytes
     ) {
       setSelectionError(
-        `La taille totale ne peut pas dépasser ${formatFileSize(MAX_TRANSFER_BYTES)}.`,
+        `La taille totale ne peut pas dépasser ${formatFileSize(maxBytes)}.`,
       );
       return;
     }
@@ -93,7 +97,7 @@ export function UploadTransferPage() {
             />
           ) : view === "progress" ? (
             <TransferProgress upload={upload} />
-          ) : (
+          ) : billing ? (
             <>
               {selectionError && (
                 <p
@@ -103,8 +107,25 @@ export function UploadTransferPage() {
                   {selectionError}
                 </p>
               )}
-              <FileDropzone onSelect={selectFiles} />
+              <FileDropzone limits={billing.limits} onSelect={selectFiles} />
+              <div className="flex items-center justify-between gap-2 px-1 text-sm text-muted-foreground">
+                <span>Forfait {transferPlans[billing.plan].name}</span>
+                <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
+                  Voir les offres
+                </Link>
+              </div>
             </>
+          ) : isLoading || (isAuthenticated && billing === undefined) ? (
+            <div role="status">
+              <span className="sr-only">Chargement des limites d’envoi…</span>
+              <Skeleton className="h-84 w-full rounded-[1.65rem]" />
+            </div>
+          ) : (
+            <p className="rounded-xl border bg-card p-4 text-sm">
+              <Link to="/sign-in" search={{ next: "upload" }} className="font-medium text-primary underline">
+                Reconnectez-vous
+              </Link>{" "}pour envoyer des fichiers.
+            </p>
           )}
         </div>
 

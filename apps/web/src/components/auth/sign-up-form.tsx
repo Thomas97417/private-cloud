@@ -10,7 +10,8 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
-import { AuthLayout, authLinkClass, type AuthDestination } from "./auth-layout";
+import { authDestination, signInCallback, type AuthNext } from "@/lib/auth-destination";
+import { AuthLayout, authLinkClass } from "./auth-layout";
 import { SocialLoginButtons } from "./social-login-buttons";
 
 const profileFields = [
@@ -23,13 +24,9 @@ const profileFields = [
   },
 ] as const;
 
-export default function SignUpForm({
-  returnTo,
-}: {
-  returnTo: AuthDestination;
-}) {
+export default function SignUpForm({ next }: { next?: AuthNext }) {
   const [submitted, setSubmitted] = useState(false);
-  const next = returnTo === "/settings" ? "settings" : undefined;
+  const returnTo = authDestination(next);
   const form = useForm({
     defaultValues: { name: "", email: "", password: "" },
     validators: {
@@ -49,7 +46,7 @@ export default function SignUpForm({
       const { error } = await authClient.signUp.email({
         ...value,
         name: value.name.trim(),
-        callbackURL: next ? "/sign-in?next=settings" : "/sign-in",
+        callbackURL: signInCallback(next),
       });
       if (error) {
         toast.error(
@@ -75,6 +72,7 @@ export default function SignUpForm({
           </Link>
           <Link
             to="/verify-email"
+            search={{ next }}
             className={buttonVariants({ variant: "outline" })}
           >
             <MailCheck aria-hidden="true" /> Renvoyer le lien

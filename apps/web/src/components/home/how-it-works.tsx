@@ -16,7 +16,7 @@ const steps = [
   {
     icon: FileUp,
     title: "Déposez vos fichiers",
-    detail: `${MAX_TRANSFER_FILES} fichiers max. · ${formatFileSize(MAX_TRANSFER_BYTES)} au total`,
+    detail: `Gratuit · ${MAX_TRANSFER_FILES} fichiers, ${formatFileSize(MAX_TRANSFER_BYTES)} au total`,
     markerOffset: "md:mt-3 2xl:mt-[clamp(0.75rem,calc(1.2vw_-_0.3rem),2.5rem)]",
   },
   {

@@ -1,12 +1,14 @@
 import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 
 import type { DataModel } from "./_generated/dataModel";
 
 import { components, internal } from "./_generated/api";
 import { query, type ActionCtx } from "./_generated/server";
 import authConfig from "./auth.config";
+import { accountBilling } from "./billing/subscriptions";
 import {
   SITE_URL,
   EMAIL_FROM,
@@ -54,6 +56,14 @@ function createAuth(ctx: GenericCtx<DataModel>) {
       },
       deleteUser: {
         enabled: true,
+        beforeDelete: async (user) => {
+          if ((await accountBilling(ctx, user.id)).renews) {
+            throw new APIError("BAD_REQUEST", {
+              code: "SUBSCRIPTION_RENEWS",
+              message: "Résiliez votre abonnement dans le portail Polar avant de supprimer votre compte.",
+            });
+          }
+        },
       },
     },
     socialProviders: {

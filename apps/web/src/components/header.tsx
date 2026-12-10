@@ -34,6 +34,9 @@ export default function Header() {
               <Link to="/upload" className={navLink}>
                 Envoyer
               </Link>
+              <Link to="/pricing" className={navLink}>
+                Tarifs
+              </Link>
               {isAuthenticated ? (
                 <Link to="/settings" className={navLink}>
                   Paramètres
@@ -52,7 +55,10 @@ export default function Header() {
           )}
         </div>
         {!receiving && (
-          <div className="justify-self-end">
+          <div className="flex items-center gap-1 justify-self-end">
+            <Link to="/pricing" className={`${navLink} px-2 md:hidden`}>
+              Tarifs
+            </Link>
             {isAuthenticated ? (
               <UserMenu />
             ) : (
