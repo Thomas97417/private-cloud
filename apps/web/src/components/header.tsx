@@ -1,5 +1,7 @@
-import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+
+import { authClient, isSessionActive } from "@/lib/auth-client";
 
 import { Brand } from "./brand";
 import { buttonVariants } from "./ui/button";
@@ -8,11 +10,18 @@ import UserMenu from "./user-menu";
 const navLink =
   "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.active]:bg-accent [&.active]:text-accent-foreground";
 
-export default function Header() {
+export default function Header({
+  initiallyAuthenticated,
+}: {
+  initiallyAuthenticated: boolean;
+}) {
   const receiving = useRouterState({
     select: (state) => state.location.pathname === "/t",
   });
-  const { isAuthenticated } = useRouteContext({ from: "__root__" });
+  const { data: session, isPending } = authClient.useSession();
+  const isAuthenticated = isPending
+    ? initiallyAuthenticated
+    : isSessionActive(session);
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
