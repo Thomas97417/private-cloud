@@ -25,6 +25,13 @@
   --input: #cfc7d6;
   --ring: #7854e3;
   --radius: 0.875rem;
+  --site-header-height: 4rem;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --site-header-height: 4.5rem;
+  }
 }
 
 .dark {
