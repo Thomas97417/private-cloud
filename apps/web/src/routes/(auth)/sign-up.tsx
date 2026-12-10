@@ -1,19 +1,14 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import SignUpForm from "@/components/auth/sign-up-form";
+import { requireGuest } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
   validateSearch: (search: Record<string, unknown>): { next?: "settings" } => ({
     next: search.next === "settings" ? search.next : undefined,
   }),
   head: () => ({ meta: [{ title: "Créer un compte — Private Cloud" }] }),
-  beforeLoad: ({ context, search }) => {
-    if (context.isAuthenticated) {
-      throw redirect({
-        to: search.next === "settings" ? "/settings" : "/upload",
-      });
-    }
-  },
+  beforeLoad: ({ search }) => requireGuest(search.next),
   component: SignUpRoute,
 });
 
