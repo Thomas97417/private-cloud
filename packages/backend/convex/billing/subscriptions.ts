@@ -1,6 +1,10 @@
 import type { Subscription } from "@convex-dev/polar";
 
-import type { TransferPlan } from "../../shared/plans";
+import {
+  billingIntervals,
+  type PaidPlan,
+  type TransferPlan,
+} from "../../shared/plans";
 import { components } from "../_generated/api";
 import type { ActionCtx, MutationCtx, QueryCtx } from "../_generated/server";
 import { polar, polarProductId } from "./polar";
@@ -29,6 +33,17 @@ function grantsAccess(subscription: Subscription, now: number) {
   );
 }
 
+function findPlanSubscription(subscriptions: Subscription[], plan: PaidPlan) {
+  for (const interval of billingIntervals) {
+    const productId = polarProductId(plan, interval);
+    const subscription = subscriptions.find(
+      (entry) => entry.productId === productId,
+    );
+    if (subscription) return { plan, interval, subscription };
+  }
+  return null;
+}
+
 export async function accountBilling(
   ctx: QueryCtx | MutationCtx | ActionCtx,
   userId: string,
@@ -46,17 +61,15 @@ export async function accountBilling(
   const entitled = ongoing.filter((subscription) =>
     grantsAccess(subscription, now),
   );
-  const pro = entitled.find(
-    (subscription) => subscription.productId === polarProductId("pro"),
-  );
-  const plus = entitled.find(
-    (subscription) => subscription.productId === polarProductId("plus"),
-  );
-  const plan: TransferPlan = pro ? "pro" : plus ? "plus" : "free";
-  const subscription = pro ?? plus;
+  const current =
+    findPlanSubscription(entitled, "pro") ??
+    findPlanSubscription(entitled, "plus");
+  const plan: TransferPlan = current?.plan ?? "free";
+  const subscription = current?.subscription;
 
   return {
     plan,
+    interval: current?.interval ?? null,
     canManage: customer !== null,
     hasOngoingSubscription: ongoing.length > 0,
     renews: ongoing.some(({ cancelAtPeriodEnd }) => !cancelAtPeriodEnd),

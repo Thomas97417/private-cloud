@@ -2,6 +2,7 @@ import { api } from "@private-cloud/backend/convex/_generated/api";
 import {
   paidPlans,
   transferPlans,
+  type BillingInterval,
   type PaidPlan,
 } from "@private-cloud/backend/shared/plans";
 import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
@@ -16,6 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { transferError } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
 
+import { BillingIntervalPicker } from "./billing-interval-picker";
 import { BillingNotice } from "./billing-notice";
 import { PlanCard } from "./plan-card";
 import "./pricing.css";
@@ -26,8 +28,12 @@ const planLinkClass = cn(buttonVariants({ size: "lg" }), planActionClass);
 
 export function PricingPage({
   checkoutReturned,
+  selectedInterval,
+  onIntervalChange,
 }: {
   checkoutReturned: boolean;
+  selectedInterval?: BillingInterval;
+  onIntervalChange: (interval: BillingInterval) => void;
 }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const catalog = useQuery(api.billing.getCatalog);
@@ -40,6 +46,15 @@ export function PricingPage({
   const [pending, setPending] = useState<PaidPlan | "portal" | null>(null);
   const accountLoading =
     isLoading || (isAuthenticated && account === undefined);
+  const paidOffers = catalog?.filter((offer) => offer.plan !== "free");
+  const hasMonthly = paidOffers?.some(
+    (offer) => typeof offer.priceAmount === "number",
+  );
+  const hasYearly = paidOffers?.some(
+    (offer) => typeof offer.yearlyPriceAmount === "number",
+  );
+  const interval = selectedInterval ?? account?.interval ?? "month";
+  const showPicker = interval === "year" ? hasMonthly : hasYearly;
 
   async function followBillingLink(destination: PaidPlan | "portal") {
     setPending(destination);
@@ -47,7 +62,7 @@ export function PricingPage({
       const url =
         destination === "portal"
           ? await openPortal({})
-          : await startCheckout({ plan: destination });
+          : await startCheckout({ plan: destination, interval });
       window.location.assign(url);
     } catch (error) {
       toast.error(
@@ -77,6 +92,14 @@ export function PricingPage({
           onOpenPortal={() => void followBillingLink("portal")}
         />
 
+        {showPicker && (
+          <BillingIntervalPicker
+            interval={interval}
+            disabled={pending !== null}
+            onChange={onIntervalChange}
+          />
+        )}
+
         <div className="mx-auto grid max-w-lg gap-4 lg:max-w-none lg:grid-cols-3 lg:gap-6">
           <PlanCard
             plan="free"
@@ -89,9 +112,16 @@ export function PricingPage({
             </UploadLink>
           </PlanCard>
           {paidPlans.map((plan) => {
-            const offer = catalog?.find((entry) => entry.plan === plan);
-            const current = account?.plan === plan;
-            const available = typeof offer?.priceAmount === "number";
+            const offer = paidOffers?.find((entry) => entry.plan === plan);
+            const priceAmount = !offer
+              ? undefined
+              : interval === "year"
+                ? (offer.yearlyPriceAmount ?? null)
+                : offer.priceAmount;
+            const current =
+              account?.plan === plan &&
+              (account.interval ?? "month") === interval;
+            const available = typeof priceAmount === "number";
             const label = `Choisir ${transferPlans[plan].name}`;
 
             return (
@@ -99,13 +129,17 @@ export function PricingPage({
                 key={plan}
                 plan={plan}
                 limits={offer?.limits ?? transferPlans[plan].limits}
-                priceAmount={offer?.priceAmount}
+                priceAmount={priceAmount}
+                yearlySavingsAmount={offer?.yearlySavingsAmount}
+                interval={interval}
                 current={current}
               >
                 {available && !accountLoading && !isAuthenticated ? (
                   <Link
                     to="/sign-in"
-                    search={{ next: "pricing" }}
+                    search={{
+                      next: interval === "year" ? "pricing-yearly" : "pricing",
+                    }}
                     className={planLinkClass}
                   >
                     {label} <ArrowUpRight aria-hidden="true" />

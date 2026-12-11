@@ -112,12 +112,21 @@ Pour tester le QR code entre deux appareils, servir le frontend à une URL HTTPS
 
 ### 6. Configurer les abonnements Polar
 
-La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Les tarifs payants affichés proviennent des produits synchronisés par le [composant officiel Convex Polar](https://www.convex.dev/components/polar).
+La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Le [composant Convex Polar](https://www.convex.dev/components/polar) synchronise les tarifs. Chaque fréquence de facturation correspond à son propre produit dans Polar. [Variantes de produits Polar](https://polar.sh/docs/features/products#variants)
 
-1. Dans une organisation [Polar Sandbox](https://sandbox.polar.sh/), créer deux produits récurrents mensuels, Plus et Pro, avec un prix fixe en EUR pour chacun. Les tarifs proposés sont **5,90 €** et **12,90 €** par mois. Configurer les prix taxes incluses pour afficher le même montant sur le site et au paiement. Activer le changement d’offre dans le portail client et désactiver les abonnements multiples par client.
-2. Créer un jeton d’organisation avec les droits `products:read`, `customers:write`, `checkouts:write` et `customer_sessions:write`. Le renseigner sur le déploiement Convex comme `POLAR_ORGANIZATION_TOKEN`. Renseigner les identifiants des produits comme `POLAR_PLUS_PRODUCT_ID` et `POLAR_PRO_PRODUCT_ID`, puis régler `POLAR_SERVER` sur `sandbox`.
+1. Dans [Polar Sandbox](https://sandbox.polar.sh/), créer les produits du tableau ci-dessous avec un prix fixe en EUR, taxes incluses, pour chacun. Si les produits mensuels existent déjà, conserver leurs identifiants et ajouter les produits annuels. Définir les montants annuels dans Polar. Les deux fréquences d’une même offre donnent les mêmes plafonds de transfert. Publier les produits et activer le changement d’offre dans le portail client. Désactiver les abonnements multiples par client. [Visibilité des produits](https://polar.sh/docs/features/products#visibility)
+2. Créer un jeton d’organisation avec les droits `products:read`, `customers:write`, `checkouts:write` et `customer_sessions:write`. Le renseigner sur le déploiement Convex comme `POLAR_ORGANIZATION_TOKEN` et régler `POLAR_SERVER` sur `sandbox`. Renseigner les identifiants de produits dans les variables du tableau.
 3. Créer un webhook sur l’URL Convex `.convex.site` suivie de `/polar/events`. Sélectionner `product.created`, `product.updated`, `subscription.created` et `subscription.updated`. Renseigner sa clé de signature sur Convex comme `POLAR_WEBHOOK_SECRET` et relancer `bun run dev:server` pour enregistrer la route.
-4. Depuis `packages/backend`, exécuter `bunx --bun convex run billing:syncProducts` pour importer les produits déjà créés. Vérifier les prix dans `/pricing`, faire un paiement de test Polar, puis vérifier l’offre et les nouveaux plafonds dans `/upload`. Le portail permet de tester un changement d’offre ou une résiliation.
+4. Depuis `packages/backend`, exécuter `bunx --bun convex run billing:syncProducts` pour importer les produits. Sur `/pricing`, vérifier les tarifs mensuels et le total facturé à l’année. Faire un achat de test annuel et vérifier l’offre et les plafonds dans `/upload`. Tester aussi le passage du mensuel à l’annuel depuis le portail Polar.
+
+| Produit Polar | Récurrence | Tarif proposé | Variable Convex |
+| --- | --- | --- | --- |
+| Plus mensuel | Tous les mois | 5,90 € | `POLAR_PLUS_PRODUCT_ID` |
+| Pro mensuel | Tous les mois | 12,90 € | `POLAR_PRO_PRODUCT_ID` |
+| Plus annuel | Tous les ans | À définir | `POLAR_PLUS_YEARLY_PRODUCT_ID` |
+| Pro annuel | Tous les ans | À définir | `POLAR_PRO_YEARLY_PRODUCT_ID` |
+
+Pour chaque offre, fixer le prix du produit annuel à un montant inférieur à douze mensualités. Le montant saisi dans Polar est celui facturé à l’année. `/pricing` propose l’annuel pour les offres qui respectent cette condition et affiche l’économie en euros. Avec deux mensualités offertes, les tarifs mensuels du tableau correspondent à 59,00 €/an pour Plus et à 129,00 €/an pour Pro.
 
 Passer en production avec une organisation, des produits, un jeton et un webhook Polar de production après validation de l’éligibilité du service par Polar. Régler `POLAR_SERVER` sur `production` et utiliser l’URL publique du site pour `SITE_URL`. Le webhook et la synchronisation doivent cibler le même déploiement Convex que le frontend. [Documentation du composant](https://github.com/convex/polar#usage)
 
@@ -125,7 +134,7 @@ Passer en production avec une organisation, des produits, un jeton et un webhook
 
 Les prix sont définis dans **Polar → Catalog**. Pour voir la copie synchronisée, ouvrir **Data** dans le déploiement Convex utilisé par le site, sélectionner le composant **`polar`** au-dessus de la liste des tables, puis ouvrir **`products`**. Le champ `priceAmount` dans `prices` contient le tarif en centimes. [Navigation dans les composants Convex](https://docs.convex.dev/components/using#dashboard)
 
-Modifier le produit existant dans Polar et conserver un seul prix fixe mensuel actif en EUR par offre. Dès que Convex traite le webhook `product.updated`, le nouveau tarif s’affiche sur `/pricing`. [Événement `product.updated`](https://polar.sh/docs/api-reference/webhooks/product.updated)
+Modifier le produit correspondant à l’offre et à la fréquence dans Polar. Conserver un seul prix fixe actif en EUR sur ce produit. Dès que Convex traite le webhook `product.updated`, le nouveau tarif s’affiche sur `/pricing`. [Événement `product.updated`](https://polar.sh/docs/api-reference/webhooks/product.updated)
 
 Si `/pricing` affiche encore l’ancien tarif, ouvrir **Settings → Webhooks** dans Polar, sélectionner le webhook du déploiement concerné et vérifier dans **Deliveries** que `product.updated` a reçu une réponse `2xx`. La synchronisation manuelle permet d’importer le catalogue initial ou de rattraper une livraison en échec. [Configuration des webhooks Polar](https://polar.sh/docs/integrate/webhooks/endpoints)
 

@@ -1,5 +1,6 @@
 import {
   transferPlans,
+  type BillingInterval,
   type TransferLimits,
   type TransferPlan,
 } from "@private-cloud/backend/shared/plans";
@@ -27,12 +28,16 @@ export function PlanCard({
   plan,
   limits,
   priceAmount,
+  yearlySavingsAmount,
+  interval,
   current,
   children,
 }: {
   plan: TransferPlan;
   limits: TransferLimits;
   priceAmount: number | null | undefined;
+  yearlySavingsAmount?: number | null;
+  interval?: BillingInterval;
   current: boolean;
   children: ReactNode;
 }) {
@@ -74,7 +79,14 @@ export function PlanCard({
                 {priceAmount === 0 ? "0 €" : euro.format(priceAmount / 100)}
               </span>
               {plan !== "free" && (
-                <span className="text-sm text-(color:--plan-muted)">/ mois</span>
+                <span className="text-sm text-(color:--plan-muted)">
+                  / {interval === "year" ? "an" : "mois"}
+                </span>
+              )}
+              {interval === "year" && typeof yearlySavingsAmount === "number" && (
+                <p className="mt-1 basis-full text-sm font-medium text-(color:--plan-check)">
+                  {euro.format(yearlySavingsAmount / 100)} de moins que 12 mensualités
+                </p>
               )}
             </>
           ) : (

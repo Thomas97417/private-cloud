@@ -2,6 +2,7 @@ import { ConvexError } from "convex/values";
 
 import {
   transferPlans,
+  type BillingInterval,
   type PaidPlan,
   type TransferPlan,
 } from "../../shared/plans";
@@ -23,8 +24,12 @@ export function limitsForPlan(plan: TransferPlan) {
   };
 }
 
-export async function monthlyOffer(ctx: QueryCtx | ActionCtx, plan: PaidPlan) {
-  const productId = polarProductId(plan);
+export async function productOffer(
+  ctx: QueryCtx | ActionCtx,
+  plan: PaidPlan,
+  interval: BillingInterval,
+) {
+  const productId = polarProductId(plan, interval);
   if (
     !productId ||
     !process.env.POLAR_ORGANIZATION_TOKEN ||
@@ -37,7 +42,7 @@ export async function monthlyOffer(ctx: QueryCtx | ActionCtx, plan: PaidPlan) {
   if (
     !product?.isRecurring ||
     product.isArchived ||
-    product.recurringInterval !== "month" ||
+    product.recurringInterval !== interval ||
     (product.recurringIntervalCount ?? 1) !== 1
   ) {
     return null;
@@ -56,4 +61,28 @@ export async function monthlyOffer(ctx: QueryCtx | ActionCtx, plan: PaidPlan) {
     return null;
   }
   return { productId, priceAmount: price.priceAmount };
+}
+
+export async function planOffers(ctx: QueryCtx | ActionCtx, plan: PaidPlan) {
+  const [month, annualProduct] = await Promise.all([
+    productOffer(ctx, plan, "month"),
+    productOffer(ctx, plan, "year"),
+  ]);
+  if (!month || !annualProduct) return { month, year: null };
+
+  const twelveMonths = month.priceAmount * 12;
+  if (
+    !Number.isSafeInteger(twelveMonths) ||
+    annualProduct.priceAmount >= twelveMonths
+  ) {
+    return { month, year: null };
+  }
+
+  return {
+    month,
+    year: {
+      ...annualProduct,
+      savingsAmount: twelveMonths - annualProduct.priceAmount,
+    },
+  };
 }

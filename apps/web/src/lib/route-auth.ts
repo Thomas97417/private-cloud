@@ -29,6 +29,6 @@ export const getRouteAuth = createIsomorphicFn()
 export async function requireGuest(next?: AuthNext) {
   const { isAuthenticated } = await getRouteAuth();
   if (isAuthenticated) {
-    throw redirect({ to: authDestination(next) });
+    throw redirect({ href: authDestination(next) });
   }
 }

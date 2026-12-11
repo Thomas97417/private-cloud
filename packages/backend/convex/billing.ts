@@ -4,7 +4,7 @@ import { paidPlans } from "../shared/plans";
 import { api } from "./_generated/api";
 import { action, internalAction, query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { limitsForPlan, monthlyOffer } from "./billing/catalog";
+import { limitsForPlan, planOffers, productOffer } from "./billing/catalog";
 import { connectCustomer } from "./billing/customer";
 import { polar } from "./billing/polar";
 import { accountBilling } from "./billing/subscriptions";
@@ -14,11 +14,16 @@ export const getCatalog = query({
   args: {},
   handler: async (ctx) => {
     const offers = await Promise.all(
-      paidPlans.map(async (plan) => ({
-        plan,
-        limits: limitsForPlan(plan),
-        priceAmount: (await monthlyOffer(ctx, plan))?.priceAmount ?? null,
-      })),
+      paidPlans.map(async (plan) => {
+        const { month, year } = await planOffers(ctx, plan);
+        return {
+          plan,
+          limits: limitsForPlan(plan),
+          priceAmount: month?.priceAmount ?? null,
+          yearlyPriceAmount: year?.priceAmount ?? null,
+          yearlySavingsAmount: year?.savingsAmount ?? null,
+        };
+      }),
     );
     return [
       { plan: "free" as const, limits: limitsForPlan("free"), priceAmount: 0 },
@@ -38,8 +43,11 @@ export const getAccount = query({
 });
 
 export const startCheckout = action({
-  args: { plan: v.union(v.literal("plus"), v.literal("pro")) },
-  handler: async (ctx, { plan }): Promise<string> => {
+  args: {
+    plan: v.union(v.literal("plus"), v.literal("pro")),
+    interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
+  },
+  handler: async (ctx, { plan, interval = "month" }): Promise<string> => {
     const user = await ctx.runQuery(api.auth.getCurrentUser);
     if (!user) throw new ConvexError("Connectez-vous pour vous abonner.");
     if ((await accountBilling(ctx, user._id)).hasOngoingSubscription) {
@@ -48,10 +56,14 @@ export const startCheckout = action({
       );
     }
 
-    const offer = await monthlyOffer(ctx, plan);
+    const offer =
+      interval === "year"
+        ? (await planOffers(ctx, plan)).year
+        : await productOffer(ctx, plan, "month");
     if (!offer)
       throw new ConvexError("Cette offre est momentanément indisponible.");
     const successUrl = new URL("/pricing?checkout=success", SITE_URL);
+    successUrl.searchParams.set("interval", interval);
 
     try {
       await connectCustomer(ctx, user._id, user.email);

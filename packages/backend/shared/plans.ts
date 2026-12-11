@@ -40,3 +40,6 @@ export const transferPlans = {
 export const paidPlans = ["plus", "pro"] as const;
 export type PaidPlan = (typeof paidPlans)[number];
 export type TransferPlan = keyof typeof transferPlans;
+
+export const billingIntervals = ["month", "year"] as const;
+export type BillingInterval = (typeof billingIntervals)[number];
