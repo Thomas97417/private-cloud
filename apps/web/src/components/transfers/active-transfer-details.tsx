@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useExpired } from "@/hooks/use-expired";
 import { transferError, transferUrl } from "@/lib/transfer-format";
+import { ActiveTransferFiles } from "./active-transfer-files";
 import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 
 type LinkState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; url: string; expiresAt: number };
+  | { kind: "ready"; token: string; expiresAt: number };
 
 export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
   const share = useAction(api.transferDownloads.share);
@@ -25,7 +26,7 @@ export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
     let active = true;
     void share({ transferId: id }).then(
       ({ token, expiresAt }) => {
-        if (active) setState({ kind: "ready", url: transferUrl(token), expiresAt });
+        if (active) setState({ kind: "ready", token, expiresAt });
       },
       (error: unknown) => {
         if (active) {
@@ -83,13 +84,17 @@ export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
     );
   }
 
+  const url = transferUrl(state.token);
   return (
-    <div
-      ref={content}
-      className="grid items-center gap-2 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
-    >
-      <TransferShareControls url={state.url} buttonSize="sm" />
-      <TransferQrCode url={state.url} className="size-32 p-1.5 [&>svg]:size-full" />
+    <div className="space-y-3">
+      <div
+        ref={content}
+        className="grid items-center gap-2 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
+      >
+        <TransferShareControls url={url} buttonSize="sm" />
+        <TransferQrCode url={url} className="size-32 p-1.5 [&>svg]:size-full" />
+      </div>
+      <ActiveTransferFiles key={state.token} token={state.token} />
     </div>
   );
 }
