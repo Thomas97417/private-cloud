@@ -11,6 +11,7 @@ import { ArrowUpRight, Clock3, QrCode } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { UploadLink } from "@/components/transfers/upload-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { transferError } from "@/lib/transfer-format";
 import { PlanCard } from "./plan-card";
@@ -103,15 +104,14 @@ export function PricingPage({
           priceAmount={0}
           current={account?.plan === "free"}
         >
-          <Link
-            to="/upload"
+          <UploadLink
             className={buttonVariants({
               variant: "outline",
               className: "w-full",
             })}
           >
             Envoyer des fichiers
-          </Link>
+          </UploadLink>
         </PlanCard>
         {paidPlans.map((plan) => {
           const offer = catalog?.find((entry) => entry.plan === plan);

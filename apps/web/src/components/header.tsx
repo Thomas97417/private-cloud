@@ -6,6 +6,7 @@ import { authClient, isSessionActive } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 import { Brand } from "./brand";
+import { UploadLink } from "./transfers/upload-link";
 import { buttonVariants } from "./ui/button";
 import UserMenu from "./user-menu";
 import "./header.css";
@@ -87,9 +88,9 @@ export default function Header({
               >
                 Accueil
               </Link>
-              <Link to="/upload" className={navLink}>
+              <UploadLink className={navLink}>
                 Envoyer
-              </Link>
+              </UploadLink>
               <Link to="/pricing" className={navLink}>
                 Tarifs
               </Link>

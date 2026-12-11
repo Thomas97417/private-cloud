@@ -1,11 +1,11 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
 import { transferPlans } from "@private-cloud/backend/shared/plans";
 import { Link } from "@tanstack/react-router";
-import { useConvexAuth, useQuery } from "convex/react";
+import { useConvexAuth, useQueries } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { useEffect, useRef, useState } from "react";
 
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
 import { ActiveTransfers } from "./active-transfers";
@@ -14,9 +14,15 @@ import { TransferStatusCard } from "./transfer-status-card";
 import { UploadCardContent } from "./upload-card-layout";
 import { UploadHero } from "./upload-hero";
 
+const billingQuery = { billing: { query: api.billing.getAccount, args: {} } };
+
 export function UploadTransferPage() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const billing = useQuery(api.billing.getAccount, isAuthenticated ? {} : "skip");
+  const { billing: billingResult } = useQueries(isAuthenticated ? billingQuery : {});
+  const billingUnavailable = billingResult instanceof Error;
+  const billing: FunctionReturnType<typeof api.billing.getAccount> | undefined =
+    billingUnavailable ? undefined : billingResult;
+  const limits = billing?.limits;
   const [selectionError, setSelectionError] = useState("");
   const upload = useTransferUpload();
   const workspace = useRef<HTMLDivElement>(null);
@@ -40,21 +46,17 @@ export function UploadTransferPage() {
   }, [view]);
 
   function selectFiles(batch: File[]) {
-    if (!billing || !batch.length || view !== "select") return;
-    const { maxFiles, maxBytes } = billing.limits;
-    if (batch.length > maxFiles) {
-      setSelectionError(
-        `Choisissez jusqu’à ${maxFiles} fichiers par transfert.`,
-      );
-      return;
-    }
-    if (
-      batch.reduce((total, file) => total + file.size, 0) > maxBytes
-    ) {
-      setSelectionError(
-        `La taille totale ne peut pas dépasser ${formatFileSize(maxBytes)}.`,
-      );
-      return;
+    if (!isAuthenticated || !batch.length || view !== "select") return;
+    if (limits) {
+      const { maxFiles, maxBytes } = limits;
+      if (batch.length > maxFiles) {
+        setSelectionError(`Choisissez jusqu’à ${maxFiles} fichiers par transfert.`);
+        return;
+      }
+      if (batch.reduce((total, file) => total + file.size, 0) > maxBytes) {
+        setSelectionError(`La taille totale ne peut pas dépasser ${formatFileSize(maxBytes)}.`);
+        return;
+      }
     }
     if (upload.start(batch)) setSelectionError("");
   }
@@ -79,18 +81,15 @@ export function UploadTransferPage() {
           </p>
           {view !== "select" ? (
             <TransferStatusCard upload={upload} />
-          ) : billing ? (
+          ) : isLoading || (isAuthenticated && billing !== null) ? (
             <FileDropzone
-              limits={billing.limits}
-              planName={transferPlans[billing.plan].name}
+              limits={limits}
+              planName={billing ? transferPlans[billing.plan].name : undefined}
+              limitsUnavailable={billingUnavailable}
+              disabled={!isAuthenticated}
               error={selectionError}
               onSelect={selectFiles}
             />
-          ) : isLoading || (isAuthenticated && billing === undefined) ? (
-            <UploadCardContent role="status" className="grid place-items-center">
-              <span className="sr-only">Chargement des limites d’envoi…</span>
-              <Skeleton className="h-56 w-full rounded-xl bg-accent/80 motion-reduce:animate-none" />
-            </UploadCardContent>
           ) : (
             <UploadCardContent className="grid place-items-center text-center">
               <p className="text-sm">

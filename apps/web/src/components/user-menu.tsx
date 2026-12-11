@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
 
+import { UploadLink } from "./transfers/upload-link";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -74,7 +75,7 @@ export default function UserMenu() {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem render={<Link to="/upload" />}>
+        <DropdownMenuItem render={<UploadLink />}>
           <Send aria-hidden="true" /> Envoyer des fichiers
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/settings" />}>

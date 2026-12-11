@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 import { HeroBackdrop } from "@/components/hero-backdrop";
+import { UploadLink } from "@/components/transfers/upload-link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -26,15 +27,14 @@ export function HomeHero() {
               Partagez vos fichiers par lien ou QR code. Le destinataire les
               télécharge <strong className="font-semibold text-white">sans compte.</strong>
             </p>
-            <Link
-              to="/upload"
+            <UploadLink
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "mt-6 gap-3 rounded-full bg-hero-action px-5 text-hero-action-foreground hover:bg-white sm:mt-8",
               )}
             >
               Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
-            </Link>
+            </UploadLink>
           </div>
         </div>
 
