@@ -1,4 +1,9 @@
-.site-header[data-over-hero] {
+.site-header[data-hero]:not(:has(+ #contenu #error-screen)) {
+  margin-bottom: calc(-1 * var(--site-header-height));
+}
+
+.site-header[data-over-hero]:not(:has(+ #contenu #error-screen)) {
+  --header-background-opacity: 0;
   --foreground: #fcf8ff;
   --muted-foreground: #ded4e8;
   --muted: rgb(229 212 255 / 0.12);
