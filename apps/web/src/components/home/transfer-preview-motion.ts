@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 
-import { center, clampProgress, journeyPosition, scrollProgress, uploadPosition } from "./transfer-journey-path";
+import { center, clampProgress, journeyPosition, uploadPosition } from "./transfer-journey-path";
 
-const uploadDuration = 710;
+const flightDurations = [650, 1140, 1080] as const;
+const sharePause = 280;
+const viewportInset = 22;
 
 function findStop(steps: HTMLElement, name: string) {
   const preview = steps.querySelector<HTMLElement>(`[data-transfer-preview="${name}"]`);
@@ -13,6 +15,7 @@ function findStop(steps: HTMLElement, name: string) {
 
   return {
     preview,
+    target,
     row,
     measure: () => ({
       ...center(target),
@@ -20,11 +23,6 @@ function findStop(steps: HTMLElement, name: string) {
       row: row.getBoundingClientRect(),
     }),
   };
-}
-
-function showArrival(preview: HTMLElement, progress: number) {
-  const status = progress >= 1 ? "arrived" : "waiting";
-  if (preview.dataset.transferStatus !== status) preview.dataset.transferStatus = status;
 }
 
 export function useTransferPreviewMotion(
@@ -40,83 +38,130 @@ export function useTransferPreviewMotion(
     const send = findStop(steps, "send");
     const share = findStop(steps, "share");
     const receive = findStop(steps, "receive");
-    if (!phone || !send || !share || !receive) return;
+    const downloadPanel = receive?.preview.querySelector(".receive-preview-panel");
+    if (!phone || !send || !share || !receive || !downloadPanel) return;
 
     const stops = [send, share, receive];
+    const markers = [phone, ...stops.map(({ target }) => target)];
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const viewport = window.visualViewport;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let uploadStartedAt: number | null = null;
 
-    const clearMotion = () => {
+    let frame = 0;
+    let pause = 0;
+    let completed = 0;
+    let flight: { index: number; startedAt: number } | null = null;
+
+    const reset = () => {
+      completed = 0;
+      flight = null;
       file.style.opacity = "0";
-      uploadStartedAt = null;
-      for (const { preview } of stops) delete preview.dataset.transferStatus;
+      window.clearTimeout(pause);
+      pause = 0;
+      for (const { preview } of stops) preview.dataset.transferStatus = "waiting";
+    };
+
+    const arrive = (count: number) => {
+      for (const { preview } of stops.slice(completed, count)) {
+        preview.dataset.transferStatus = "arrived";
+      }
+      completed = count;
     };
 
     const render = (now: number) => {
       frame = 0;
-      if (preference.matches) {
-        clearMotion();
+      if (preference.matches) return;
+
+      const bounds = steps.getBoundingClientRect();
+      if (flight) {
+        const { index, startedAt } = flight;
+        const progress = clampProgress((now - startedAt) / flightDurations[index]);
+        if (progress === 1) {
+          arrive(index + 1);
+          flight = null;
+          file.style.opacity = "0";
+          if (index === 1) {
+            pause = window.setTimeout(() => {
+              pause = 0;
+              schedule();
+            }, sharePause);
+          } else {
+            schedule();
+          }
+          return;
+        }
+
+        const target = stops[index].measure();
+        const position = index === 0
+          ? uploadPosition(center(phone), target, progress)
+          : journeyPosition(stops[index - 1].measure(), target, progress, bounds.right);
+        const lift = Math.sin(Math.PI * progress);
+        file.style.opacity = String(Math.min(1, progress * 10, (1 - progress) * 10));
+        file.style.transform = `translate3d(${position.x - bounds.left}px, ${position.y - bounds.top}px, 0) rotate(${(progress * 24 - 12) * lift}deg) scale(${0.72 + lift * 0.28})`;
+        schedule();
         return;
       }
 
-      const bounds = steps.getBoundingClientRect();
-      const viewport = window.innerHeight;
-      const source = center(phone);
-      const start = send.measure();
-      const middle = share.measure();
-      const end = receive.measure();
-      const shareProgress = scrollProgress(start, middle, viewport);
-      const receiveProgress = scrollProgress(middle, end, viewport);
-
-      if (source.y > viewport) uploadStartedAt = null;
-      if (source.y < viewport * 0.82) uploadStartedAt ??= now;
-      const uploadProgress = source.y < 0 || shareProgress >= 1
-        ? 1
-        : clampProgress((now - (uploadStartedAt ?? now)) / uploadDuration);
-
-      showArrival(send.preview, uploadProgress);
-      showArrival(share.preview, shareProgress);
-      showArrival(receive.preview, receiveProgress);
-
-      let progress: number;
-      let position: { x: number; y: number };
-      if (uploadProgress < 1) {
-        progress = uploadProgress;
-        position = uploadPosition(source, start, progress);
-        if (uploadStartedAt !== null) schedule();
-      } else if (shareProgress < 1) {
-        progress = shareProgress;
-        position = journeyPosition(start, middle, progress, bounds.right);
-      } else {
-        progress = receiveProgress;
-        position = journeyPosition(middle, end, progress, bounds.right);
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      if (bounds.top >= viewportBottom) {
+        if (completed > 0) reset();
+        return;
       }
+      if (completed === stops.length || pause) return;
 
-      const lift = Math.sin(Math.PI * progress);
-      file.style.opacity = String(Math.min(1, progress * 10, (1 - progress) * 10));
-      file.style.transform = `translate3d(${position.x - bounds.left}px, ${position.y - bounds.top}px, 0) rotate(${(progress * 24 - 12) * lift}deg) scale(${0.72 + lift * 0.28})`;
+      const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0) + viewportInset;
+      const bottom = viewportBottom - viewportInset;
+      const left = viewport?.offsetLeft ?? 0;
+      const right = left + (viewport?.width ?? window.innerWidth);
+      const visible = markers.map((marker) => {
+        const { x, y } = center(marker);
+        return x >= left && x <= right && y >= top && y <= bottom;
+      });
+      const downloadBarFits = downloadPanel.getBoundingClientRect().bottom <= viewportBottom - 8;
+
+      // Start at the pair in view if the visitor scrolled past an earlier flight.
+      const next = stops.findIndex((stop, index) =>
+        index >= completed && visible[index] && visible[index + 1] &&
+        (stop !== receive || downloadBarFits),
+      );
+      if (next < 0) return;
+
+      arrive(next);
+      flight = { index: next, startedAt: now };
+      schedule();
     };
 
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(render);
+      if (!frame && !preference.matches) frame = requestAnimationFrame(render);
+    }
+
+    function updatePreference() {
+      reset();
+      schedule();
     }
 
     const dimensions = new ResizeObserver(schedule);
     dimensions.observe(steps);
     for (const { row } of stops) dimensions.observe(row);
+    if (header) dimensions.observe(header);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    preference.addEventListener("change", schedule);
-    schedule();
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    preference.addEventListener("change", updatePreference);
+    updatePreference();
 
     return () => {
       dimensions.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      preference.removeEventListener("change", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+      preference.removeEventListener("change", updatePreference);
       cancelAnimationFrame(frame);
-      clearMotion();
+      reset();
+      for (const { preview } of stops) delete preview.dataset.transferStatus;
     };
   }, [stepsRef, fileRef]);
 }

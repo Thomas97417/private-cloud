@@ -57,7 +57,7 @@ export function HowItWorks() {
         </h2>
 
         <div ref={stepsRef} className="relative mt-12 sm:mt-16 lg:mt-20">
-          <ol className="grid gap-y-16 sm:gap-y-24 lg:gap-y-30">
+          <ol className="transfer-steps-list grid gap-y-16 sm:gap-y-24 lg:gap-y-30">
             {steps.map(({ anchor, title, detail, Preview }) => (
               <li
                 key={anchor}
@@ -87,7 +87,7 @@ export function HowItWorks() {
                 <div
                   aria-hidden="true"
                   data-transfer-preview={anchor}
-                  className="relative grid aspect-[1.45] min-w-0 place-items-center sm:aspect-[1.65]"
+                  className="relative grid aspect-[1.45] w-full min-w-0 place-items-center sm:aspect-[1.65]"
                 >
                   <Preview />
                 </div>

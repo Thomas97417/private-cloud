@@ -31,16 +31,8 @@ export function uploadPosition(from: Point, to: Point, progress: number): Point 
   };
 }
 
-export function scrollProgress(from: Stop, to: Stop, viewportHeight: number) {
-  const distance = to.y - from.y;
-  // Arrive below the departure line to leave room to read each step before the next flight.
-  const dwell = Math.min(viewportHeight * 0.16, distance * 0.32);
-  const departureLine = viewportHeight * 0.51 - dwell / 2;
-  return clampProgress((departureLine - from.y) / (distance - dwell));
-}
-
 export function journeyPosition(from: Stop, to: Stop, progress: number, rightEdge: number): Point {
-  const y = between(from.y, to.y, progress);
+  const y = between(from.y, to.y, ease(progress));
 
   if (Math.abs(from.preview.left - to.preview.left) < 1) {
     // On stacked layouts the file passes the next description in the right gutter.

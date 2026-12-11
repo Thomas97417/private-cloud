@@ -1,34 +1,32 @@
-:is(.receive-preview-file, .receive-preview-waiting, .receive-preview-downloading) {
+:is(.receive-preview-file, .receive-preview-downloading) {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-transfer-status="waiting"] :is(.receive-preview-file, .receive-preview-waiting) {
-    opacity: 1;
-  }
-
-  [data-transfer-status="waiting"] .receive-preview-complete {
-    opacity: 0;
-  }
-
-  [data-transfer-status="waiting"] .receive-preview-progress {
-    scale: 0 1;
+  [data-transfer-preview="receive"]:not([data-transfer-status="arrived"]) .receive-preview-panel {
+    visibility: hidden;
   }
 
   [data-transfer-preview="receive"][data-transfer-status="arrived"] {
-    --receive-download-duration: 660ms;
+    --receive-open-duration: 170ms;
+    --receive-download-duration: 820ms;
+    --receive-complete-delay: calc(var(--receive-open-duration) + var(--receive-download-duration));
+  }
+
+  [data-transfer-status="arrived"] .receive-preview-panel {
+    animation: receive-preview-confirm var(--receive-open-duration) ease-out both;
   }
 
   [data-transfer-status="arrived"] .receive-preview-progress {
-    animation: receive-preview-download var(--receive-download-duration) ease-out both;
+    animation: receive-preview-download var(--receive-download-duration) var(--receive-open-duration) ease-in-out both;
   }
 
   [data-transfer-status="arrived"] :is(.receive-preview-file, .receive-preview-downloading) {
-    animation: receive-preview-dismiss var(--receive-download-duration) step-end both;
+    animation: receive-preview-dismiss var(--receive-complete-delay) step-end both;
   }
 
   [data-transfer-status="arrived"] .receive-preview-complete {
-    animation: receive-preview-confirm 180ms var(--receive-download-duration) ease-out both;
+    animation: receive-preview-confirm 180ms var(--receive-complete-delay) ease-out both;
   }
 }
 
