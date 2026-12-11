@@ -5,10 +5,9 @@ import {
   type BillingInterval,
   type PaidPlan,
 } from "@private-cloud/backend/shared/plans";
-import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { Link } from "@tanstack/react-router";
 import { useAction, useConvexAuth, useQuery } from "convex/react";
-import { ArrowUpRight, Clock3, QrCode } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -130,7 +129,6 @@ export function PricingPage({
                 plan={plan}
                 limits={offer?.limits ?? transferPlans[plan].limits}
                 priceAmount={priceAmount}
-                yearlySavingsAmount={offer?.yearlySavingsAmount}
                 interval={interval}
                 current={current}
               >
@@ -175,17 +173,6 @@ export function PricingPage({
             );
           })}
         </div>
-
-        <ul className="mx-auto mt-7 flex max-w-lg flex-col items-start justify-center gap-x-7 gap-y-3 border-t border-white/12 pt-5 text-sm text-hero-muted sm:flex-row sm:flex-wrap sm:items-center lg:max-w-none">
-          <li className="flex items-center gap-2">
-            <Clock3 aria-hidden="true" className="size-4 shrink-0 text-(color:--pricing-accent)" />
-            Liens valables {TRANSFER_LIFETIME_MS / 3_600_000} heures
-          </li>
-          <li className="flex items-center gap-2">
-            <QrCode aria-hidden="true" className="size-4 shrink-0 text-(color:--pricing-accent)" />
-            Réception sans compte par lien ou QR code
-          </li>
-        </ul>
       </div>
     </main>
   );
