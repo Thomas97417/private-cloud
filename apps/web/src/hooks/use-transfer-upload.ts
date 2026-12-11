@@ -52,6 +52,7 @@ export function useTransferUpload() {
   const active = useRef<ActiveUpload | null>(null);
   const cancellingRef = useRef(false);
   const [phase, setPhase] = useState<TransferPhase>("idle");
+  const [transferId, setTransferId] = useState<Id<"transfers">>();
   const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState<FileProgress[]>([]);
   const [result, setResult] = useState<SentTransfer | null>(null);
@@ -84,6 +85,7 @@ export function useTransferUpload() {
       });
       signal.throwIfAborted();
       const transferId = current.id;
+      setTransferId(transferId);
       setProgress(current.entries.map(readProgress));
       await uploadFiles(
         current.entries,
@@ -159,6 +161,7 @@ export function useTransferUpload() {
   function reset() {
     draft.current = null;
     setPhase("idle");
+    setTransferId(undefined);
     setFiles([]);
     setProgress([]);
     setResult(null);
@@ -194,6 +197,7 @@ export function useTransferUpload() {
 
   return {
     phase,
+    transferId,
     files,
     progress,
     result,

@@ -14,13 +14,19 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
+import { canPreviewTransferImage } from "@/lib/transfer-preview";
+import { cn } from "@/lib/utils";
 
 interface TransferAttachmentProps {
   name: string;
   description: string;
   state?: ComponentProps<typeof Attachment>["state"];
+  size?: ComponentProps<typeof Attachment>["size"];
   file?: File;
+  previewUrl?: string;
   action?: ReactNode;
+  trigger?: ReactNode;
+  className?: string;
   wrapName?: boolean;
 }
 
@@ -28,13 +34,17 @@ export function TransferAttachment({
   name,
   description,
   state,
+  size,
   file,
+  previewUrl,
   action,
+  trigger,
+  className,
   wrapName = false,
 }: TransferAttachmentProps) {
   return (
-    <Attachment state={state} className="w-full flex-nowrap rounded-xl">
-      <FileMedia file={file} />
+    <Attachment state={state} size={size} className={cn("w-full flex-nowrap rounded-xl", className)}>
+      <FileMedia file={file} previewUrl={previewUrl} />
       <AttachmentContent>
         <AttachmentTitle
           title={name}
@@ -44,25 +54,25 @@ export function TransferAttachment({
         </AttachmentTitle>
         <AttachmentDescription>{description}</AttachmentDescription>
       </AttachmentContent>
+      {trigger}
       {action && <AttachmentActions>{action}</AttachmentActions>}
     </Attachment>
   );
 }
 
-function FileMedia({ file }: { file?: File }) {
-  const [preview, setPreview] = useState<string>();
+function FileMedia({ file, previewUrl }: { file?: File; previewUrl?: string }) {
+  const [localPreview, setLocalPreview] = useState<string>();
+  const [failedSource, setFailedSource] = useState<string>();
+  const source = file ? localPreview : previewUrl;
+  const preview = source === failedSource ? undefined : source;
 
   useEffect(() => {
-    if (
-      !file ||
-      !/^image\/(avif|gif|jpeg|png|webp)$/.test(file.type) ||
-      file.size > 15_000_000
-    ) {
-      setPreview(undefined);
+    if (!file || !canPreviewTransferImage(file)) {
+      setLocalPreview(undefined);
       return;
     }
     const url = URL.createObjectURL(file);
-    setPreview(url);
+    setLocalPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
@@ -77,7 +87,8 @@ function FileMedia({ file }: { file?: File }) {
           alt=""
           decoding="async"
           loading="lazy"
-          onError={() => setPreview(undefined)}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSource(preview)}
         />
       ) : (
         <FileIcon aria-hidden="true" />

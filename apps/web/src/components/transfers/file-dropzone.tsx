@@ -1,17 +1,24 @@
 import type { TransferLimits } from "@private-cloud/backend/shared/plans";
-import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
-import { Clock3, Files, Plus, Upload } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { formatFileSize } from "@/lib/transfer-format";
-import { cn } from "@/lib/utils";
+import { UploadCardContent } from "./upload-card-layout";
+import { UploadPlanSummary } from "./upload-plan-summary";
 
 export function FileDropzone({
   limits,
+  planName,
+  limitsUnavailable,
+  disabled,
+  error,
   onSelect,
 }: {
-  limits: TransferLimits;
+  limits?: TransferLimits;
+  planName?: string;
+  limitsUnavailable: boolean;
+  disabled: boolean;
+  error: string;
   onSelect: (files: File[]) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -19,33 +26,33 @@ export function FileDropzone({
   const [dragging, setDragging] = useState(false);
 
   return (
-    <section
-      aria-label="Sélection des fichiers"
-      className="overflow-hidden rounded-[1.65rem] border bg-card"
-    >
-      <input
-        ref={input}
-        type="file"
-        multiple
-        hidden
-        aria-label="Sélectionner les fichiers à envoyer"
-        onChange={(event) => {
-          const files = Array.from(event.currentTarget.files ?? []);
-          event.currentTarget.value = "";
-          if (files.length) onSelect(files);
-        }}
-      />
-      <div className="p-3 sm:p-4">
+    <>
+      <UploadCardContent
+        role="region"
+        aria-label="Sélection des fichiers"
+        className="flex flex-col p-0 sm:p-0"
+      >
+        <input
+          ref={input}
+          type="file"
+          multiple
+          hidden
+          disabled={disabled}
+          aria-label="Sélectionner les fichiers à envoyer"
+          onChange={(event) => {
+            const files = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = "";
+            if (files.length) onSelect(files);
+          }}
+        />
         <div
-          className={cn(
-            "group relative isolate flex min-h-69 w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-dashed border-primary/40 bg-[radial-gradient(ellipse_at_center,var(--accent),transparent_85%)] px-4 py-8 text-center transition-colors hover:border-primary hover:bg-accent/70 sm:min-h-78",
-            dragging && "border-primary bg-accent",
-          )}
+          data-dragging={dragging || undefined}
+          className="group relative isolate flex min-h-64 flex-1 flex-col items-center justify-center gap-4 px-4 py-7 text-center transition-colors hover:bg-accent/35 data-dragging:bg-accent sm:py-9"
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes("Files")) return;
             event.preventDefault();
-            event.dataTransfer.dropEffect = "copy";
-            setDragging(true);
+            event.dataTransfer.dropEffect = disabled ? "none" : "copy";
+            if (!disabled) setDragging(true);
           }}
           onDragLeave={(event) => {
             if (
@@ -58,52 +65,44 @@ export function FileDropzone({
           onDrop={(event) => {
             event.preventDefault();
             setDragging(false);
+            if (disabled) return;
             const files = Array.from(event.dataTransfer.files);
             if (files.length) onSelect(files);
           }}
         >
-          <img
-            src="/images/transfer-ribbon.webp"
-            alt=""
-            width={1600}
-            height={534}
-            className="pointer-events-none absolute -left-[14%] top-6 -z-10 h-40 w-[128%] max-w-none -rotate-8 object-fill opacity-19 dark:opacity-30 sm:top-5 sm:h-48"
-          />
-          <span className="grid size-15 place-items-center rounded-2xl border border-primary/20 bg-card text-primary shadow-md transition-transform motion-safe:group-hover:-translate-y-0.5">
-            <Upload aria-hidden="true" className="size-6" strokeWidth={1.75} />
+          <span className="grid size-16 place-items-center rounded-[1.25rem] border border-primary/20 bg-card/85 text-primary shadow-lg shadow-primary/10 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-data-dragging:-translate-y-1">
+            <Upload aria-hidden="true" className="size-7" strokeWidth={1.65} />
           </span>
           <div className="space-y-1">
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
               {dragging ? "Relâchez pour envoyer" : "Déposez vos fichiers ici"}
             </h2>
-            <p
-              id={hint}
-              className="text-sm leading-relaxed text-muted-foreground"
-            >
-              L’envoi démarre dès la sélection.
+            <p id={hint} className="text-sm leading-relaxed text-muted-foreground">
+              {disabled ? "Connexion au compte…" : "L’envoi démarre dès la sélection."}
             </p>
           </div>
           <Button
             type="button"
+            size="lg"
             aria-describedby={hint}
             data-upload-focus=""
-            className="mt-1 after:absolute after:inset-0"
+            disabled={disabled}
+            className="mt-1 rounded-full px-5 after:absolute after:inset-0 dark:bg-hero-action dark:text-hero-action-foreground dark:hover:bg-white"
             onClick={() => input.current?.click()}
           >
             <Plus aria-hidden="true" /> Choisir des fichiers
           </Button>
         </div>
-      </div>
-      <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t px-4 py-3.5 text-xs text-muted-foreground sm:px-5 sm:text-sm">
-        <span className="flex items-center gap-2">
-          <Files aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          {limits.maxFiles} fichiers max. · {formatFileSize(limits.maxBytes)} au total
-        </span>
-        <span className="flex items-center gap-2">
-          <Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          Lien valable {TRANSFER_LIFETIME_MS / 3_600_000} heures
-        </span>
-      </div>
-    </section>
+        {error && (
+          <p
+            role="alert"
+            className="mx-4 mb-4 shrink-0 rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:mx-6"
+          >
+            {error}
+          </p>
+        )}
+      </UploadCardContent>
+      <UploadPlanSummary planName={planName} limits={limits} limitsUnavailable={limitsUnavailable} />
+    </>
   );
 }
