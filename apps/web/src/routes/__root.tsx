@@ -28,6 +28,13 @@ export interface RouterAppContext {
   convexQueryClient: ConvexQueryClient;
 }
 
+const standaloneAuthRoutes = new Set([
+  "/(auth)/forgot-password",
+  "/(auth)/sign-in",
+  "/(auth)/sign-up",
+  "/(auth)/verify-email",
+]);
+
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
@@ -65,10 +72,7 @@ function RootDocument() {
   const context = useRouteContext({ from: Route.id });
   const standaloneAuth = useMatches({
     select: (matches) =>
-      matches.some(
-        ({ routeId }) =>
-          routeId === "/(auth)/sign-in" || routeId === "/(auth)/sign-up",
-      ),
+      matches.some(({ routeId }) => standaloneAuthRoutes.has(routeId)),
   });
   const initialToken = useMatch({
     from: "/_authenticated",
