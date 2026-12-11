@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useExpired } from "@/hooks/use-expired";
-import { transferError, transferUrl } from "@/lib/transfer-format";
+import { formatExpiry, transferError, transferUrl } from "@/lib/transfer-format";
 import { ActiveTransferFiles } from "./active-transfer-files";
 import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 
@@ -89,10 +89,21 @@ export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
     <div className="space-y-3">
       <div
         ref={content}
-        className="grid items-center gap-2 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
+        className="grid items-center gap-3 rounded-xl bg-accent/35 p-2.5 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto]"
       >
-        <TransferShareControls url={url} buttonSize="sm" />
-        <TransferQrCode url={url} className="size-32 p-1.5 [&>svg]:size-full" />
+        <div className="min-w-0 space-y-2">
+          <TransferShareControls url={url} layout="inline" />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Disponible jusqu’à{" "}
+            <time
+              dateTime={new Date(state.expiresAt).toISOString()}
+              className="font-medium text-card-foreground tabular-nums"
+            >
+              {formatExpiry(state.expiresAt)}
+            </time>
+          </p>
+        </div>
+        <TransferQrCode url={url} className="size-28 border-transparent p-1.5 [&>svg]:size-full" />
       </div>
       <ActiveTransferFiles key={state.token} token={state.token} />
     </div>

@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
 import { canPreviewTransferImage } from "@/lib/transfer-preview";
+import { cn } from "@/lib/utils";
 import { TransferAttachment } from "./transfer-attachment";
 
 export function ActiveTransferFiles({ token }: { token: string }) {
@@ -36,8 +37,8 @@ export function ActiveTransferFiles({ token }: { token: string }) {
   }, [files]);
 
   return (
-    <section aria-labelledby={heading} className="space-y-2 border-t pt-2.5">
-      <h3 id={heading} className="text-sm font-semibold">
+    <section aria-labelledby={heading} className="space-y-2">
+      <h3 id={heading} className="px-0.5 text-sm font-semibold tracking-tight">
         Fichiers du transfert
       </h3>
       {files === undefined ? (
@@ -63,7 +64,7 @@ export function ActiveTransferFiles({ token }: { token: string }) {
           </Button>
         </div>
       ) : (
-        <ul ref={list} aria-labelledby={heading} className="grid gap-2 @min-[22rem]:grid-cols-2">
+        <ul ref={list} aria-labelledby={heading} className="grid gap-1.5">
           {files.map((file, index) => (
             <SentFileAttachment key={index} file={file} index={index} token={token} />
           ))}
@@ -113,6 +114,13 @@ function SentFileAttachment({
         name={file.name}
         description={formatFileSize(file.size)}
         size="sm"
+        wrapName
+        className={cn(
+          "rounded-lg border-0 bg-card/85 py-1.5",
+          "[&_[data-slot=attachment-title]]:line-clamp-2 [&_[data-slot=attachment-title]]:text-[0.82rem] [&_[data-slot=attachment-title]]:leading-tight",
+          "@min-[22rem]:[&_[data-slot=attachment-content]]:grid @min-[22rem]:[&_[data-slot=attachment-content]]:grid-cols-[minmax(0,1fr)_auto] @min-[22rem]:[&_[data-slot=attachment-content]]:items-center @min-[22rem]:[&_[data-slot=attachment-content]]:gap-2",
+          "@min-[22rem]:[&_[data-slot=attachment-description]]:mt-0 [&_[data-slot=attachment-description]]:tabular-nums",
+        )}
         previewUrl={previewUrl}
       />
     </li>

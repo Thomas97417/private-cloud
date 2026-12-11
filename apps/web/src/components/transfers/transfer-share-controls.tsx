@@ -1,6 +1,6 @@
 import { Check, Copy, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,17 @@ import { cn } from "@/lib/utils";
 export function TransferShareControls({
   url,
   buttonSize = "default",
+  layout = "stacked",
 }: {
   url: string;
   buttonSize?: "default" | "sm";
+  layout?: "stacked" | "inline";
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [copied, setCopied] = useState(false);
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const CopyIcon = copied ? Check : Copy;
 
   async function copy() {
     try {
@@ -39,6 +44,50 @@ export function TransferShareControls({
     }
   }
 
+  if (layout === "inline") {
+    return (
+      <div className="min-w-0 space-y-1">
+        <div className="flex min-h-8 items-center justify-between gap-2">
+          <label htmlFor={inputId} className="text-sm font-semibold tracking-tight">
+            Lien de partage
+          </label>
+          {canShare && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="rounded-lg text-muted-foreground hover:text-card-foreground"
+              aria-label="Partager le lien"
+              title="Partager le lien"
+              onClick={share}
+            >
+              <Share2 aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+        <div className="flex items-center gap-1 rounded-xl border border-input/70 bg-background/60 p-1 focus-within:border-ring/70">
+          <Input
+            id={inputId}
+            ref={input}
+            value={url}
+            readOnly
+            className="h-8 flex-1 truncate border-0 bg-transparent px-1.5 text-muted-foreground focus-visible:ring-0"
+          />
+          <Button
+            type="button"
+            size="sm"
+            className="h-8 rounded-lg px-2 dark:bg-hero-action dark:text-hero-action-foreground dark:hover:bg-white"
+            aria-label={copied ? "Lien copié" : "Copier le lien"}
+            onClick={copy}
+          >
+            <CopyIcon aria-hidden="true" />
+            {copied ? "Copié" : "Copier"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-w-0 space-y-3">
       <Input
@@ -50,15 +99,14 @@ export function TransferShareControls({
       />
       <div className="flex flex-wrap gap-2">
         <Button type="button" size={buttonSize} onClick={copy}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <CopyIcon aria-hidden="true" />
           {copied ? "Lien copié" : "Copier le lien"}
         </Button>
-        {typeof navigator !== "undefined" &&
-          typeof navigator.share === "function" && (
-            <Button type="button" variant="outline" size={buttonSize} onClick={share}>
-              <Share2 aria-hidden="true" /> Partager
-            </Button>
-          )}
+        {canShare && (
+          <Button type="button" variant="outline" size={buttonSize} onClick={share}>
+            <Share2 aria-hidden="true" /> Partager
+          </Button>
+        )}
       </div>
     </div>
   );
