@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { authDestination, signInCallback, type AuthNext } from "@/lib/auth-destination";
-import { AuthLayout, authLinkClass } from "./auth-layout";
+import { authLinkClass } from "./auth-layout";
+import { AuthScreen } from "./auth-screen";
 import { SocialLoginButtons } from "./social-login-buttons";
 
 const profileFields = [
@@ -62,31 +63,36 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
 
   if (submitted) {
     return (
-      <AuthLayout
+      <AuthScreen
         title="Vérifiez votre boîte mail"
         description="Ouvrez le lien de vérification reçu par e-mail pour activer votre compte."
       >
         <div className="flex flex-wrap gap-3">
-          <Link to="/sign-in" search={{ next }} className={buttonVariants()}>
+          <Link
+            to="/sign-in"
+            search={{ next }}
+            className={buttonVariants({ className: "rounded-full" })}
+          >
             Se connecter
           </Link>
           <Link
             to="/verify-email"
             search={{ next }}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({
+              variant: "outline",
+              className: "rounded-full",
+            })}
           >
             <MailCheck aria-hidden="true" /> Renvoyer le lien
           </Link>
         </div>
-      </AuthLayout>
+      </AuthScreen>
     );
   }
 
   return (
-    <AuthLayout
-      title="Créer un compte"
-      description="Créez un compte pour envoyer votre premier transfert."
-    >
+    <AuthScreen title="Créer un compte">
+      <SocialLoginButtons callbackURL={returnTo} />
       <form
         className="space-y-4"
         method="post"
@@ -151,7 +157,8 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
           {(state) => (
             <Button
               type="submit"
-              className="w-full"
+              size="lg"
+              className="w-full rounded-full"
               disabled={!state.canSubmit || state.isSubmitting}
             >
               {state.isSubmitting ? "Création…" : "Créer mon compte"}
@@ -160,13 +167,29 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
           )}
         </form.Subscribe>
       </form>
-      <SocialLoginButtons callbackURL={returnTo} />
-      <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">
+      <p className="mt-5 text-center text-sm text-muted-foreground">
         Vous avez déjà un compte&nbsp;?{" "}
         <Link to="/sign-in" search={{ next }} className={authLinkClass}>
           Se connecter
         </Link>
       </p>
-    </AuthLayout>
+      <nav
+        aria-label="Informations légales"
+        className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
+      >
+        <Link
+          to="/terms"
+          className="rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Conditions d’utilisation
+        </Link>
+        <Link
+          to="/privacy"
+          className="rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Confidentialité
+        </Link>
+      </nav>
+    </AuthScreen>
   );
 }
