@@ -39,7 +39,7 @@ export function LegalPage({
         <div className="mt-7 divide-y rounded-2xl border bg-card sm:mt-9">
           {children}
           <LegalSection title="Exploitant et contact">
-            {operator && <p>Private Cloud est exploité par {operator}.</p>}
+            {operator && <p>Fugace est exploité par {operator}.</p>}
             {contactEmail && (
               <p>
                 Pour une question ou une demande relative à vos données, écrivez

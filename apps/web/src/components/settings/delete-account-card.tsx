@@ -52,7 +52,7 @@ export default function DeleteAccountCard() {
         description={
           billing?.renews
             ? "Programmez la résiliation de votre abonnement pour pouvoir supprimer votre compte."
-            : "Fermez définitivement votre compte Private Cloud."
+            : "Fermez définitivement votre compte Fugace."
         }
       >
         {billing?.renews ? (

@@ -6,7 +6,7 @@ import { requireGuest } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/(auth)/verify-email")({
   validateSearch: authSearch,
-  head: () => ({ meta: [{ title: "Vérifier votre adresse — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Vérifier votre adresse — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),
   component: VerifyEmailRoute,
 });

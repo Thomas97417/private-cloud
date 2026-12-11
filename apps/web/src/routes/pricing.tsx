@@ -8,7 +8,7 @@ export const Route = createFileRoute("/pricing")({
   ): { checkout?: "success" } => ({
     checkout: search.checkout === "success" ? "success" : undefined,
   }),
-  head: () => ({ meta: [{ title: "Tarifs — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Tarifs — Fugace" }] }),
   component: PricingRoute,
 });
 

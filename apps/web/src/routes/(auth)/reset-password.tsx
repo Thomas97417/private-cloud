@@ -7,7 +7,7 @@ export const Route = createFileRoute("/(auth)/reset-password")({
   validateSearch: (search: Record<string, unknown>): { token?: string } => ({
     token: typeof search.token === "string" ? search.token : undefined,
   }),
-  head: () => ({ meta: [{ title: "Nouveau mot de passe — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Nouveau mot de passe — Fugace" }] }),
   beforeLoad: () => requireGuest(),
   component: ResetPasswordRoute,
 });

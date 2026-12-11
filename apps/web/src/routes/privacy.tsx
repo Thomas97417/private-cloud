@@ -5,7 +5,7 @@ import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
-    meta: [{ title: "Politique de confidentialité — Private Cloud" }],
+    meta: [{ title: "Politique de confidentialité — Fugace" }],
   }),
   component: PrivacyPage,
 });

@@ -1,5 +1,5 @@
 /*! Lightfall by David Haz (React Bits), Copyright (c) 2026 David Haz.
- * Adapted for Private Cloud under MIT + Commons Clause.
+ * Adapted for Fugace under MIT + Commons Clause.
  * Source: https://github.com/DavidHDev/react-bits/blob/main/src/ts-tailwind/Backgrounds/Lightfall/Lightfall.tsx
  * License: /licenses/react-bits-lightfall.txt
  */

@@ -10,7 +10,7 @@ import { formatFileSize } from "@/lib/transfer-format";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
-    meta: [{ title: "Conditions d’utilisation — Private Cloud" }],
+    meta: [{ title: "Conditions d’utilisation — Fugace" }],
   }),
   component: TermsPage,
 });
@@ -19,7 +19,7 @@ function TermsPage() {
   return (
     <LegalPage
       title="Conditions d’utilisation"
-      description="Les règles d’utilisation de Private Cloud et les limites des transferts."
+      description="Les règles d’utilisation de Fugace et les limites des transferts."
     >
       <LegalSection title="Envoyer et recevoir des fichiers">
         <p>

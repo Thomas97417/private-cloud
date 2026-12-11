@@ -6,7 +6,7 @@ import { requireGuest } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
   validateSearch: authSearch,
-  head: () => ({ meta: [{ title: "Créer un compte — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Créer un compte — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),
   component: SignUpRoute,
 });

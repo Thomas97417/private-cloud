@@ -5,7 +5,7 @@ import { HomePage } from "@/components/home/home-page";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Private Cloud — Transférer des fichiers" },
+      { title: "Fugace — Transférer des fichiers" },
       {
         name: "description",
         content:

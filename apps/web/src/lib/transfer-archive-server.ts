@@ -70,7 +70,7 @@ export async function downloadTransferArchive(request: Request) {
       headers: {
         ...privateHeaders,
         "Content-Type": "application/zip",
-        "Content-Disposition": 'attachment; filename="private-cloud.zip"',
+        "Content-Disposition": 'attachment; filename="fugace.zip"',
       },
     });
   } catch {
