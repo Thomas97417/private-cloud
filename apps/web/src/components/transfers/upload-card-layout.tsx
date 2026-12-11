@@ -1,21 +1,25 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { CardContent, CardFooter, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 export function UploadCardContent({
   className,
-  ...props
+  children,
+  ...viewportProps
 }: ComponentProps<typeof CardContent>) {
   return (
-    <CardContent
-      className={cn(
-        "min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0%,var(--accent),transparent_78%)] py-4 sm:py-5",
-        "[scrollbar-color:var(--input)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        className,
-      )}
-      {...props}
-    />
+    <ScrollArea
+      className="flex-1 bg-[radial-gradient(ellipse_at_50%_0%,var(--accent),transparent_78%)]"
+      viewportProps={viewportProps}
+      contentProps={{
+        render: <CardContent />,
+        className: cn("flex-1 py-4 sm:py-5", className),
+      }}
+    >
+      {children}
+    </ScrollArea>
   );
 }
 

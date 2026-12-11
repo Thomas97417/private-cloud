@@ -34,12 +34,13 @@ export function ActiveTransferRow({
   useEffect(() => {
     const element = row.current;
     if (!element || shouldLoadDetails || typeof IntersectionObserver !== "function") return;
+    const viewport = element.closest("[data-slot=scroll-area-viewport]");
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
       setShouldLoadDetails(true);
-    }, { root: element.parentElement, rootMargin: "128px 0px" });
+    }, { root: viewport, rootMargin: "128px 0px" });
     observer.observe(element);
     return () => observer.disconnect();
   }, [shouldLoadDetails]);
