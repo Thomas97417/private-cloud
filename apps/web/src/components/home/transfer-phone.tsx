@@ -14,9 +14,9 @@ export function TransferPhone() {
       />
       <div className="absolute inset-y-[7%] right-[12%] left-[6%] grid place-items-center bg-[radial-gradient(ellipse_57%_24%_at_50%_50%,#27134e99,transparent)] [container-type:inline-size]">
         <div className="grid w-[52%] justify-items-center gap-[6cqw]">
-          <span data-upload-source="" className="relative grid size-[29cqw] place-items-center text-[#f7ebff] drop-shadow-[0_1px_3px_#1c0d3d9c]">
+          <span data-transfer-source="" className="relative grid size-[29cqw] place-items-center text-[#f7ebff] drop-shadow-[0_1px_3px_#1c0d3d9c]">
             <FileText className="size-[23cqw]" strokeWidth={1.55} />
-            <span className="transfer-preview-confirmed absolute right-0 bottom-0 grid size-[11cqw] place-items-center rounded-full bg-[#edddff] text-[#48276a]">
+            <span className="upload-preview-confirmed absolute right-0 bottom-0 grid size-[11cqw] place-items-center rounded-full bg-[#edddff] text-[#48276a]">
               <Check className="size-[70%]" strokeWidth={2.8} />
             </span>
           </span>
@@ -25,10 +25,6 @@ export function TransferPhone() {
           </div>
         </div>
       </div>
-      <span
-        data-transfer-origin=""
-        className="upload-preview-origin absolute top-1/2 left-[83%] size-[12%] -translate-1/2 rounded-full bg-[radial-gradient(circle,#fff6ff96_0%,#d1a2fb52_27%,transparent_69%)]"
-      />
     </div>
   );
 }
