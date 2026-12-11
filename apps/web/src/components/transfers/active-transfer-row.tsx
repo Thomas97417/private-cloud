@@ -1,7 +1,7 @@
 import type { api } from "@private-cloud/backend/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import { ChevronDown, Loader2, X } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { AttachmentAction, AttachmentTrigger } from "@/components/ui/attachment";
 import { formatExpiry } from "@/lib/transfer-format";
@@ -26,11 +26,26 @@ export function ActiveTransferRow({
 }) {
   const triggerId = useId();
   const detailsId = `${triggerId}-details`;
+  const row = useRef<HTMLLIElement>(null);
+  const [shouldLoadDetails, setShouldLoadDetails] = useState(false);
   const fileCount = `${count} fichier${count === 1 ? "" : "s"}`;
   const expiry = formatExpiry(expiresAt);
 
+  useEffect(() => {
+    const element = row.current;
+    if (!element || shouldLoadDetails || typeof IntersectionObserver !== "function") return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      setShouldLoadDetails(true);
+    }, { root: element.parentElement, rootMargin: "128px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [shouldLoadDetails]);
+
   return (
-    <li className="min-w-0 overflow-hidden rounded-xl border bg-card">
+    <li ref={row} className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <TransferAttachment
         name={name}
         description={expanded ? fileCount : `${fileCount} · Expire à ${expiry}`}
@@ -44,7 +59,10 @@ export function ActiveTransferRow({
             aria-controls={detailsId}
             title={name}
             className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-            onClick={onToggle}
+            onClick={() => {
+              setShouldLoadDetails(true);
+              onToggle();
+            }}
           />
         }
         action={
@@ -81,7 +99,7 @@ export function ActiveTransferRow({
         hidden={!expanded}
         className="border-t bg-background/40 p-3"
       >
-        {expanded && <ActiveTransferDetails id={id} />}
+        {shouldLoadDetails && <ActiveTransferDetails id={id} expanded={expanded} />}
       </div>
     </li>
   );

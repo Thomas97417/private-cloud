@@ -10,27 +10,17 @@ import { canPreviewTransferImage } from "@/lib/transfer-preview";
 import { cn } from "@/lib/utils";
 import { TransferAttachment } from "./transfer-attachment";
 
-export function ActiveTransferFiles({ token }: { token: string }) {
-  const open = useAction(api.transferDownloads.open);
+export function ActiveTransferFiles({
+  token,
+  files,
+  onRetry,
+}: {
+  token: string;
+  files: TransferFile[] | null | undefined;
+  onRetry: () => void;
+}) {
   const heading = useId();
   const list = useRef<HTMLUListElement>(null);
-  const [files, setFiles] = useState<TransferFile[] | null>();
-  const [retry, setRetry] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    void open({ token }).then(
-      (transfer) => {
-        if (active) setFiles(transfer?.files ?? null);
-      },
-      () => {
-        if (active) setFiles(null);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [open, retry, token]);
 
   useEffect(() => {
     list.current?.firstElementChild?.scrollIntoView({ block: "nearest" });
@@ -55,10 +45,7 @@ export function ActiveTransferFiles({ token }: { token: string }) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => {
-              setFiles(undefined);
-              setRetry((value) => value + 1);
-            }}
+            onClick={onRetry}
           >
             Réessayer
           </Button>

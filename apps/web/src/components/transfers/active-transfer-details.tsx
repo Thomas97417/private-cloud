@@ -9,18 +9,23 @@ import { useExpired } from "@/hooks/use-expired";
 import { formatExpiry, transferError, transferUrl } from "@/lib/transfer-format";
 import { ActiveTransferFiles } from "./active-transfer-files";
 import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
+import { useActiveTransferFiles } from "./use-active-transfer-files";
 
 type LinkState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; token: string; expiresAt: number };
 
-export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
+export function ActiveTransferDetails({ id, expanded }: { id: Id<"transfers">; expanded: boolean }) {
   const share = useAction(api.transferDownloads.share);
   const content = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<LinkState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const expired = useExpired(state.kind === "ready" ? state.expiresAt : undefined);
+  const { files, retryFiles } = useActiveTransferFiles(
+    state.kind === "ready" && !expired ? state.token : undefined,
+  );
+  const hasFiles = Boolean(files?.length);
 
   useEffect(() => {
     let active = true;
@@ -43,8 +48,10 @@ export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
   }, [attempt, id, share]);
 
   useEffect(() => {
-    content.current?.scrollIntoView({ block: "nearest" });
-  }, [state.kind]);
+    if (expanded && !hasFiles) content.current?.scrollIntoView({ block: "nearest" });
+  }, [expanded, hasFiles, state.kind]);
+
+  if (!expanded) return null;
 
   if (state.kind === "loading") {
     return (
@@ -105,7 +112,7 @@ export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
         </div>
         <TransferQrCode url={url} className="size-28 border-transparent p-1.5 [&>svg]:size-full" />
       </div>
-      <ActiveTransferFiles key={state.token} token={state.token} />
+      <ActiveTransferFiles key={state.token} token={state.token} files={files} onRetry={retryFiles} />
     </div>
   );
 }

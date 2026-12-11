@@ -14,7 +14,7 @@ export function UploadHero({
     <section
       id="upload-hero"
       aria-labelledby="upload-title"
-      className="relative isolate flex flex-1 flex-col justify-center overflow-hidden bg-hero text-hero-foreground"
+      className="relative isolate flex min-h-svh flex-1 flex-col justify-center overflow-hidden bg-hero text-hero-foreground"
     >
       <HeroBackdrop className="opacity-75" />
       <div className="site-container relative pt-(--site-header-height)">
