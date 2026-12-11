@@ -38,8 +38,8 @@ export function FileDropzone({
       <div className="p-3 sm:p-4">
         <div
           className={cn(
-            "group relative isolate flex min-h-69 w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-dashed border-primary/40 bg-[radial-gradient(ellipse_at_center,var(--accent),transparent_85%)] px-4 py-8 text-center transition-colors hover:border-primary hover:bg-accent/70 sm:min-h-78",
-            dragging && "border-primary bg-accent",
+            "group relative isolate flex min-h-69 w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_center,var(--accent),transparent_85%)] px-4 py-8 text-center transition-colors hover:bg-accent/70 sm:min-h-78",
+            dragging && "bg-accent",
           )}
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes("Files")) return;
