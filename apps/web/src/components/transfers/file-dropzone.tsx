@@ -1,8 +1,5 @@
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-  TRANSFER_LIFETIME_MS,
-} from "@private-cloud/backend/shared/transfers";
+import type { TransferLimits } from "@private-cloud/backend/shared/plans";
+import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { Clock3, Files, Plus, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
@@ -11,8 +8,10 @@ import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
 
 export function FileDropzone({
+  limits,
   onSelect,
 }: {
+  limits: TransferLimits;
   onSelect: (files: File[]) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -98,8 +97,7 @@ export function FileDropzone({
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t px-4 py-3.5 text-xs text-muted-foreground sm:px-5 sm:text-sm">
         <span className="flex items-center gap-2">
           <Files aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          {MAX_TRANSFER_FILES} fichiers max. ·{" "}
-          {formatFileSize(MAX_TRANSFER_BYTES)} au total
+          {limits.maxFiles} fichiers max. · {formatFileSize(limits.maxBytes)} au total
         </span>
         <span className="flex items-center gap-2">
           <Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary" />

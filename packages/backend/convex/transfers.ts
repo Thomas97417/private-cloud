@@ -1,14 +1,15 @@
 import { ConvexError, v } from "convex/values";
 
+import { transferPlans } from "../shared/plans";
 import { TRANSFER_LIFETIME_MS } from "../shared/transfers";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { limitsForPlan } from "./billing/catalog";
+import { accountBilling } from "./billing/subscriptions";
 import {
-  MAX_DAILY_TRANSFERS,
   SHARE_HASH_PATTERN,
   TRANSFER_QUOTA_WINDOW_MS,
-  dailyByteLimit,
   transferFileValidator,
   validateManifest,
 } from "./transfers/rules";
@@ -21,12 +22,15 @@ export const create = mutation({
     if (!SHARE_HASH_PATTERN.test(shareHash)) {
       throw new ConvexError("Le lien de partage est invalide.");
     }
-    const { manifest, bytes } = validateManifest(files);
     const now = Date.now();
     const existing = await ctx.db
       .query("transfers")
       .withIndex("by_share_hash", (q) => q.eq("shareHash", shareHash))
       .unique();
+    const limits = existing
+      ? transferPlans.pro.limits
+      : limitsForPlan((await accountBilling(ctx, user._id)).plan);
+    const { manifest, bytes } = validateManifest(files, limits);
     if (existing) {
       const matches = existing.files.length === manifest.length &&
         existing.files.every((file, index) =>
@@ -44,9 +48,9 @@ export const create = mutation({
       .withIndex("by_owner", (q) =>
         q.eq("ownerId", user._id).gt("_creationTime", now - TRANSFER_QUOTA_WINDOW_MS),
       )
-      .take(MAX_DAILY_TRANSFERS);
+      .take(limits.dailyTransfers);
     const reservedBytes = reservations.reduce((total, entry) => total + entry.bytes, 0);
-    if (reservations.length >= MAX_DAILY_TRANSFERS || reservedBytes + bytes > dailyByteLimit()) {
+    if (reservations.length >= limits.dailyTransfers || reservedBytes + bytes > limits.dailyBytes) {
       throw new ConvexError("Votre quota de transfert sur 24 heures est atteint.");
     }
 
@@ -74,7 +78,7 @@ export const listActive = query({
         q.eq("ownerId", user._id).eq("state", "ready").gt("expiresAt", Date.now()),
       )
       .order("desc")
-      .take(MAX_DAILY_TRANSFERS);
+      .take(transferPlans.pro.limits.dailyTransfers);
     return transfers.map(({ _id, files, expiresAt }) => ({
       id: _id,
       name: files[0].name,

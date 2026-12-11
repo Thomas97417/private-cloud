@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Monitor, ShieldCheck, UserRound } from "lucide-react";
 
 import { PageHeading } from "@/components/page-heading";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
@@ -11,7 +12,7 @@ import ChangePasswordCard from "./change-password-card";
 import DeleteAccountCard from "./delete-account-card";
 import ProfileImageCard from "./profile-image-card";
 import SessionsCard from "./sessions-card";
-import { SettingsCard } from "./settings-card";
+import { SettingRow, SettingsCard } from "./settings-card";
 import UpdateEmailCard from "./update-email-card";
 import UpdateNameCard from "./update-name-card";
 
@@ -127,6 +128,13 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
                 <ProfileImageCard image={user.image ?? undefined} />
                 <UpdateNameCard name={user.name} />
                 <UpdateEmailCard email={user.email} hasPassword={hasPassword} />
+              </SettingsCard>
+              <SettingsCard>
+                <SettingRow title="Abonnement" description="Consultez votre offre et gérez votre facturation.">
+                  <Link to="/pricing" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    Gérer l’offre
+                  </Link>
+                </SettingRow>
               </SettingsCard>
               <DeleteAccountCard />
             </>

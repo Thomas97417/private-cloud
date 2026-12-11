@@ -19,6 +19,9 @@ export function SiteFooter() {
             aria-label="Informations légales"
             className="flex flex-wrap gap-x-5 text-sm text-muted-foreground sm:gap-x-6"
           >
+            <Link to="/pricing" className={footerLink}>
+              Tarifs
+            </Link>
             <Link to="/terms" className={footerLink}>
               Conditions d’utilisation
             </Link>

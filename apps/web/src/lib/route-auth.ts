@@ -3,6 +3,7 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 
 import { hasClientSession } from "./auth-client";
+import { authDestination, type AuthNext } from "./auth-destination";
 
 type RouteAuth = {
   isAuthenticated: boolean;
@@ -25,9 +26,9 @@ export const getRouteAuth = createIsomorphicFn()
     isAuthenticated: await hasClientSession(),
   }));
 
-export async function requireGuest(next?: "upload" | "settings") {
+export async function requireGuest(next?: AuthNext) {
   const { isAuthenticated } = await getRouteAuth();
   if (isAuthenticated) {
-    throw redirect({ to: next === "settings" ? "/settings" : "/upload" });
+    throw redirect({ to: authDestination(next) });
   }
 }

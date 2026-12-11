@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { signInCallback, type AuthNext } from "@/lib/auth-destination";
 import { AuthLayout, BackToSignIn } from "./auth-layout";
 
-export function EmailLinkForm({ kind }: { kind: "reset" | "verify" }) {
+export function EmailLinkForm({ kind, next }: { kind: "reset" | "verify"; next?: AuthNext }) {
   const [sent, setSent] = useState(false);
   const resetting = kind === "reset";
   const form = useForm({
@@ -29,7 +30,7 @@ export function EmailLinkForm({ kind }: { kind: "reset" | "verify" }) {
           })
         : await authClient.sendVerificationEmail({
             email,
-            callbackURL: "/sign-in",
+            callbackURL: signInCallback(next),
           });
       if (error) toast.error("Impossible d’envoyer le lien. Réessayez.");
       else setSent(true);
@@ -42,7 +43,7 @@ export function EmailLinkForm({ kind }: { kind: "reset" | "verify" }) {
         title="Vérifiez votre boîte mail"
         description="Si un compte est associé à cette adresse, vous recevrez un e-mail avec votre lien."
       >
-        <BackToSignIn />
+        <BackToSignIn next={next} />
       </AuthLayout>
     );
   }
@@ -99,7 +100,7 @@ export function EmailLinkForm({ kind }: { kind: "reset" | "verify" }) {
         </form.Subscribe>
       </form>
       <div className="mt-4">
-        <BackToSignIn />
+        <BackToSignIn next={next} />
       </div>
     </AuthLayout>
   );

@@ -18,7 +18,7 @@ const steps = [
   {
     anchor: "send",
     title: "Déposez vos fichiers",
-    detail: `Ajoutez jusqu’à ${MAX_TRANSFER_FILES} fichiers, pour un total de ${formatFileSize(MAX_TRANSFER_BYTES)} par transfert.`,
+    detail: `Avec l’offre gratuite, ajoutez jusqu’à ${MAX_TRANSFER_FILES} fichiers et ${formatFileSize(MAX_TRANSFER_BYTES)} par transfert.`,
     Preview: UploadPreview,
   },
   {

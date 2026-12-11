@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import SignUpForm from "@/components/auth/sign-up-form";
+import { authSearch } from "@/lib/auth-destination";
 import { requireGuest } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
-  validateSearch: (search: Record<string, unknown>): { next?: "settings" } => ({
-    next: search.next === "settings" ? search.next : undefined,
-  }),
+  validateSearch: authSearch,
   head: () => ({ meta: [{ title: "Créer un compte — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),
   component: SignUpRoute,
@@ -14,7 +13,5 @@ export const Route = createFileRoute("/(auth)/sign-up")({
 
 function SignUpRoute() {
   const { next } = Route.useSearch();
-  return (
-    <SignUpForm returnTo={next === "settings" ? "/settings" : "/upload"} />
-  );
+  return <SignUpForm next={next} />;
 }

@@ -75,7 +75,7 @@ Renseigner les quatre variables du bucket de transfert dans Convex. Pour utilise
 | Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` | `R2_ACCESS_KEY_ID` |
 | Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` | `R2_SECRET_ACCESS_KEY` |
 
-`TRANSFER_DAILY_BYTES` règle le quota par compte sur 24 heures glissantes. Sa valeur par défaut est `5000000000` octets. Chaque compte peut créer jusqu’à 50 transferts par période de 24 heures.
+`TRANSFER_DAILY_BYTES` règle le volume du forfait gratuit sur 24 heures glissantes. Sa valeur par défaut est `5000000000` octets. Le forfait gratuit permet 50 transferts sur cette période.
 
 Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-dessous à la liste existante. Pour une liste vide, coller le tableau complet. En production, autoriser l’origine HTTPS du frontend. Pour les avatars, autoriser la même origine sur leur bucket, avec `PUT` et `Content-Type`. [Configuration CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/)
 
@@ -109,6 +109,35 @@ bun run dev
 4. Révoquer le lien depuis l’écran d’envoi et vérifier que la page de réception le signale comme indisponible après rechargement.
 
 Pour tester le QR code entre deux appareils, servir le frontend à une URL HTTPS accessible aux deux et configurer cette origine dans Convex et dans le CORS de R2. Après une modification de `apps/web/.env`, relancer le frontend.
+
+### 6. Configurer les abonnements Polar
+
+La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Les tarifs payants affichés proviennent des produits synchronisés par le [composant officiel Convex Polar](https://www.convex.dev/components/polar).
+
+1. Dans une organisation [Polar Sandbox](https://sandbox.polar.sh/), créer deux produits récurrents mensuels, Plus et Pro, avec un prix fixe en EUR pour chacun. Les tarifs proposés sont **5,90 €** et **12,90 €** par mois. Configurer les prix taxes incluses pour afficher le même montant sur le site et au paiement. Activer le changement d’offre dans le portail client et désactiver les abonnements multiples par client.
+2. Créer un jeton d’organisation avec les droits `products:read`, `customers:write`, `checkouts:write` et `customer_sessions:write`. Le renseigner sur le déploiement Convex comme `POLAR_ORGANIZATION_TOKEN`. Renseigner les identifiants des produits comme `POLAR_PLUS_PRODUCT_ID` et `POLAR_PRO_PRODUCT_ID`, puis régler `POLAR_SERVER` sur `sandbox`.
+3. Créer un webhook sur l’URL Convex `.convex.site` suivie de `/polar/events`. Sélectionner `product.created`, `product.updated`, `subscription.created` et `subscription.updated`. Renseigner sa clé de signature sur Convex comme `POLAR_WEBHOOK_SECRET` et relancer `bun run dev:server` pour enregistrer la route.
+4. Depuis `packages/backend`, exécuter `bunx --bun convex run billing:syncProducts` pour importer les produits déjà créés. Vérifier les prix dans `/pricing`, faire un paiement de test Polar, puis vérifier l’offre et les nouveaux plafonds dans `/upload`. Le portail permet de tester un changement d’offre ou une résiliation.
+
+Passer en production avec une organisation, des produits, un jeton et un webhook Polar de production après validation de l’éligibilité du service par Polar. Régler `POLAR_SERVER` sur `production` et utiliser l’URL publique du site pour `SITE_URL`. Le webhook et la synchronisation doivent cibler le même déploiement Convex que le frontend. [Documentation du composant](https://github.com/convex/polar#usage)
+
+#### Consulter le catalogue et modifier les tarifs
+
+Les prix sont définis dans **Polar → Catalog**. Pour voir la copie synchronisée, ouvrir **Data** dans le déploiement Convex utilisé par le site, sélectionner le composant **`polar`** au-dessus de la liste des tables, puis ouvrir **`products`**. Le champ `priceAmount` dans `prices` contient le tarif en centimes. [Navigation dans les composants Convex](https://docs.convex.dev/components/using#dashboard)
+
+Modifier le produit existant dans Polar et conserver un seul prix fixe mensuel actif en EUR par offre. Dès que Convex traite le webhook `product.updated`, le nouveau tarif s’affiche sur `/pricing`. [Événement `product.updated`](https://polar.sh/docs/api-reference/webhooks/product.updated)
+
+Si `/pricing` affiche encore l’ancien tarif, ouvrir **Settings → Webhooks** dans Polar, sélectionner le webhook du déploiement concerné et vérifier dans **Deliveries** que `product.updated` a reçu une réponse `2xx`. La synchronisation manuelle permet d’importer le catalogue initial ou de rattraper une livraison en échec. [Configuration des webhooks Polar](https://polar.sh/docs/integrate/webhooks/endpoints)
+
+Depuis `packages/backend`, utiliser ces commandes pour le déploiement de production. `billing:syncProducts` se termine sans affichage. `billing:getCatalog` affiche les tarifs utilisés par `/pricing`. Pour le développement, retirer `--prod`.
+
+```bash
+# Synchroniser les produits depuis Polar
+bunx --bun convex run --prod billing:syncProducts
+
+# Vérifier les tarifs enregistrés
+bunx --bun convex run --prod billing:getCatalog
+```
 
 ## Déployer en production
 
