@@ -2,6 +2,7 @@ const destinations = {
   upload: "/upload",
   settings: "/settings",
   pricing: "/pricing",
+  "pricing-yearly": "/pricing?interval=year",
 } as const;
 
 export type AuthNext = keyof typeof destinations;
@@ -12,8 +13,8 @@ export function authSearch(search: Record<string, unknown>): {
   const { next } = search;
   return {
     next:
-      next === "upload" || next === "settings" || next === "pricing"
-        ? next
+      typeof next === "string" && Object.hasOwn(destinations, next)
+        ? (next as AuthNext)
         : undefined,
   };
 }
