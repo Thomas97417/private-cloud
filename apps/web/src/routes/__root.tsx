@@ -8,6 +8,7 @@ import {
   Scripts,
   createRootRouteWithContext,
   useMatch,
+  useMatches,
   useRouteContext,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
@@ -26,6 +27,13 @@ export interface RouterAppContext {
   queryClient: QueryClient;
   convexQueryClient: ConvexQueryClient;
 }
+
+const standaloneAuthRoutes = new Set([
+  "/(auth)/forgot-password",
+  "/(auth)/sign-in",
+  "/(auth)/sign-up",
+  "/(auth)/verify-email",
+]);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
@@ -62,6 +70,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   const context = useRouteContext({ from: Route.id });
+  const standaloneAuth = useMatches({
+    select: (matches) =>
+      matches.some(({ routeId }) => standaloneAuthRoutes.has(routeId)),
+  });
   const initialToken = useMatch({
     from: "/_authenticated",
     shouldThrow: false,
@@ -91,7 +103,9 @@ function RootDocument() {
             >
               Aller au contenu
             </button>
-            <Header initiallyAuthenticated={Boolean(initialToken)} />
+            {!standaloneAuth && (
+              <Header initiallyAuthenticated={Boolean(initialToken)} />
+            )}
             <div
               id="contenu"
               tabIndex={-1}
@@ -99,7 +113,7 @@ function RootDocument() {
             >
               <Outlet />
             </div>
-            <SiteFooter />
+            {!standaloneAuth && <SiteFooter />}
             <Toaster richColors />
             {import.meta.env.DEV && (
               <TanStackRouterDevtools position="bottom-left" />

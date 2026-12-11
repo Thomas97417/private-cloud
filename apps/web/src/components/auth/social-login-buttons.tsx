@@ -41,8 +41,8 @@ function GoogleIcon({ className }: { className?: string }) {
 }
 
 const providers = [
-  { id: "google", name: "Google", icon: GoogleIcon },
   { id: "github", name: "GitHub", icon: GitHubIcon },
+  { id: "google", name: "Google", icon: GoogleIcon },
 ] as const;
 
 export function SocialLoginButtons({ callbackURL }: { callbackURL: string }) {
@@ -62,24 +62,26 @@ export function SocialLoginButtons({ callbackURL }: { callbackURL: string }) {
   }
 
   return (
-    <div className="mt-5 space-y-3">
-      <div className="flex items-center gap-3 text-xs text-muted-foreground before:flex-1 before:border-t after:flex-1 after:border-t">
-        Ou continuer avec
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+    <>
+      <div className="grid gap-2.5">
         {providers.map(({ id, name, icon: Icon }) => (
           <Button
             key={id}
             type="button"
             variant="outline"
+            size="lg"
+            className="w-full rounded-full"
             onClick={() => void connect(id)}
             disabled={pending !== undefined}
             aria-busy={pending === id}
           >
-            <Icon className="size-4" /> {name}
+            <Icon className="size-[1.05rem]" /> Continuer avec {name}
           </Button>
         ))}
       </div>
-    </div>
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+        ou
+      </div>
+    </>
   );
 }

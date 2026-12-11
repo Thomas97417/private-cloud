@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { authDestination, type AuthNext } from "@/lib/auth-destination";
-import { AuthLayout, authLinkClass } from "./auth-layout";
+import { authLinkClass } from "./auth-layout";
+import { AuthScreen } from "./auth-screen";
 import { SocialLoginButtons } from "./social-login-buttons";
 
 export default function SignInForm({ next }: { next?: AuthNext }) {
@@ -38,10 +39,8 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
   });
 
   return (
-    <AuthLayout
-      title="Connexion"
-      description="Connectez-vous pour envoyer des fichiers et gérer vos liens actifs."
-    >
+    <AuthScreen title="Connexion">
+      <SocialLoginButtons callbackURL={returnTo} />
       <form
         className="space-y-4"
         method="post"
@@ -54,12 +53,13 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
           {(field) => {
             const error = field.state.meta.errors[0]?.message;
             return (
-              <FormField id="email" label="Adresse e-mail" error={error}>
+              <FormField id="email" label="Adresse e-mail" hideLabel error={error}>
                 <Input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
+                  placeholder="Adresse e-mail"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "email-error" : undefined}
                   required
@@ -76,22 +76,11 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
           {(field) => {
             const error = field.state.meta.errors[0]?.message;
             return (
-              <FormField
-                id="password"
-                label="Mot de passe"
-                error={error}
-                action={
-                  <Link
-                    to="/forgot-password"
-                    className={`text-xs ${authLinkClass}`}
-                  >
-                    Mot de passe oublié&nbsp;?
-                  </Link>
-                }
-              >
+              <FormField id="password" label="Mot de passe" hideLabel error={error}>
                 <PasswordInput
                   id="password"
                   autoComplete="current-password"
+                  placeholder="Mot de passe"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "password-error" : undefined}
                   value={field.state.value}
@@ -107,7 +96,8 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
           {(state) => (
             <Button
               type="submit"
-              className="w-full"
+              size="lg"
+              className="w-full rounded-full"
               disabled={!state.canSubmit || state.isSubmitting}
             >
               {state.isSubmitting ? "Connexion…" : "Se connecter"}
@@ -117,23 +107,27 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
         </form.Subscribe>
       </form>
 
-      <SocialLoginButtons callbackURL={returnTo} />
-      <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t pt-4 text-sm">
+      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[0.82rem] text-muted-foreground">
         <Link
-          to="/sign-up"
-          search={{ next }}
-          className={authLinkClass}
+          to="/forgot-password"
+          className="rounded-sm underline-offset-4 hover:text-foreground hover:underline"
         >
-          Créer un compte
+          Mot de passe oublié&nbsp;?
         </Link>
         <Link
           to="/verify-email"
           search={{ next }}
-          className="rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="rounded-sm underline-offset-4 hover:text-foreground hover:underline"
         >
           Vérifier mon adresse e-mail
         </Link>
       </div>
-    </AuthLayout>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Pas encore de compte&nbsp;?{" "}
+        <Link to="/sign-up" search={{ next }} className={authLinkClass}>
+          Créer un compte
+        </Link>
+      </p>
+    </AuthScreen>
   );
 }
