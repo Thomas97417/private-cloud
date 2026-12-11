@@ -121,6 +121,24 @@ La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Les t
 
 Passer en production avec une organisation, des produits, un jeton et un webhook Polar de production après validation de l’éligibilité du service par Polar. Régler `POLAR_SERVER` sur `production` et utiliser l’URL publique du site pour `SITE_URL`. Le webhook et la synchronisation doivent cibler le même déploiement Convex que le frontend. [Documentation du composant](https://github.com/convex/polar#usage)
 
+#### Consulter le catalogue et modifier les tarifs
+
+Les prix sont définis dans **Polar → Catalog**. Pour voir la copie synchronisée, ouvrir **Data** dans le déploiement Convex utilisé par le site, sélectionner le composant **`polar`** au-dessus de la liste des tables, puis ouvrir **`products`**. Le champ `priceAmount` dans `prices` contient le tarif en centimes. [Navigation dans les composants Convex](https://docs.convex.dev/components/using#dashboard)
+
+Modifier le produit existant dans Polar et conserver un seul prix fixe mensuel actif en EUR par offre. Dès que Convex traite le webhook `product.updated`, le nouveau tarif s’affiche sur `/pricing`. [Événement `product.updated`](https://polar.sh/docs/api-reference/webhooks/product.updated)
+
+Si `/pricing` affiche encore l’ancien tarif, ouvrir **Settings → Webhooks** dans Polar, sélectionner le webhook du déploiement concerné et vérifier dans **Deliveries** que `product.updated` a reçu une réponse `2xx`. La synchronisation manuelle permet d’importer le catalogue initial ou de rattraper une livraison en échec. [Configuration des webhooks Polar](https://polar.sh/docs/integrate/webhooks/endpoints)
+
+Depuis `packages/backend`, utiliser ces commandes pour le déploiement de production. `billing:syncProducts` se termine sans affichage. `billing:getCatalog` affiche les tarifs utilisés par `/pricing`. Pour le développement, retirer `--prod`.
+
+```bash
+# Synchroniser les produits depuis Polar
+bunx --bun convex run --prod billing:syncProducts
+
+# Vérifier les tarifs enregistrés
+bunx --bun convex run --prod billing:getCatalog
+```
+
 ## Déployer en production
 
 Dans Convex **Production**, configurer les variables d’authentification et de stockage des étapes 3 et 4. Utiliser l’origine HTTPS du Worker dans `SITE_URL`, `BETTER_AUTH_URL` et `AllowedOrigins` du bucket R2. Déployer le backend depuis `packages/backend` avec `bunx --bun convex deploy`.
