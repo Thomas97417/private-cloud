@@ -28,7 +28,6 @@ export function PlanCard({
   plan,
   limits,
   priceAmount,
-  yearlySavingsAmount,
   interval,
   current,
   children,
@@ -36,12 +35,13 @@ export function PlanCard({
   plan: TransferPlan;
   limits: TransferLimits;
   priceAmount: number | null | undefined;
-  yearlySavingsAmount?: number | null;
   interval?: BillingInterval;
   current: boolean;
   children: ReactNode;
 }) {
   const featured = plan === "plus";
+  const billedYearly = interval === "year";
+  const monthsInBillingPeriod = billedYearly ? 12 : 1;
   const features = [
     [formatFileSize(limits.maxBytes), "par transfert"],
     [`${limits.maxFiles} fichiers`, "par transfert"],
@@ -76,17 +76,17 @@ export function PlanCard({
           {typeof priceAmount === "number" ? (
             <>
               <span className="text-[clamp(2.5rem,4.2vw,3.5rem)] leading-none font-semibold tracking-[-0.072em] tabular-nums">
-                {priceAmount === 0 ? "0 €" : euro.format(priceAmount / 100)}
+                {priceAmount === 0
+                  ? "0 €"
+                  : euro.format(priceAmount / 100 / monthsInBillingPeriod)}
               </span>
               {plan !== "free" && (
                 <span className="text-sm text-(color:--plan-muted)">
-                  / {interval === "year" ? "an" : "mois"}
+                  / mois
+                  {billedYearly && (
+                    <span className="block text-xs">Facturé à l’année</span>
+                  )}
                 </span>
-              )}
-              {interval === "year" && typeof yearlySavingsAmount === "number" && (
-                <p className="mt-1 basis-full text-sm font-medium text-(color:--plan-check)">
-                  {euro.format(yearlySavingsAmount / 100)} de moins que 12 mensualités
-                </p>
               )}
             </>
           ) : (
