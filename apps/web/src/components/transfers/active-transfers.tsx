@@ -39,18 +39,24 @@ export function ActiveTransfers({
   return (
     <aside
       aria-labelledby="active-transfers"
-      className="site-container py-7 sm:py-9"
+      className="@container flex max-h-120 min-w-0 flex-col overflow-hidden rounded-[1.65rem] border bg-card/95 text-card-foreground shadow-xl shadow-black/25 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0"
     >
-      <div className="mb-3 flex items-center gap-2">
-        <Link2 aria-hidden="true" className="size-4.5 text-primary" />
+      <div className="flex shrink-0 items-center gap-2.5 border-b px-4 py-3.5 sm:px-5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+          <Link2 aria-hidden="true" className="size-4.5" />
+        </span>
         <h2 id="active-transfers" className="font-semibold tracking-tight">
           {currentId ? "Autres transferts actifs" : "Transferts actifs"}
         </h2>
-        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-foreground">
+        <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-foreground">
           {remaining.length}
         </span>
       </div>
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul
+        aria-labelledby="active-transfers"
+        tabIndex={0}
+        className="grid min-h-0 gap-2 overflow-y-auto p-3 [scrollbar-color:var(--input)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4"
+      >
         {remaining.map(({ id, name, count, expiresAt }) => (
           <li key={id} className="min-w-0">
             <TransferAttachment

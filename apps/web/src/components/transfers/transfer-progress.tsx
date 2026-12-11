@@ -1,16 +1,14 @@
 import { CircleAlert, Loader2, RotateCcw, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
 import { TransferAttachments } from "./transfer-attachments";
+import {
+  UploadCardContent,
+  UploadCardFooter,
+  UploadCardHeading,
+} from "./upload-card-layout";
 
 export function TransferProgress({
   upload,
@@ -36,38 +34,29 @@ export function TransferProgress({
         : "Envoi en cours";
 
   return (
-    <Card className="gap-5 rounded-[1.65rem]">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-            {paused && !cancelling ? (
-              <CircleAlert aria-hidden="true" className="size-5" />
+    <>
+      <UploadCardContent
+        role="region"
+        aria-label="Suivi de l’envoi"
+        tabIndex={0}
+        className="space-y-4"
+      >
+        <UploadCardHeading
+          title={title}
+          description={`${uploaded} fichier${uploaded === 1 ? "" : "s"} sur ${files.length} envoyé${uploaded === 1 ? "" : "s"}`}
+          icon={
+            paused && !cancelling ? (
+              <CircleAlert />
             ) : (
-              <Loader2
-                aria-hidden="true"
-                className="size-5 motion-safe:animate-spin"
-              />
-            )}
-          </span>
-          <div className="min-w-0">
-            <CardTitle
-              tabIndex={-1}
-              data-upload-focus=""
-              className="outline-none"
-            >
-              {title}
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {uploaded} fichier{uploaded === 1 ? "" : "s"} sur {files.length}{" "}
-              envoyé{uploaded === 1 ? "" : "s"}
-            </p>
-          </div>
-          <span className="ml-auto shrink-0 text-xl font-semibold tabular-nums text-primary sm:text-2xl">
-            {percent} %
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+              <Loader2 className="motion-safe:animate-spin" />
+            )
+          }
+          indicator={
+            <span className="shrink-0 text-xl font-semibold tabular-nums text-primary sm:text-2xl">
+              {percent} %
+            </span>
+          }
+        />
         <div className="space-y-2">
           <progress
             className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
@@ -75,9 +64,16 @@ export function TransferProgress({
             value={percent}
             max={100}
           />
-          <p className="text-right text-xs tabular-nums text-muted-foreground">
-            {formatFileSize(sentBytes)} / {formatFileSize(totalBytes)}
-          </p>
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <p>
+              {paused
+                ? "Reprenez l’envoi pour créer le lien de transfert."
+                : "Gardez cet onglet ouvert jusqu’à la fin de l’envoi."}
+            </p>
+            <span className="tabular-nums">
+              {formatFileSize(sentBytes)} / {formatFileSize(totalBytes)}
+            </span>
+          </div>
         </div>
         {error && (
           <p
@@ -88,36 +84,29 @@ export function TransferProgress({
           </p>
         )}
         <TransferAttachments files={files} progress={progress} phase={phase} />
-      </CardContent>
-      <CardFooter className="flex-wrap justify-between gap-3 bg-background/65">
-        <p className="text-sm text-muted-foreground">
-          {paused
-            ? "Reprenez l’envoi pour créer le lien de transfert."
-            : "Gardez cet onglet ouvert jusqu’à la fin de l’envoi."}
-        </p>
-        <div className="flex flex-wrap gap-2">
+      </UploadCardContent>
+      <UploadCardFooter>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={cancelling}
+          onClick={() => void upload.cancel()}
+        >
+          <X aria-hidden="true" />{" "}
+          {cancelling ? "Annulation…" : "Annuler l’envoi"}
+        </Button>
+        {paused && (
           <Button
             type="button"
-            variant="outline"
             size="sm"
             disabled={cancelling}
-            onClick={() => void upload.cancel()}
+            onClick={upload.resume}
           >
-            <X aria-hidden="true" />{" "}
-            {cancelling ? "Annulation…" : "Annuler l’envoi"}
+            <RotateCcw aria-hidden="true" /> Reprendre
           </Button>
-          {paused && (
-            <Button
-              type="button"
-              size="sm"
-              disabled={cancelling}
-              onClick={upload.resume}
-            >
-              <RotateCcw aria-hidden="true" /> Reprendre
-            </Button>
-          )}
-        </div>
-      </CardFooter>
-    </Card>
+        )}
+      </UploadCardFooter>
+    </>
   );
 }

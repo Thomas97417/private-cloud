@@ -5,8 +5,15 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-export function TransferShareControls({ url }: { url: string }) {
+export function TransferShareControls({
+  url,
+  buttonSize = "default",
+}: {
+  url: string;
+  buttonSize?: "default" | "sm";
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -42,13 +49,13 @@ export function TransferShareControls({ url }: { url: string }) {
         className="bg-card"
       />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={copy}>
+        <Button type="button" size={buttonSize} onClick={copy}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? "Lien copié" : "Copier le lien"}
         </Button>
         {typeof navigator !== "undefined" &&
           typeof navigator.share === "function" && (
-            <Button type="button" variant="outline" onClick={share}>
+            <Button type="button" variant="outline" size={buttonSize} onClick={share}>
               <Share2 aria-hidden="true" /> Partager
             </Button>
           )}
@@ -57,9 +64,9 @@ export function TransferShareControls({ url }: { url: string }) {
   );
 }
 
-export function TransferQrCode({ url }: { url: string }) {
+export function TransferQrCode({ url, className }: { url: string; className?: string }) {
   return (
-    <div className="w-fit justify-self-center rounded-xl border border-input bg-white p-2">
+    <div className={cn("w-fit justify-self-center rounded-xl border border-input bg-white p-2", className)}>
       <QRCodeSVG value={url} size={152} marginSize={4} title="QR code du transfert" />
     </div>
   );

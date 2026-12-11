@@ -32,7 +32,7 @@ export function ActiveTransferShare({
         title="Afficher le lien et le QR code"
       >
         <QrCode aria-hidden="true" />
-        <span className="hidden min-[380px]:inline">Partager</span>
+        <span className="hidden @min-[23rem]:inline">Partager</span>
       </DialogTrigger>
       <DialogContent className="max-w-[35rem]">
         <header className="mb-5 pr-8">

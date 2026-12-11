@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useConvexAuth, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
@@ -11,6 +12,7 @@ import { ActiveTransfers } from "./active-transfers";
 import { FileDropzone } from "./file-dropzone";
 import { ShareTransferCard } from "./share-transfer-card";
 import { TransferProgress } from "./transfer-progress";
+import { UploadCardContent } from "./upload-card-layout";
 import { UploadHero } from "./upload-hero";
 
 export function UploadTransferPage() {
@@ -60,8 +62,11 @@ export function UploadTransferPage() {
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
-      <UploadHero>
-        <div ref={workspace} className="min-w-0 space-y-3">
+      <UploadHero activeTransfers={<ActiveTransfers currentId={upload.transferId} />}>
+        <Card
+          ref={workspace}
+          className="h-120 min-w-0 gap-0 rounded-[1.65rem] py-0 shadow-2xl shadow-black/30 sm:py-0"
+        >
           <p role="status" className="sr-only">
             {upload.cancelling
               ? "Annulation en cours."
@@ -93,20 +98,21 @@ export function UploadTransferPage() {
               onSelect={selectFiles}
             />
           ) : isLoading || (isAuthenticated && billing === undefined) ? (
-            <div role="status">
+            <UploadCardContent role="status" className="grid place-items-center">
               <span className="sr-only">Chargement des limites d’envoi…</span>
-              <Skeleton className="h-96 w-full rounded-[1.65rem] bg-hero-accent/12 sm:h-[25rem]" />
-            </div>
+              <Skeleton className="h-56 w-full rounded-xl bg-accent/80 motion-reduce:animate-none" />
+            </UploadCardContent>
           ) : (
-            <p className="rounded-xl border bg-card p-4 text-sm text-card-foreground">
-              <Link to="/sign-in" search={{ next: "upload" }} className="font-medium text-primary underline">
-                Reconnectez-vous
-              </Link>{" "}pour envoyer des fichiers.
-            </p>
+            <UploadCardContent className="grid place-items-center text-center">
+              <p className="text-sm">
+                <Link to="/sign-in" search={{ next: "upload" }} className="font-medium text-primary underline">
+                  Reconnectez-vous
+                </Link>{" "}pour envoyer des fichiers.
+              </p>
+            </UploadCardContent>
           )}
-        </div>
+        </Card>
       </UploadHero>
-      <ActiveTransfers currentId={upload.result?.id} />
     </main>
   );
 }
