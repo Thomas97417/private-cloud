@@ -11,6 +11,12 @@ import { formatFileSize } from "@/lib/transfer-format";
 
 const questions = [
   {
+    id: "pourquoi",
+    question: "Pourquoi utiliser Fugace ?",
+    answer:
+      "Avec Fugace, vous partagez vos fichiers en quelques gestes, même quand une pièce jointe est trop volumineuse ou que les appareils utilisent des outils de transfert différents. Déposez-les, puis envoyez le lien ou faites scanner le QR code. Le destinataire les télécharge directement dans son navigateur.",
+  },
+  {
     id: "compte",
     question: "Faut-il un compte pour envoyer ou recevoir ?",
     answer:
