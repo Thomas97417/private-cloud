@@ -41,7 +41,14 @@ export function PlanCard({
 }) {
   const featured = plan === "plus";
   const billedYearly = interval === "year";
-  const monthsInBillingPeriod = billedYearly ? 12 : 1;
+  const monthlyPrice =
+    typeof priceAmount === "number"
+      ? priceAmount / 100 / (billedYearly ? 12 : 1)
+      : priceAmount;
+  const displayedMonthlyPrice =
+    plan === "plus" && billedYearly && typeof monthlyPrice === "number"
+      ? Math.round(monthlyPrice * 10) / 10
+      : monthlyPrice;
   const features = [
     [formatFileSize(limits.maxBytes), "par transfert"],
     [`${limits.maxFiles} fichiers`, "par transfert"],
@@ -73,19 +80,14 @@ export function PlanCard({
         </CardHeader>
 
         <div className="mt-4 flex min-h-12 flex-wrap items-baseline gap-x-1.5 lg:min-h-14">
-          {typeof priceAmount === "number" ? (
+          {typeof displayedMonthlyPrice === "number" ? (
             <>
               <span className="text-[clamp(2.5rem,4.2vw,3.5rem)] leading-none font-semibold tracking-[-0.072em] tabular-nums">
-                {priceAmount === 0
-                  ? "0 €"
-                  : euro.format(priceAmount / 100 / monthsInBillingPeriod)}
+                {priceAmount === 0 ? "0 €" : euro.format(displayedMonthlyPrice)}
               </span>
               {plan !== "free" && (
                 <span className="text-sm text-(color:--plan-muted)">
                   / mois
-                  {billedYearly && (
-                    <span className="block text-xs">Facturé à l’année</span>
-                  )}
                 </span>
               )}
             </>

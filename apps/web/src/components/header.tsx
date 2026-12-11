@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { authClient, isSessionActive } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
 
 import { Brand } from "./brand";
 import { UploadLink } from "./transfers/upload-link";
@@ -25,8 +24,12 @@ export default function Header({
 }: {
   initiallyAuthenticated: boolean;
 }) {
-  const pathname = useRouterState({
-    select: ({ location, resolvedLocation }) => (resolvedLocation ?? location).pathname,
+  const { pathname, loadedAt } = useRouterState({
+    select: ({ location, resolvedLocation, loadedAt }) => ({
+      pathname: (resolvedLocation ?? location).pathname,
+      loadedAt,
+    }),
+    structuralSharing: true,
   });
   const heroId = heroIds[pathname];
   const receiving = pathname === "/t";
@@ -64,20 +67,18 @@ export default function Header({
       dimensions.disconnect();
       visibility?.disconnect();
     };
-  }, [heroId]);
+  }, [heroId, loadedAt]);
 
   return (
     <header
       ref={headerRef}
+      data-hero={heroId}
       data-over-hero={heroId && heroBehindHeader ? "" : undefined}
-      className={cn(
-        "site-header group/header sticky top-0 z-30 isolate shrink-0 text-foreground motion-safe:transition-colors motion-safe:duration-200",
-        heroId && "-mb-(--site-header-height)",
-      )}
+      className="site-header sticky top-0 z-30 isolate shrink-0 text-foreground motion-safe:transition-colors motion-safe:duration-200"
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 border-b bg-background/95 backdrop-blur-md group-data-[over-hero]/header:opacity-0 motion-safe:transition-opacity motion-safe:duration-200"
+        className="pointer-events-none absolute inset-0 -z-10 border-b bg-background/95 opacity-[var(--header-background-opacity,1)] backdrop-blur-md motion-safe:transition-opacity motion-safe:duration-200"
       />
       <div className="site-container flex h-(--site-header-height) items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5">
         <Brand />

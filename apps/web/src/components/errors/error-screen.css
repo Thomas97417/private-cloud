@@ -1,0 +1,30 @@
+.error-panel {
+  --primary: var(--color-hero-action);
+  --primary-foreground: var(--color-hero-action-foreground);
+  --card: #201827;
+  --muted: #332744;
+  --input: #695879;
+  --ring: var(--color-hero-accent);
+
+  background:
+    radial-gradient(ellipse at 8% 0%, #271b35, transparent 60%),
+    var(--color-hero);
+}
+
+.error-artwork::before {
+  position: absolute;
+  z-index: -1;
+  inset: -2rem 0 0;
+  background:
+    radial-gradient(ellipse at center, transparent 18%, #0f0d1480),
+    url("/images/auth-ribbon.webp") center 52% / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 68%);
+  content: "";
+}
+
+@media (width >= 48rem) {
+  .error-artwork::before {
+    inset: 0 0 0 -3rem;
+    mask-image: linear-gradient(to right, transparent, black 58%);
+  }
+}

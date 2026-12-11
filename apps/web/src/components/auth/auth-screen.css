@@ -1,0 +1,32 @@
+.auth-screen {
+  --background: var(--color-hero);
+  --foreground: var(--color-hero-foreground);
+  --card: #1c1724;
+  --primary: var(--color-hero-action);
+  --primary-foreground: var(--color-hero-action-foreground);
+  --muted: #292134;
+  --muted-foreground: var(--color-hero-muted);
+  --border: #3a3047;
+  --input: #6f5e7d;
+  --ring: #c2adff;
+  --destructive: #ffa0b2;
+
+  background:
+    radial-gradient(ellipse 32rem 28rem at 82% 0%, #22182e, transparent),
+    var(--background);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+
+.auth-artwork {
+  background:
+    linear-gradient(180deg, #130d1d99, transparent 32%, transparent 58%, #130d1de6),
+    #241a34 url("/images/auth-ribbon.webp") center / cover no-repeat;
+}
+
+.auth-screen [data-slot="input"] {
+  height: 3rem;
+  padding-inline-start: 1rem;
+  border-radius: var(--radius);
+  background-color: var(--card);
+}
