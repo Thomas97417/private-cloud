@@ -10,8 +10,7 @@ import { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
 import { ActiveTransfers } from "./active-transfers";
 import { FileDropzone } from "./file-dropzone";
-import { ShareTransferCard } from "./share-transfer-card";
-import { TransferProgress } from "./transfer-progress";
+import { TransferStatusCard } from "./transfer-status-card";
 import { UploadCardContent } from "./upload-card-layout";
 import { UploadHero } from "./upload-hero";
 
@@ -78,18 +77,8 @@ export function UploadTransferPage() {
                     ? "Votre lien est prêt à partager."
                     : ""}
           </p>
-          {upload.result ? (
-            <ShareTransferCard
-              transfer={upload.result}
-              files={upload.files}
-              progress={upload.progress}
-              cancelling={upload.cancelling}
-              error={upload.error}
-              onRevoke={() => void upload.cancel()}
-              onNewTransfer={upload.reset}
-            />
-          ) : view === "progress" ? (
-            <TransferProgress upload={upload} />
+          {view !== "select" ? (
+            <TransferStatusCard upload={upload} />
           ) : billing ? (
             <FileDropzone
               limits={billing.limits}

@@ -24,14 +24,16 @@ export function UploadCardHeading({
   description,
   icon,
   indicator,
+  className,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
   indicator?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className={cn("flex items-center gap-3", className)}>
       <span
         aria-hidden="true"
         className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground [&_svg]:size-5"
@@ -53,15 +55,18 @@ export function UploadCardHeading({
   );
 }
 
-export function UploadCardFooter({ children }: { children: ReactNode }) {
+export function UploadCardFooter({
+  className,
+  ...props
+}: ComponentProps<typeof CardFooter>) {
   return (
     <CardFooter
       className={cn(
         "min-h-17 shrink-0 justify-between gap-2 bg-background/50 py-3",
         "[&_button]:h-auto [&_button]:min-h-9 [&_button]:min-w-0 [&_button]:shrink [&_button]:rounded-full [&_button]:py-1 [&_button]:leading-tight [&_button]:whitespace-normal",
+        className,
       )}
-    >
-      {children}
-    </CardFooter>
+      {...props}
+    />
   );
 }
