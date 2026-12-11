@@ -1,0 +1,51 @@
+.pricing-surface {
+  --pricing-glow: #e11d48;
+  --pricing-accent: #fecdd3;
+
+  background:
+    radial-gradient(ellipse 42rem 24rem at 50% 5%, #281b2d, transparent),
+    var(--color-hero);
+}
+
+.pricing-plan {
+  --plan-surface: #1c1822;
+  --plan-ink: var(--color-hero-foreground);
+  --plan-muted: var(--color-hero-muted);
+  --plan-border: #fcf8ff21;
+  --plan-chip: #fecdd320;
+  --plan-check: var(--pricing-accent);
+  --plan-action: var(--color-hero-action);
+  --plan-action-ink: var(--color-hero-action-foreground);
+  --plan-action-hover: #fff;
+  --plan-focus: var(--pricing-accent);
+  --ring: var(--plan-focus);
+  --plan-glow-strength: 13%;
+
+  border-color: var(--plan-border);
+  background:
+    radial-gradient(
+      ellipse 70% 58% at 100% 0%,
+      color-mix(in srgb, var(--pricing-glow) var(--plan-glow-strength), transparent),
+      transparent 94%
+    ),
+    var(--plan-surface);
+  color: var(--plan-ink);
+}
+
+.pricing-plan[data-featured] {
+  --plan-surface: #fff5f7;
+  --plan-ink: #271823;
+  --plan-muted: #634a5a;
+  --plan-border: #58213d25;
+  --plan-chip: #f3dbe5;
+  --plan-check: #8b224a;
+  --plan-action: #2b1828;
+  --plan-action-ink: #fff5f7;
+  --plan-action-hover: #51283e;
+  --plan-focus: #ab345a;
+  --plan-glow-strength: 18%;
+}
+
+.pricing-pixels {
+  mask-image: radial-gradient(ellipse 88% 94% at 100% 0%, #000, #000a 38%, transparent 93%);
+}

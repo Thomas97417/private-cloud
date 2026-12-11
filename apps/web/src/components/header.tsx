@@ -14,6 +14,12 @@ import "./header.css";
 const navLink =
   "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.active]:bg-accent [&.active]:text-accent-foreground";
 
+const heroIds: Partial<Record<string, string>> = {
+  "/": "home-hero",
+  "/upload": "upload-hero",
+  "/pricing": "pricing-hero",
+};
+
 export default function Header({
   initiallyAuthenticated,
 }: {
@@ -22,7 +28,7 @@ export default function Header({
   const pathname = useRouterState({
     select: ({ location, resolvedLocation }) => (resolvedLocation ?? location).pathname,
   });
-  const heroId = pathname === "/" ? "home-hero" : pathname === "/upload" ? "upload-hero" : undefined;
+  const heroId = heroIds[pathname];
   const receiving = pathname === "/t";
   const headerRef = useRef<HTMLElement>(null);
   const [heroBehindHeader, setHeroBehindHeader] = useState(true);

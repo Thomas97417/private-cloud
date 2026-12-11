@@ -3,23 +3,25 @@ import {
   type TransferLimits,
   type TransferPlan,
 } from "@private-cloud/backend/shared/plans";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
+
+import { PixelCardEffect } from "./pixel-card-effect";
 
 const euro = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",
 });
+
+const descriptions: Record<TransferPlan, string> = {
+  free: "Pour vos envois ponctuels.",
+  plus: "Pour envoyer régulièrement des fichiers volumineux.",
+  pro: "Pour vos plus gros envois et les usages intensifs.",
+};
 
 export function PlanCard({
   plan,
@@ -34,60 +36,78 @@ export function PlanCard({
   current: boolean;
   children: ReactNode;
 }) {
-  const rows = [
-    { label: "Taille par transfert", value: formatFileSize(limits.maxBytes) },
-    { label: "Fichiers par transfert", value: limits.maxFiles },
-    { label: "Volume sur 24 h", value: formatFileSize(limits.dailyBytes) },
-    { label: "Transferts sur 24 h", value: limits.dailyTransfers },
+  const featured = plan === "plus";
+  const features = [
+    [formatFileSize(limits.maxBytes), "par transfert"],
+    [`${limits.maxFiles} fichiers`, "par transfert"],
+    [formatFileSize(limits.dailyBytes), "d’envois sur 24\u00a0h"],
+    [`${limits.dailyTransfers} transferts`, "sur 24\u00a0h"],
   ];
 
   return (
     <Card
+      data-featured={featured ? "" : undefined}
       className={cn(
-        plan === "plus" &&
-          "border-primary/50 bg-linear-to-b from-accent/65 to-card to-50%",
+        "pricing-plan relative isolate min-w-0 rounded-[1.65rem] p-6 sm:p-8 lg:p-6 xl:p-8",
+        featured
+          ? "shadow-[0_26px_64px_-32px_#e11d4866] lg:py-9 xl:py-11"
+          : "lg:my-4",
       )}
     >
-      <CardHeader>
-        <CardTitle>{transferPlans[plan].name}</CardTitle>
-        {current && (
-          <CardAction className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
-            Offre actuelle
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent className="flex-1">
-        <div className="mb-5 flex min-h-12 flex-wrap items-baseline gap-x-1.5">
+      <PixelCardEffect />
+      <div className="relative flex flex-1 flex-col">
+        <CardHeader className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-0 sm:px-0">
+          <CardTitle className="text-[1.35rem] leading-tight font-semibold">
+            {transferPlans[plan].name}
+          </CardTitle>
+          {current && (
+            <span className="rounded-full bg-(--plan-chip) px-2.5 py-1 text-xs font-medium text-(color:--plan-ink)">
+              Offre actuelle
+            </span>
+          )}
+        </CardHeader>
+
+        <div className="mt-4 flex min-h-12 flex-wrap items-baseline gap-x-1.5 lg:min-h-14">
           {typeof priceAmount === "number" ? (
             <>
-              <span className="text-[2.4rem] leading-none font-semibold tracking-[-0.06em] tabular-nums">
+              <span className="text-[clamp(2.5rem,4.2vw,3.5rem)] leading-none font-semibold tracking-[-0.072em] tabular-nums">
                 {priceAmount === 0 ? "0 €" : euro.format(priceAmount / 100)}
               </span>
               {plan !== "free" && (
-                <span className="text-sm text-muted-foreground">/ mois</span>
+                <span className="text-sm text-(color:--plan-muted)">/ mois</span>
               )}
             </>
           ) : (
-            <span className="self-center text-sm text-muted-foreground">
+            <p className="self-center text-sm font-medium text-(color:--plan-muted)">
               {priceAmount === undefined
                 ? "Chargement du tarif…"
-                : "Indisponible pour le moment"}
-            </span>
+                : "Tarif indisponible"}
+            </p>
           )}
         </div>
-        <dl className="divide-y border-y text-sm">
-          {rows.map(({ label, value }) => (
-            <div
-              key={label}
-              className="flex items-baseline justify-between gap-2 py-2.5"
-            >
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="text-right font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-      <CardFooter className="mt-auto border-t-0 pt-0">{children}</CardFooter>
+
+        <p className="mt-3 mb-auto max-w-[32ch] text-sm leading-6 text-(color:--plan-muted) sm:text-base">
+          {descriptions[plan]}
+        </p>
+        {children}
+
+        <div className="mt-6 border-t border-(--plan-border) pt-5">
+          <h3 className="text-sm font-semibold">Inclus dans cette offre</h3>
+          <ul role="list" className="mt-4 space-y-3 text-sm text-(color:--plan-muted)">
+            {features.map(([value, detail]) => (
+              <li key={value + detail} className="flex items-start gap-2.5 leading-5">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-(--plan-chip) text-(color:--plan-check)">
+                  <Check aria-hidden="true" className="size-3 stroke-[2.4]" />
+                </span>
+                <span>
+                  <strong className="font-semibold text-(color:--plan-ink)">{value}</strong>{" "}
+                  {detail}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </Card>
   );
 }

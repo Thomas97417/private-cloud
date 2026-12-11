@@ -14,7 +14,15 @@ import { toast } from "sonner";
 import { UploadLink } from "@/components/transfers/upload-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { transferError } from "@/lib/transfer-format";
+import { cn } from "@/lib/utils";
+
+import { BillingNotice } from "./billing-notice";
 import { PlanCard } from "./plan-card";
+import "./pricing.css";
+
+const planActionClass =
+  "mt-5 w-full rounded-full bg-(--plan-action) text-(color:--plan-action-ink) hover:bg-(--plan-action-hover)";
+const planLinkClass = cn(buttonVariants({ size: "lg" }), planActionClass);
 
 export function PricingPage({
   checkoutReturned,
@@ -53,131 +61,98 @@ export function PricingPage({
   }
 
   const free = catalog?.find(({ plan }) => plan === "free");
-  const cancellationDate =
-    account?.endsAt &&
-    new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(
-      new Date(account.endsAt),
-    );
 
   return (
-    <main className="site-container py-10 sm:py-16">
-      <header className="mx-auto mb-8 max-w-2xl text-center sm:mb-11">
-        <h1 className="font-serif text-[clamp(3.35rem,8vw,5.75rem)] leading-[0.94] tracking-tight text-primary">
-          Tarifs
-        </h1>
-        <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
-          Choisissez les limites adaptées à la taille et à la fréquence de vos
-          envois.
-        </p>
-      </header>
+    <main
+      id="pricing-hero"
+      aria-label="Tarifs"
+      className="pricing-surface flex flex-1 items-center pt-(--site-header-height) text-hero-foreground"
+    >
+      <div className="site-container py-10 sm:py-12">
+        <BillingNotice
+          account={account}
+          checkoutReturned={checkoutReturned}
+          pending={pending !== null}
+          portalPending={pending === "portal"}
+          onOpenPortal={() => void followBillingLink("portal")}
+        />
 
-      {(checkoutReturned || account?.canManage) && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 sm:px-5">
-          <p role="status" className="text-sm text-muted-foreground">
-            {account && cancellationDate
-              ? `Votre offre ${transferPlans[account.plan].name} prend fin le ${cancellationDate}.`
-              : checkoutReturned && !account?.hasOngoingSubscription
-                ? "En attente de la confirmation de Polar. L’offre se mettra à jour automatiquement."
-                : account?.plan === "free" && account.hasOngoingSubscription
-                  ? "Vérifiez l’état de votre abonnement dans le portail Polar."
-                  : "Consultez vos factures et gérez votre abonnement sur Polar."}
-          </p>
-          {account?.canManage && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={pending !== null}
-              onClick={() => void followBillingLink("portal")}
-            >
-              {pending === "portal" ? "Ouverture…" : "Gérer sur Polar"}
-              <ArrowUpRight aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-      )}
-
-      <div className="grid items-stretch gap-4 md:grid-cols-3 lg:gap-5">
-        <PlanCard
-          plan="free"
-          limits={free?.limits ?? transferPlans.free.limits}
-          priceAmount={0}
-          current={account?.plan === "free"}
-        >
-          <UploadLink
-            className={buttonVariants({
-              variant: "outline",
-              className: "w-full",
-            })}
+        <div className="mx-auto grid max-w-lg gap-4 lg:max-w-none lg:grid-cols-3 lg:gap-6">
+          <PlanCard
+            plan="free"
+            limits={free?.limits ?? transferPlans.free.limits}
+            priceAmount={0}
+            current={account?.plan === "free"}
           >
-            Envoyer des fichiers
-          </UploadLink>
-        </PlanCard>
-        {paidPlans.map((plan) => {
-          const offer = catalog?.find((entry) => entry.plan === plan);
-          const current = account?.plan === plan;
-          const available = typeof offer?.priceAmount === "number";
-          const variant = plan === "plus" ? "default" : "outline";
-          const label = `Choisir ${transferPlans[plan].name}`;
+            <UploadLink className={planLinkClass}>
+              Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
+            </UploadLink>
+          </PlanCard>
+          {paidPlans.map((plan) => {
+            const offer = catalog?.find((entry) => entry.plan === plan);
+            const current = account?.plan === plan;
+            const available = typeof offer?.priceAmount === "number";
+            const label = `Choisir ${transferPlans[plan].name}`;
 
-          return (
-            <PlanCard
-              key={plan}
-              plan={plan}
-              limits={offer?.limits ?? transferPlans[plan].limits}
-              priceAmount={offer?.priceAmount}
-              current={current}
-            >
-              {available && !accountLoading && !isAuthenticated ? (
-                <Link
-                  to="/sign-in"
-                  search={{ next: "pricing" }}
-                  className={buttonVariants({ variant, className: "w-full" })}
-                >
-                  {label} <ArrowUpRight aria-hidden="true" />
-                </Link>
-              ) : (
-                <Button
-                  type="button"
-                  className="w-full"
-                  variant={variant}
-                  disabled={
-                    !available ||
-                    current ||
-                    accountLoading ||
-                    !account ||
-                    pending !== null
-                  }
-                  onClick={() =>
-                    void followBillingLink(
-                      account?.hasOngoingSubscription ? "portal" : plan,
-                    )
-                  }
-                >
-                  {current
-                    ? "Offre sélectionnée"
-                    : pending === plan
-                      ? "Ouverture…"
-                      : account?.hasOngoingSubscription
-                        ? "Changer via Polar"
-                        : label}
-                </Button>
-              )}
-            </PlanCard>
-          );
-        })}
+            return (
+              <PlanCard
+                key={plan}
+                plan={plan}
+                limits={offer?.limits ?? transferPlans[plan].limits}
+                priceAmount={offer?.priceAmount}
+                current={current}
+              >
+                {available && !accountLoading && !isAuthenticated ? (
+                  <Link
+                    to="/sign-in"
+                    search={{ next: "pricing" }}
+                    className={planLinkClass}
+                  >
+                    {label} <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Button
+                    type="button"
+                    size="lg"
+                    className={planActionClass}
+                    disabled={
+                      !available ||
+                      current ||
+                      accountLoading ||
+                      !account ||
+                      pending !== null
+                    }
+                    onClick={() =>
+                      void followBillingLink(
+                        account?.hasOngoingSubscription ? "portal" : plan,
+                      )
+                    }
+                  >
+                    {current
+                      ? "Offre sélectionnée"
+                      : pending === plan
+                        ? "Ouverture…"
+                        : account?.hasOngoingSubscription
+                          ? "Changer via Polar"
+                          : label}
+                  </Button>
+                )}
+              </PlanCard>
+            );
+          })}
+        </div>
+
+        <ul className="mx-auto mt-7 flex max-w-lg flex-col items-start justify-center gap-x-7 gap-y-3 border-t border-white/12 pt-5 text-sm text-hero-muted sm:flex-row sm:flex-wrap sm:items-center lg:max-w-none">
+          <li className="flex items-center gap-2">
+            <Clock3 aria-hidden="true" className="size-4 shrink-0 text-(color:--pricing-accent)" />
+            Liens valables {TRANSFER_LIFETIME_MS / 3_600_000} heures
+          </li>
+          <li className="flex items-center gap-2">
+            <QrCode aria-hidden="true" className="size-4 shrink-0 text-(color:--pricing-accent)" />
+            Réception sans compte par lien ou QR code
+          </li>
+        </ul>
       </div>
-
-      <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-        <li className="flex items-center gap-2">
-          <Clock3 aria-hidden="true" className="size-4 text-primary" />
-          Liens valables {TRANSFER_LIFETIME_MS / 3_600_000} heures
-        </li>
-        <li className="flex items-center gap-2">
-          <QrCode aria-hidden="true" className="size-4 text-primary" />
-          Réception sans compte par lien ou QR code
-        </li>
-      </ul>
     </main>
   );
 }

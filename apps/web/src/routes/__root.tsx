@@ -92,7 +92,11 @@ function RootDocument() {
               Aller au contenu
             </button>
             <Header initiallyAuthenticated={Boolean(initialToken)} />
-            <div id="contenu" tabIndex={-1} className="flex-1 outline-none has-[#upload-hero]:flex has-[#upload-hero]:flex-col">
+            <div
+              id="contenu"
+              tabIndex={-1}
+              className="flex-1 outline-none has-[:is(#upload-hero,#pricing-hero)]:flex has-[:is(#upload-hero,#pricing-hero)]:flex-col"
+            >
               <Outlet />
             </div>
             <SiteFooter />
