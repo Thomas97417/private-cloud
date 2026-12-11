@@ -7,7 +7,7 @@ export const Route = createFileRoute("/(auth)/sign-up")({
   validateSearch: (search: Record<string, unknown>): { next?: "settings" } => ({
     next: search.next === "settings" ? search.next : undefined,
   }),
-  head: () => ({ meta: [{ title: "Créer un compte — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Créer un compte — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),
   component: SignUpRoute,
 });

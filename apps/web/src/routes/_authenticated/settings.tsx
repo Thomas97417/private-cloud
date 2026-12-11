@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
         ? search.section
         : undefined,
   }),
-  head: () => ({ meta: [{ title: "Paramètres — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Paramètres — Fugace" }] }),
   component: SettingsRoute,
 });
 

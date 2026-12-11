@@ -46,7 +46,7 @@ export default function UpdateEmailCard({
   return (
     <SettingRow
       title="Adresse e-mail"
-      description="Adresse utilisée pour vous connecter à Private Cloud."
+      description="Adresse utilisée pour vous connecter à Fugace."
     >
       {hasPassword === undefined ? (
         <div role="status">

@@ -50,7 +50,7 @@ export function SharePreview() {
       <div className={cn(panel, "share-preview-code -ml-1 shrink-0 rotate-8 rounded-2xl bg-[#fffefa] p-2.5 sm:p-3.5")}>
         <div className="relative">
           <QRCodeSVG
-            value="Private Cloud"
+            value="Fugace"
             size={80}
             fgColor="#452282"
             bgColor="#fffefa"

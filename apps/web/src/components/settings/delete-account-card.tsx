@@ -43,7 +43,7 @@ export default function DeleteAccountCard() {
     <SettingsCard className="border-destructive/25">
       <SettingRow
         title="Supprimer le compte"
-        description="Fermez définitivement votre compte Private Cloud."
+        description="Fermez définitivement votre compte Fugace."
       >
         <AlertDialog>
           <AlertDialogTrigger

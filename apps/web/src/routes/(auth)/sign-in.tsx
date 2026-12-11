@@ -12,7 +12,7 @@ export const Route = createFileRoute("/(auth)/sign-in")({
         ? search.next
         : undefined,
   }),
-  head: () => ({ meta: [{ title: "Connexion — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Connexion — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),
   component: SignInRoute,
 });
