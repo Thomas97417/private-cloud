@@ -62,7 +62,7 @@ export function UploadTransferPage() {
   }
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
+    <main className="flex min-w-0 flex-1 flex-col [&_[data-slot=attachment-media][data-variant=image]]:rounded-[0.375rem]">
       <UploadHero activeTransfers={<ActiveTransfers currentId={upload.transferId} />}>
         <Card
           ref={workspace}

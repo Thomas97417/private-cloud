@@ -51,7 +51,7 @@ export function ActiveTransferRow({
         name={name}
         description={expanded ? fileCount : `${fileCount} · Expire à ${expiry}`}
         wrapName={expanded}
-        className="rounded-none border-0 [&>[data-slot=attachment-actions]]:pointer-events-none"
+        className="rounded-none border-0 [&>[data-slot=attachment-media]]:self-start [&>[data-slot=attachment-actions]]:pointer-events-none"
         trigger={
           <AttachmentTrigger
             id={triggerId}
