@@ -61,7 +61,7 @@ export function UploadTransferPage() {
   return (
     <main className="flex min-w-0 flex-1 flex-col">
       <UploadHero>
-        <div ref={workspace} className="mx-auto w-full min-w-0 max-w-xl space-y-3 lg:max-w-none">
+        <div ref={workspace} className="min-w-0 space-y-3">
           <p role="status" className="sr-only">
             {upload.cancelling
               ? "Annulation en cours."
