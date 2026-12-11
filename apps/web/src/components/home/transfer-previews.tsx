@@ -11,23 +11,28 @@ const panel =
 
 export function UploadPreview() {
   return (
-    <>
+    <div className="relative w-[32%] max-w-[8.25rem] sm:w-[29%]">
       <TransferPhone />
-      <div className={cn(panel, "relative mr-[3%] flex w-[59%] max-w-[17.25rem] items-center gap-2 justify-self-end px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3")}>
+      <div
+        className={cn(
+          panel,
+          "absolute top-3/4 left-1/2 flex w-max max-w-[min(270%,17.25rem)] -translate-1/2 items-center gap-2 px-3 py-2.5 lg:gap-3 lg:px-4 lg:py-3",
+        )}
+      >
         <span
           data-transfer-target=""
-          className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-primary sm:size-9"
+          className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-primary lg:size-9"
         >
           <Upload className="upload-preview-pending size-4 [grid-area:1/1]" strokeWidth={1.65} />
           <FileText className="upload-preview-confirmed size-4 [grid-area:1/1]" strokeWidth={1.65} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs leading-tight font-semibold [overflow-wrap:anywhere] sm:text-sm">{transferExample.name}</p>
+          <p className="text-xs leading-tight font-semibold [overflow-wrap:anywhere] lg:text-sm">{transferExample.name}</p>
           <p className="mt-0.5 text-xs leading-tight text-muted-foreground">{transferExample.size}</p>
         </div>
-        <Check className="upload-preview-confirmed size-3.5 shrink-0 text-primary sm:size-4" strokeWidth={1.9} />
+        <Check className="upload-preview-confirmed size-3.5 shrink-0 text-primary lg:size-4" strokeWidth={1.9} />
       </div>
-    </>
+    </div>
   );
 }
 

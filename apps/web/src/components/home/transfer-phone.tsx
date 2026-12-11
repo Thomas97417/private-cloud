@@ -2,7 +2,7 @@ import { Check, FileText } from "lucide-react";
 
 export function TransferPhone() {
   return (
-    <div className="pointer-events-none absolute top-1/2 left-[22%] w-[26%] max-w-[8.25rem] -translate-1/2">
+    <div className="pointer-events-none relative">
       <img
         src="/images/transfer-iphone.webp"
         alt=""
