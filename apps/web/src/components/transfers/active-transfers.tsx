@@ -39,7 +39,7 @@ export function ActiveTransfers({
   return (
     <aside
       aria-labelledby="active-transfers"
-      className="mt-7 border-t pt-5 sm:mt-9"
+      className="site-container py-7 sm:py-9"
     >
       <div className="mb-3 flex items-center gap-2">
         <Link2 aria-hidden="true" className="size-4.5 text-primary" />

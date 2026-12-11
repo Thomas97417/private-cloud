@@ -21,7 +21,7 @@ export default function Header({
   const pathname = useRouterState({
     select: ({ location, resolvedLocation }) => (resolvedLocation ?? location).pathname,
   });
-  const home = pathname === "/";
+  const heroId = pathname === "/" ? "home-hero" : pathname === "/upload" ? "upload-hero" : undefined;
   const receiving = pathname === "/t";
   const headerRef = useRef<HTMLElement>(null);
   const [heroBehindHeader, setHeroBehindHeader] = useState(true);
@@ -31,9 +31,9 @@ export default function Header({
     : isSessionActive(session);
 
   useLayoutEffect(() => {
-    if (!home) return;
+    if (!heroId) return;
     const header = headerRef.current;
-    const hero = document.getElementById("home-hero");
+    const hero = document.getElementById(heroId);
     if (!header || !hero) {
       setHeroBehindHeader(false);
       return;
@@ -57,15 +57,15 @@ export default function Header({
       dimensions.disconnect();
       visibility?.disconnect();
     };
-  }, [home]);
+  }, [heroId]);
 
   return (
     <header
       ref={headerRef}
-      data-over-hero={home && heroBehindHeader ? "" : undefined}
+      data-over-hero={heroId && heroBehindHeader ? "" : undefined}
       className={cn(
         "site-header group/header sticky top-0 z-30 isolate shrink-0 text-foreground motion-safe:transition-colors motion-safe:duration-200",
-        home && "-mb-(--site-header-height)",
+        heroId && "-mb-(--site-header-height)",
       )}
     >
       <span

@@ -11,6 +11,7 @@ import { ActiveTransfers } from "./active-transfers";
 import { FileDropzone } from "./file-dropzone";
 import { ShareTransferCard } from "./share-transfer-card";
 import { TransferProgress } from "./transfer-progress";
+import { UploadHero } from "./upload-hero";
 
 export function UploadTransferPage() {
   const { isAuthenticated, isLoading } = useConvexAuth();
@@ -58,22 +59,9 @@ export function UploadTransferPage() {
   }
 
   return (
-    <main className="site-container py-9 sm:py-13">
-      <div className="mx-auto max-w-[50rem]">
-        <header className="mb-7 text-center sm:mb-9">
-          <h1 className="text-[clamp(2.4rem,6.6vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.065em]">
-            Envoyer{" "}
-            <em className="font-serif text-[1.14em] leading-none font-normal tracking-[-0.04em] text-primary">
-              des fichiers.
-            </em>
-          </h1>
-          <p className="mx-auto mt-3 max-w-[43ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Un lien et un QR code pour récupérer vos fichiers sur l’autre
-            appareil.
-          </p>
-        </header>
-
-        <div ref={workspace} className="min-w-0 space-y-3">
+    <main className="flex min-w-0 flex-1 flex-col">
+      <UploadHero>
+        <div ref={workspace} className="mx-auto w-full min-w-0 max-w-xl space-y-3 lg:max-w-none">
           <p role="status" className="sr-only">
             {upload.cancelling
               ? "Annulation en cours."
@@ -98,39 +86,27 @@ export function UploadTransferPage() {
           ) : view === "progress" ? (
             <TransferProgress upload={upload} />
           ) : billing ? (
-            <>
-              {selectionError && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-                >
-                  {selectionError}
-                </p>
-              )}
-              <FileDropzone limits={billing.limits} onSelect={selectFiles} />
-              <div className="flex items-center justify-between gap-2 px-1 text-sm text-muted-foreground">
-                <span>Forfait {transferPlans[billing.plan].name}</span>
-                <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
-                  Voir les offres
-                </Link>
-              </div>
-            </>
+            <FileDropzone
+              limits={billing.limits}
+              planName={transferPlans[billing.plan].name}
+              error={selectionError}
+              onSelect={selectFiles}
+            />
           ) : isLoading || (isAuthenticated && billing === undefined) ? (
             <div role="status">
               <span className="sr-only">Chargement des limites d’envoi…</span>
-              <Skeleton className="h-84 w-full rounded-[1.65rem]" />
+              <Skeleton className="h-96 w-full rounded-[1.65rem] bg-hero-accent/12 sm:h-[25rem]" />
             </div>
           ) : (
-            <p className="rounded-xl border bg-card p-4 text-sm">
+            <p className="rounded-xl border bg-card p-4 text-sm text-card-foreground">
               <Link to="/sign-in" search={{ next: "upload" }} className="font-medium text-primary underline">
                 Reconnectez-vous
               </Link>{" "}pour envoyer des fichiers.
             </p>
           )}
         </div>
-
-        <ActiveTransfers currentId={upload.result?.id} />
-      </div>
+      </UploadHero>
+      <ActiveTransfers currentId={upload.result?.id} />
     </main>
   );
 }
