@@ -63,20 +63,12 @@ export function PricingPage({
   const free = catalog?.find(({ plan }) => plan === "free");
 
   return (
-    <main id="pricing-hero" className="pricing-surface text-hero-foreground">
-      <div className="site-container pt-[calc(var(--site-header-height)+2.5rem)] pb-10 sm:pt-[calc(var(--site-header-height)+3.25rem)] sm:pb-14">
-        <header className="mx-auto mb-8 max-w-4xl text-center md:mb-10">
-          <h1 className="text-[clamp(2.5rem,5.6vw,4.6rem)] leading-[1.02] font-[650] tracking-[-0.065em] text-balance">
-            Commencez gratuitement.
-            <em className="block font-serif text-[1.19em] leading-[0.99] font-normal tracking-[-0.04em] text-(color:--pricing-accent)">
-              Envoyez davantage.
-            </em>
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-balance text-hero-muted sm:mt-5 sm:text-base">
-            Choisissez l’offre adaptée à la taille et à la fréquence de vos envois.
-          </p>
-        </header>
-
+    <main
+      id="pricing-hero"
+      aria-label="Tarifs"
+      className="pricing-surface flex flex-1 items-center pt-(--site-header-height) text-hero-foreground"
+    >
+      <div className="site-container py-10 sm:py-12">
         <BillingNotice
           account={account}
           checkoutReturned={checkoutReturned}
