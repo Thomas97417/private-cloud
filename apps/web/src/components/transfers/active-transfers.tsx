@@ -1,14 +1,12 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { Id } from "@private-cloud/backend/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { Link2, Loader2, X } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { AttachmentAction } from "@/components/ui/attachment";
-import { formatExpiry, transferError } from "@/lib/transfer-format";
-import { ActiveTransferShare } from "./active-transfer-share";
-import { TransferAttachment } from "./transfer-attachment";
+import { transferError } from "@/lib/transfer-format";
+import { ActiveTransferRow } from "./active-transfer-row";
 
 export function ActiveTransfers({
   currentId,
@@ -17,6 +15,7 @@ export function ActiveTransfers({
 }) {
   const transfers = useQuery(api.transfers.listActive);
   const revoke = useMutation(api.transfers.revoke);
+  const [expandedId, setExpandedId] = useState<Id<"transfers">>();
   const [revoking, setRevoking] = useState<Id<"transfers">>();
   const remaining = transfers?.filter(({ id }) => id !== currentId);
 
@@ -26,6 +25,7 @@ export function ActiveTransfers({
     setRevoking(transferId);
     try {
       await revoke({ transferId });
+      setExpandedId((current) => (current === transferId ? undefined : current));
       toast.success("Lien révoqué.");
     } catch (error) {
       toast.error(
@@ -55,35 +55,20 @@ export function ActiveTransfers({
       <ul
         aria-labelledby="active-transfers"
         tabIndex={0}
-        className="grid min-h-0 gap-2 overflow-y-auto p-3 [scrollbar-color:var(--input)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4"
+        className="grid min-h-0 auto-rows-max gap-2 overflow-y-auto p-3 [scrollbar-color:var(--input)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4"
       >
-        {remaining.map(({ id, name, count, expiresAt }) => (
-          <li key={id} className="min-w-0">
-            <TransferAttachment
-              name={name}
-              description={`${count} fichier${count === 1 ? "" : "s"} · Expire à ${formatExpiry(expiresAt)}`}
-              action={
-                <div className="flex items-center gap-1">
-                  <ActiveTransferShare id={id} name={name} />
-                  <AttachmentAction
-                    type="button"
-                    size="icon-sm"
-                    className="text-muted-foreground hover:text-destructive"
-                    disabled={revoking !== undefined}
-                    onClick={() => void remove(id)}
-                    aria-label={`Révoquer le transfert ${name}`}
-                    title="Révoquer le lien"
-                  >
-                    {revoking === id ? (
-                      <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
-                    ) : (
-                      <X aria-hidden="true" />
-                    )}
-                  </AttachmentAction>
-                </div>
-              }
-            />
-          </li>
+        {remaining.map((transfer) => (
+          <ActiveTransferRow
+            key={transfer.id}
+            transfer={transfer}
+            expanded={expandedId === transfer.id}
+            revoking={revoking === transfer.id}
+            revokeDisabled={revoking !== undefined}
+            onToggle={() =>
+              setExpandedId((current) => (current === transfer.id ? undefined : transfer.id))
+            }
+            onRevoke={() => void remove(transfer.id)}
+          />
         ))}
       </ul>
     </aside>

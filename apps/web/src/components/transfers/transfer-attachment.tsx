@@ -14,6 +14,7 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
+import { cn } from "@/lib/utils";
 
 interface TransferAttachmentProps {
   name: string;
@@ -21,6 +22,8 @@ interface TransferAttachmentProps {
   state?: ComponentProps<typeof Attachment>["state"];
   file?: File;
   action?: ReactNode;
+  trigger?: ReactNode;
+  className?: string;
   wrapName?: boolean;
 }
 
@@ -30,10 +33,12 @@ export function TransferAttachment({
   state,
   file,
   action,
+  trigger,
+  className,
   wrapName = false,
 }: TransferAttachmentProps) {
   return (
-    <Attachment state={state} className="w-full flex-nowrap rounded-xl">
+    <Attachment state={state} className={cn("w-full flex-nowrap rounded-xl", className)}>
       <FileMedia file={file} />
       <AttachmentContent>
         <AttachmentTitle
@@ -44,6 +49,7 @@ export function TransferAttachment({
         </AttachmentTitle>
         <AttachmentDescription>{description}</AttachmentDescription>
       </AttachmentContent>
+      {trigger}
       {action && <AttachmentActions>{action}</AttachmentActions>}
     </Attachment>
   );

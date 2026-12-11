@@ -1,0 +1,95 @@
+import { api } from "@private-cloud/backend/convex/_generated/api";
+import type { Id } from "@private-cloud/backend/convex/_generated/dataModel";
+import { useAction } from "convex/react";
+import { Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { useExpired } from "@/hooks/use-expired";
+import { transferError, transferUrl } from "@/lib/transfer-format";
+import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
+
+type LinkState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; url: string; expiresAt: number };
+
+export function ActiveTransferDetails({ id }: { id: Id<"transfers"> }) {
+  const share = useAction(api.transferDownloads.share);
+  const content = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<LinkState>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const expired = useExpired(state.kind === "ready" ? state.expiresAt : undefined);
+
+  useEffect(() => {
+    let active = true;
+    void share({ transferId: id }).then(
+      ({ token, expiresAt }) => {
+        if (active) setState({ kind: "ready", url: transferUrl(token), expiresAt });
+      },
+      (error: unknown) => {
+        if (active) {
+          setState({
+            kind: "error",
+            message: transferError(error, "Impossible de récupérer le lien. Réessayez."),
+          });
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt, id, share]);
+
+  useEffect(() => {
+    content.current?.scrollIntoView({ block: "nearest" });
+  }, [state.kind]);
+
+  if (state.kind === "loading") {
+    return (
+      <div ref={content} role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+        Ouverture du lien de partage…
+      </div>
+    );
+  }
+
+  if (state.kind === "error") {
+    return (
+      <div ref={content} className="space-y-3">
+        <p role="alert" className="text-sm text-destructive">
+          {state.message}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setState({ kind: "loading" });
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Réessayer
+        </Button>
+      </div>
+    );
+  }
+
+  if (expired) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Ce lien a expiré.
+      </p>
+    );
+  }
+
+  return (
+    <div
+      ref={content}
+      className="grid items-center gap-2 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
+    >
+      <TransferShareControls url={state.url} buttonSize="sm" />
+      <TransferQrCode url={state.url} className="size-32 p-1.5 [&>svg]:size-full" />
+    </div>
+  );
+}
