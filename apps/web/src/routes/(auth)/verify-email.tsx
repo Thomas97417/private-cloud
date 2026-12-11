@@ -4,7 +4,7 @@ import { EmailLinkForm } from "@/components/auth/email-link-form";
 import { requireGuest } from "@/lib/route-auth";
 
 export const Route = createFileRoute("/(auth)/verify-email")({
-  head: () => ({ meta: [{ title: "Vérifier votre adresse — Private Cloud" }] }),
+  head: () => ({ meta: [{ title: "Vérifier votre adresse — Fugace" }] }),
   beforeLoad: () => requireGuest(),
   component: () => <EmailLinkForm kind="verify" />,
 });
