@@ -1,0 +1,96 @@
+diff --git a/dist/commonjs/webhooks.js b/dist/commonjs/webhooks.js
+index a2b3f717b426b5011979275fe1bb92bb82448704..10161960c7e361e10b8641ae48573777e3c94676 100644
+--- a/dist/commonjs/webhooks.js
++++ b/dist/commonjs/webhooks.js
+@@ -127,9 +127,28 @@ const parseEvent = (parsed) => {
+     }
+ };
+ const validateEvent = (body, headers, secret) => {
++    // Secrets issued from 2026-09-08 use Standard Webhooks key encoding.
++    let standardWebhook;
++    if (secret.startsWith("whsec_") && secret.length > "whsec_".length) {
++        try {
++            standardWebhook = new standardwebhooks_1.Webhook(secret);
++        }
++        catch {
++            // Older Polar secrets can contain text that is not valid base64.
++        }
++    }
+     const base64Secret = Buffer.from(secret, "utf-8").toString("base64");
+     const webhook = new standardwebhooks_1.Webhook(base64Secret);
+     try {
++        if (standardWebhook) {
++            try {
++                return parseEvent(standardWebhook.verify(body, headers));
++            }
++            catch (error) {
++                if (!(error instanceof standardwebhooks_1.WebhookVerificationError))
++                    throw error;
++            }
++        }
+         const parsed = webhook.verify(body, headers);
+         return parseEvent(parsed);
+     }
+diff --git a/dist/esm/webhooks.js b/dist/esm/webhooks.js
+index ca8d17d4a9fd4e6c727b6fc0b1854a8528a3258b..65b0674902e8d990896128c995ed12dcafaf92f9 100644
+--- a/dist/esm/webhooks.js
++++ b/dist/esm/webhooks.js
+@@ -123,9 +123,28 @@ const parseEvent = (parsed) => {
+     }
+ };
+ const validateEvent = (body, headers, secret) => {
++    // Secrets issued from 2026-09-08 use Standard Webhooks key encoding.
++    let standardWebhook;
++    if (secret.startsWith("whsec_") && secret.length > "whsec_".length) {
++        try {
++            standardWebhook = new Webhook(secret);
++        }
++        catch {
++            // Older Polar secrets can contain text that is not valid base64.
++        }
++    }
+     const base64Secret = Buffer.from(secret, "utf-8").toString("base64");
+     const webhook = new Webhook(base64Secret);
+     try {
++        if (standardWebhook) {
++            try {
++                return parseEvent(standardWebhook.verify(body, headers));
++            }
++            catch (error) {
++                if (!(error instanceof _WebhookVerificationError))
++                    throw error;
++            }
++        }
+         const parsed = webhook.verify(body, headers);
+         return parseEvent(parsed);
+     }
+diff --git a/src/webhooks.ts b/src/webhooks.ts
+index 3b6cac7c1102b5807d7bc23c04e0f8fbacc101f3..f6d5ef21d14a4825c2aa9020a3ef44cd95d9ea5e 100644
+--- a/src/webhooks.ts
++++ b/src/webhooks.ts
+@@ -137,9 +137,25 @@ const validateEvent = (
+   headers: Record<string, string>,
+   secret: string,
+ ) => {
++  // Secrets issued from 2026-09-08 use Standard Webhooks key encoding.
++  let standardWebhook: Webhook | undefined;
++  if (secret.startsWith("whsec_") && secret.length > "whsec_".length) {
++    try {
++      standardWebhook = new Webhook(secret);
++    } catch {
++      // Older Polar secrets can contain text that is not valid base64.
++    }
++  }
+   const base64Secret = Buffer.from(secret, "utf-8").toString("base64");
+   const webhook = new Webhook(base64Secret);
+   try {
++    if (standardWebhook) {
++      try {
++        return parseEvent(standardWebhook.verify(body, headers));
++      } catch (error) {
++        if (!(error instanceof _WebhookVerificationError)) throw error;
++      }
++    }
+     const parsed = webhook.verify(body, headers);
+     return parseEvent(parsed);
+   } catch (error) {
