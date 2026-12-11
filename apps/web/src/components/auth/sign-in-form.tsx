@@ -53,12 +53,13 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
           {(field) => {
             const error = field.state.meta.errors[0]?.message;
             return (
-              <FormField id="email" label="Adresse e-mail" error={error}>
+              <FormField id="email" label="Adresse e-mail" hideLabel error={error}>
                 <Input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
+                  placeholder="Adresse e-mail"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "email-error" : undefined}
                   required
@@ -75,10 +76,11 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
           {(field) => {
             const error = field.state.meta.errors[0]?.message;
             return (
-              <FormField id="password" label="Mot de passe" error={error}>
+              <FormField id="password" label="Mot de passe" hideLabel error={error}>
                 <PasswordInput
                   id="password"
                   autoComplete="current-password"
+                  placeholder="Mot de passe"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "password-error" : undefined}
                   value={field.state.value}

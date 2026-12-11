@@ -80,7 +80,7 @@ export function SocialLoginButtons({ callbackURL }: { callbackURL: string }) {
         ))}
       </div>
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
-        ou par e-mail
+        ou
       </div>
     </>
   );

@@ -106,12 +106,13 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
             {(field) => {
               const error = field.state.meta.errors[0]?.message;
               return (
-                <FormField id={id} label={label} error={error}>
+                <FormField id={id} label={label} hideLabel error={error}>
                   <Input
                     id={id}
                     name={id}
                     type={type}
                     autoComplete={autoComplete}
+                    placeholder={label}
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? `${id}-error` : undefined}
                     required
@@ -129,10 +130,11 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
             const error = field.state.meta.errors[0]?.message;
             return (
               <div className="space-y-2">
-                <FormField id="password" label="Mot de passe" error={error}>
+                <FormField id="password" label="Mot de passe" hideLabel error={error}>
                   <PasswordInput
                     id="password"
                     autoComplete="new-password"
+                    placeholder="Mot de passe"
                     aria-invalid={Boolean(error)}
                     aria-describedby={
                       error ? "password-error password-hint" : "password-hint"
