@@ -54,6 +54,13 @@
   --ring: #b69af7;
 }
 
+.dark,
+.auth-screen,
+.site-header[data-over-hero]:not(:has(+ #contenu #error-screen)) {
+  --brand-mark: #cbb4ff;
+  --brand-fold: #8861cf;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

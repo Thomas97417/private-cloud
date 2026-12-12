@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Fugace">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      g { fill: #cbb4ff }
+      .fold { fill: #8861cf }
+    }
+  </style>
+  <g fill="#5c31d4">
+    <path class="fold" fill="#9273eb" d="M6 10L8 7H12L7.8 15.6Z"/>
+    <path d="M6 10C7 6.1 11.6 2 17 2H23Q28.5 2 32 1C29.5 6.2 26 8.5 19.7 8.5H13Q9 8.5 6 10Z"/>
+    <path d="M0 31C3.6 27.1 5 23 6.9 17.1 8.2 13.2 10.7 11 14.5 11H23C22 15.3 19.4 17.6 16 17.6H14Q13 17.6 12.3 19C9.5 25 6 27.6 0 31Z"/>
+  </g>
+</svg>
