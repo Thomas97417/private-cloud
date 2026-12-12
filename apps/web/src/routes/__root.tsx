@@ -14,8 +14,9 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-import { Toaster } from "@/components/ui/sonner";
+import { PageScrollbar } from "@/components/page-scrollbar";
 import { SiteFooter } from "@/components/site-footer";
+import { Toaster } from "@/components/ui/sonner";
 import { authClient } from "@/lib/auth-client";
 
 import Header from "../components/header";
@@ -33,6 +34,13 @@ const standaloneAuthRoutes = new Set([
   "/(auth)/sign-in",
   "/(auth)/sign-up",
   "/(auth)/verify-email",
+]);
+
+const overlayScrollbarRoutes = new Set([
+  "/",
+  "/_authenticated/upload",
+  "/_authenticated/settings",
+  "/pricing",
 ]);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
@@ -69,8 +77,17 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const overlayScrollbar = useMatches({
+    select: (matches) =>
+      matches.some(({ routeId }) => overlayScrollbarRoutes.has(routeId)),
+  });
+
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html
+      lang="fr"
+      data-overlay-scrollbar={overlayScrollbar ? "" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>
@@ -82,6 +99,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           storageKey="vite-ui-theme"
         >
           {children}
+          {overlayScrollbar && <PageScrollbar />}
           <Scripts />
         </ThemeProvider>
       </body>

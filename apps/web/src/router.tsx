@@ -36,6 +36,25 @@ export function getRouter() {
     context: { queryClient, convexQueryClient },
   });
 
+  if (typeof window !== "undefined") {
+    let isNewNavigation = false;
+    router.history.subscribe(({ action }) => {
+      isNewNavigation = action.type === "PUSH" || action.type === "REPLACE";
+    });
+
+    // Scrolling while a route loads can be cached under the incoming URL.
+    router.subscribe("onRendered", ({ pathChanged, toLocation }) => {
+      if (
+        isNewNavigation &&
+        pathChanged &&
+        !toLocation.hash &&
+        (toLocation.pathname === "/pricing" || toLocation.pathname === "/upload")
+      ) {
+        window.scrollTo({ top: 0 });
+      }
+    });
+  }
+
   setupRouterSsrQueryIntegration({
     router,
     queryClient,

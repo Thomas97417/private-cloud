@@ -15,10 +15,13 @@ import { UploadCardContent } from "./upload-card-layout";
 import { UploadHero } from "./upload-hero";
 
 const billingQuery = { billing: { query: api.billing.getAccount, args: {} } };
+const noBillingQuery = {};
 
 export function UploadTransferPage() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { billing: billingResult } = useQueries(isAuthenticated ? billingQuery : {});
+  const { billing: billingResult } = useQueries(
+    isAuthenticated ? billingQuery : noBillingQuery,
+  );
   const billingUnavailable = billingResult instanceof Error;
   const billing: FunctionReturnType<typeof api.billing.getAccount> | undefined =
     billingUnavailable ? undefined : billingResult;

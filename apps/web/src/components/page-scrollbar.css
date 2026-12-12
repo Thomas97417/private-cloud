@@ -1,0 +1,53 @@
+html[data-overlay-scrollbar] {
+  scrollbar-width: none;
+}
+
+html[data-overlay-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
+.page-scrollbar {
+  --page-scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 72%, var(--background));
+
+  @apply fixed top-1.5 z-40 h-[calc(100dvh-0.75rem)] w-3 cursor-default appearance-none rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-muted-foreground;
+  right: max(0.125rem, env(safe-area-inset-right));
+  writing-mode: vertical-lr;
+}
+
+.page-scrollbar:is(:hover, :focus-visible) {
+  --page-scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 82%, var(--background));
+
+  @apply bg-muted-foreground/10;
+}
+
+.page-scrollbar::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.page-scrollbar::-webkit-slider-thumb {
+  @apply w-1.5 appearance-none rounded-full;
+  height: clamp(2rem, var(--page-scrollbar-thumb-size), 100%);
+  background-color: var(--page-scrollbar-thumb);
+}
+
+.page-scrollbar::-moz-range-track {
+  height: 100%;
+}
+
+.page-scrollbar::-moz-range-thumb {
+  @apply w-1.5 rounded-full border-0;
+  height: clamp(2rem, var(--page-scrollbar-thumb-size), 100%);
+  background-color: var(--page-scrollbar-thumb);
+}
+
+@media (forced-colors: active) {
+  .page-scrollbar {
+    --page-scrollbar-thumb: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .page-scrollbar:is(:hover, :focus-visible) {
+    --page-scrollbar-thumb: Highlight;
+    background-color: Canvas;
+  }
+}
