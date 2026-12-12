@@ -226,3 +226,10 @@ private-cloud/
 | `bun run dev:web` | Lancer uniquement le frontend |
 | `bun run dev:server` | Lancer uniquement le backend Convex en développement |
 | `bun run build` | Construire l’application pour la production |
+
+## TODO
+
+Pour afficher les coordonnées de l’exploitant sur `/terms` et `/privacy`, configurer les variables du frontend dans `apps/web/.env` en local et dans les variables de build en production.
+
+- [ ] Ajouter `VITE_LEGAL_OPERATOR` avec le nom public de l’exploitant.
+- [ ] Ajouter `VITE_LEGAL_CONTACT_EMAIL` avec son adresse e-mail de contact publique.
