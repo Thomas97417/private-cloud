@@ -1,78 +1,171 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  Clock3,
+  Cookie,
+  FolderOpen,
+  Server,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 
-import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
+import { PrivacyProviders } from "@/components/legal/privacy-providers";
+import { UploadLink } from "@/components/transfers/upload-link";
+
+const description =
+  "Comment Fugace utilise vos données, qui peut accéder à vos fichiers et comment exercer vos droits.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
-    meta: [{ title: "Politique de confidentialité — Fugace" }],
+    meta: [
+      { title: "Politique de confidentialité — Fugace" },
+      { name: "description", content: description },
+    ],
   }),
   component: PrivacyPage,
 });
 
+const lifetimeHours = TRANSFER_LIFETIME_MS / 3_600_000;
+
+const sections: LegalSection[] = [
+  {
+    id: "compte",
+    title: "Compte et connexion",
+    icon: UserRound,
+    content: (
+      <>
+        <p>
+          Votre nom et votre adresse e-mail sont nécessaires pour créer un
+          compte. La photo de profil est facultative. Si vous choisissez un mot
+          de passe, Fugace en conserve une empreinte pour vérifier vos
+          connexions.
+        </p>
+        <p>
+          Pour gérer vos sessions, Fugace enregistre le navigateur utilisé, la
+          date de dernière activité et, si elle est disponible, votre adresse
+          IP. Dans les{" "}
+          <Link to="/settings" search={{ section: "security" }}>
+            paramètres de sécurité
+          </Link>
+          , vous pouvez consulter la liste des appareils connectés et les
+          déconnecter.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "fichiers",
+    title: "Accès aux fichiers",
+    icon: FolderOpen,
+    content: (
+      <>
+        <p>
+          Pour permettre le téléchargement, Fugace conserve les fichiers, leur
+          nom et leur taille, l’identifiant du compte de l’expéditeur et la date
+          d’expiration du lien.
+        </p>
+        <p>
+          <strong>Toute personne qui possède le lien ou le QR code</strong> peut
+          voir le nom et la taille de chaque fichier et le télécharger sans
+          compte. Vous pouvez révoquer le lien dans votre{" "}
+          <UploadLink>espace d’envoi</UploadLink>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "conservation",
+    title: "Durées de conservation",
+    icon: Clock3,
+    content: (
+      <>
+        <p>
+          Le lien et le QR code expirent{" "}
+          <strong>{lifetimeHours}&nbsp;heures après la fin de l’envoi</strong>.
+          Un envoi inachevé expire {lifetimeHours}&nbsp;heures après son
+          démarrage.
+        </p>
+        <p>
+          Toutes les cinq minutes, Fugace lance la suppression des fichiers et
+          des informations des transferts expirés. Une révocation déclenche
+          aussi cette suppression. En cas d’échec, Fugace réessaie
+          automatiquement.
+        </p>
+        <p>
+          Pour calculer les quotas, Fugace conserve séparément le volume de
+          chaque envoi et l’identifiant du compte. Chaque heure, Fugace supprime
+          par lots les enregistrements de plus de{" "}
+          <strong>24&nbsp;heures</strong>.
+        </p>
+        <p>
+          Les informations de votre profil sont conservées tant que votre compte
+          existe. Sa suppression ferme vos sessions. Les liens que vous n’avez
+          pas révoqués restent valables jusqu’à leur expiration.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "prestataires",
+    title: "Prestataires",
+    icon: Server,
+    content: <PrivacyProviders />,
+  },
+  {
+    id: "cookies",
+    title: "Cookies et préférences",
+    icon: Cookie,
+    content: (
+      <p>
+        Des cookies maintiennent votre session ouverte. Le navigateur
+        synchronise les changements de session entre vos onglets et mémorise
+        votre position de lecture quand vous revenez sur une page. Il conserve
+        aussi votre choix de thème dans son stockage local. Vous pouvez le
+        modifier dans les{" "}
+        <Link to="/settings" search={{ section: "appearance" }}>
+          paramètres d’apparence
+        </Link>
+        .
+      </p>
+    ),
+  },
+  {
+    id: "droits",
+    title: "Vos droits",
+    icon: ShieldCheck,
+    content: (
+      <>
+        <p>
+          Dans votre <Link to="/settings">profil</Link>, vous pouvez corriger
+          vos informations ou supprimer votre compte. Si votre abonnement se
+          renouvelle automatiquement, résiliez-le d’abord depuis la page{" "}
+          <Link to="/pricing">Tarifs</Link>.
+        </p>
+        <p>
+          Selon la réglementation applicable, vous pouvez demander à
+          l’exploitant de Fugace l’accès à vos données, leur rectification, leur
+          effacement ou leur portabilité. Vous pouvez aussi demander la
+          limitation de leur traitement ou vous opposer à certains usages.
+        </p>
+        <p>
+          Vous pouvez adresser une réclamation à l’autorité de protection des
+          données compétente. En France, vous pouvez{" "}
+          <a href="https://www.cnil.fr/fr/plaintes">saisir la CNIL</a>.
+        </p>
+      </>
+    ),
+  },
+];
+
 function PrivacyPage() {
   return (
     <LegalPage
-      title="Politique de confidentialité"
-      description="Les données utilisées pour gérer votre compte et vos transferts."
-    >
-      <LegalSection title="Compte et connexion">
-        <p>
-          Votre nom et votre adresse e-mail servent à gérer votre compte. La
-          photo de profil est facultative. Pour la connexion par e-mail, une
-          empreinte de votre mot de passe est conservée. Les informations de
-          session servent à vérifier les connexions et à afficher vos appareils
-          connectés.
-        </p>
-      </LegalSection>
-      <LegalSection title="Fichiers et durée de conservation">
-        <p>
-          Pour permettre le partage, nous stockons les fichiers et les
-          informations nécessaires au transfert, dont leur nom, leur taille, le
-          compte émetteur et la date d’expiration. Le lien et le QR code donnent
-          accès aux fichiers pendant {TRANSFER_LIFETIME_MS / 3_600_000} heures
-          après l’envoi.
-        </p>
-        <p>
-          Une tâche de purge efface les fichiers et les données du transfert
-          après son expiration ou sa révocation. Le volume et le nombre d’envois
-          sont comptabilisés pour appliquer les quotas sur 24 heures.
-        </p>
-      </LegalSection>
-      <LegalSection title="Prestataires">
-        <p>
-          Convex héberge les données du compte et les informations de transfert.
-          Cloudflare R2 stocke les fichiers et les photos de profil. Resend
-          envoie les e-mails liés au compte. Si vous choisissez Google ou GitHub
-          pour vous connecter, le fournisseur choisi intervient dans la
-          connexion.
-        </p>
-      </LegalSection>
-      <LegalSection title="Cookies et préférences">
-        <p>
-          Des cookies maintiennent votre session. Le thème est mémorisé dans le
-          stockage local de votre navigateur.
-        </p>
-      </LegalSection>
-      <LegalSection title="Vos choix et vos droits">
-        <p>
-          Dans les{" "}
-          <Link
-            to="/settings"
-            className="rounded-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            paramètres
-          </Link>
-          , vous pouvez modifier votre profil, fermer des sessions ou supprimer
-          votre compte.
-        </p>
-        <p>
-          Selon la réglementation applicable, vous pouvez demander l’accès à vos
-          données, leur rectification, leur effacement, leur portabilité ou la
-          limitation de leur traitement, vous opposer à certains traitements et
-          saisir l’autorité de protection des données compétente.
-        </p>
-      </LegalSection>
-    </LegalPage>
+      title="Politique de"
+      accent="confidentialité"
+      description={description}
+      sections={sections}
+      relatedTo="/terms"
+    />
   );
 }
