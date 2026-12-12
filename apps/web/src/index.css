@@ -111,6 +111,16 @@
     @apply outline-2 outline-offset-4 outline-ring;
   }
 
+  [data-slot="input"] {
+    --input-background: var(--background);
+  }
+
+  [data-slot="input"]:is(:autofill, :-webkit-autofill) {
+    /* Cover the autofill background drawn by the browser. */
+    @apply inset-shadow-[0_0_0_100vmax_var(--input-background)] caret-foreground;
+    -webkit-text-fill-color: var(--foreground);
+  }
+
   ::selection {
     @apply bg-primary text-primary-foreground;
   }
