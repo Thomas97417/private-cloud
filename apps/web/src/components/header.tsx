@@ -101,20 +101,6 @@ export default function Header({
               <Link to="/pricing" className={navLink}>
                 Tarifs
               </Link>
-              {isAuthenticated ? (
-                <Link to="/settings" className={navLink}>
-                  Paramètres
-                </Link>
-              ) : (
-                <Link
-                  to="/"
-                  hash="fonctionnement"
-                  activeOptions={{ exact: true, includeHash: true }}
-                  className={navLink}
-                >
-                  Comment ça marche
-                </Link>
-              )}
             </nav>
           )}
         </div>
