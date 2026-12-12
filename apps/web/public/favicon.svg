@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Fugace">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      g { fill: #cbb4ff }
+      .fold { fill: #8861cf }
+    }
+  </style>
+  <g fill="#5c31d4">
+    <path d="M14 2h10.5L32 9.5l-4.3 17.4A4 4 0 0 1 23.8 30H9a2.5 2.5 0 0 1-2.5-2.5H9a2.3 2.3 0 0 0 2.3-1.9l.4-2.5c4-.9 7.5-2.6 10.1-4.9l2.5 3.2L26.6 11.6l-11.2 1.2 3.1 2.4C15 17.4 10.3 18.3 7 18.5L10.1 5A4 4 0 0 1 14 2Z"/>
+    <rect x="8" y="20" width="5.5" height="5.6" rx=".8" transform="skewX(-9)"/>
+    <rect x="4.7" y="26.5" width="3.5" height="3.5" rx=".6" transform="skewX(-9)"/>
+    <path class="fold" fill="#b79afa" d="M24.5 2l-1.3 5.2a1.85 1.85 0 0 0 1.8 2.3h7Z"/>
+  </g>
+</svg>

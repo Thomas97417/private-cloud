@@ -70,6 +70,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         sizes: "36x36",
         href: "/favicon.png",
       },
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        sizes: "any",
+        href: "/favicon.svg",
+      },
     ],
   }),
 

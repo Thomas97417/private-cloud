@@ -1,0 +1,12 @@
+Fugace · L’Envol
+
+Première esquisse réalisée avec l’outil intégré ImageGen.
+
+Use case: logo-brand
+Asset type: a striking bespoke wordmark for Fugace, a French app for ephemeral file transfers.
+Primary request: One word “Fugace”. Make the first letter F itself the signature symbol. It doubles as a folded wing in flight. A visually clever, simple, ownable fusion of a bold italic uppercase F with a flying sheet of paper, like the fleeting trail of a swift. Convey a file that flies away and vanishes. The entire identity should feel nimble and refined.
+Letterform: a distinctive VERY READABLE capital F made of two clean sweeping flat ribbon shapes with a slim dark cut between them. The top bar extends like a beautiful folded paper wing in motion to the right, and the downstroke sweeps to a fine leftward point like a comet trail. A small angular turn in the ribbon can reveal an underside of darker violet. Sculpt this F as one compact favicon-worthy silhouette. Integrate it as the actual first letter, followed directly and closely by “ugace” in creamy white, a bold friendly custom geometric sans with slightly forward-leaning lowercase letterforms, a single-storey g, a large x-height and meticulous tight optical kerning. The F should flow directly into the u with the right gap. Text exactly "Fugace", just six letters, F-u-g-a-c-e, only one F.
+Art direction: elegant, iconic, Swiss precision meets fluid French typography. Flat 2D vector artwork. The F is solid light periwinkle lilac #cbb4ff with one restrained violet facet #8861cf. The remaining five letters are warm off-white #fcf8ff. Set it large, horizontally and optically centered, on a perfectly solid near-black plum background #100d16. Wide landscape lockup with generous negative space.
+Avoid: no additional icon alongside, NEVER a second F, no separate mark, no caption, no grid, no arrow or document icons, no stars, no added speed lines, no gradients, no shadows, no blur, no 3D or mockups.
+
+Le lettrage et le F ont été redessinés en SVG. Le F est plus compact dans le favicon pour rester lisible à 16 pixels.

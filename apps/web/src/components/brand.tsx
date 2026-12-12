@@ -4,18 +4,16 @@ export function Brand() {
   return (
     <Link
       to="/"
-      className="inline-flex w-fit shrink-0 items-center gap-2.5 rounded-md"
+      aria-label="Fugace"
+      className="inline-flex min-h-9 w-fit shrink-0 items-center rounded-md"
     >
-      <span
+      <svg
         aria-hidden="true"
-        className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[0.7rem] bg-primary text-primary-foreground"
+        viewBox="0 0 423 100"
+        className="h-6 w-auto sm:h-7 lg:h-8"
       >
-        <span className="absolute left-[6px] top-[15px] h-[5px] w-[17px] -rotate-45 rounded-full bg-current/65" />
-        <span className="absolute left-[13px] top-[16px] h-[5px] w-[17px] -rotate-45 rounded-full bg-current" />
-      </span>
-      <span className="text-[0.98rem] font-bold tracking-[-0.06em] sm:text-[1.07rem]">
-        Fugace
-      </span>
+        <use href="/logo.svg#fugace" />
+      </svg>
     </Link>
   );
 }
