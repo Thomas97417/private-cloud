@@ -41,6 +41,8 @@ const overlayScrollbarRoutes = new Set([
   "/_authenticated/upload",
   "/_authenticated/settings",
   "/pricing",
+  "/terms",
+  "/privacy",
 ]);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({

@@ -1,0 +1,66 @@
+#legal-hero {
+  background:
+    radial-gradient(ellipse at 18% 0%, #271b35, transparent 62%),
+    var(--color-hero);
+}
+
+#legal-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(58%, 68rem);
+  background:
+    linear-gradient(#0f0d14b3, transparent 62%),
+    url("/images/auth-ribbon.webp") center 52% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent 8%, black 82%);
+  content: "";
+}
+
+@media (width < 64rem) {
+  #legal-hero::before {
+    opacity: 0.45;
+  }
+}
+
+.legal-copy :is(strong, dt) {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.legal-copy a {
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media print {
+  html:has(#legal-hero) {
+    --background: white;
+    --foreground: black;
+    --primary: black;
+    --muted-foreground: #222;
+    --border: #ccc;
+  }
+
+  body:has(#legal-hero) :is(.site-header, footer, .page-scrollbar),
+  #legal-hero::before {
+    display: none;
+  }
+
+  #legal-hero {
+    padding-top: 0;
+    background: none;
+  }
+
+  #legal-hero,
+  #legal-hero * {
+    color: black;
+  }
+}

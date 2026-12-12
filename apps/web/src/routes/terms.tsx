@@ -1,69 +1,166 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   MAX_TRANSFER_BYTES,
   MAX_TRANSFER_FILES,
   TRANSFER_LIFETIME_MS,
 } from "@private-cloud/backend/shared/transfers";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowLeftRight,
+  CreditCard,
+  Files,
+  Gauge,
+  Link2,
+  UserRound,
+} from "lucide-react";
 
-import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
+import { UploadLink } from "@/components/transfers/upload-link";
 import { formatFileSize } from "@/lib/transfer-format";
+
+const description =
+  "Les règles de partage de fichiers sur Fugace, les limites d’envoi et les conditions d’abonnement.";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
-    meta: [{ title: "Conditions d’utilisation — Fugace" }],
+    meta: [
+      { title: "Conditions d’utilisation — Fugace" },
+      { name: "description", content: description },
+    ],
   }),
   component: TermsPage,
 });
 
-function TermsPage() {
-  return (
-    <LegalPage
-      title="Conditions d’utilisation"
-      description="Les règles d’utilisation de Fugace et les limites des transferts."
-    >
-      <LegalSection title="Envoyer et recevoir des fichiers">
+const sections: LegalSection[] = [
+  {
+    id: "envoi",
+    title: "Envoi et réception",
+    icon: ArrowLeftRight,
+    content: (
+      <>
         <p>
-          Un compte est nécessaire pour envoyer des fichiers. L’offre gratuite
-          permet d’envoyer jusqu’à {MAX_TRANSFER_FILES} fichiers et {formatFileSize(MAX_TRANSFER_BYTES)} par
-          transfert. Les <Link to="/pricing" className="font-medium text-primary underline">tarifs</Link>{" "}
-          présentent les plafonds par offre et les quotas sur 24 heures glissantes.
-          Le téléchargement est accessible sans compte.
-        </p>
-      </LegalSection>
-      <LegalSection title="Partager un lien">
-        <p>
-          Toute personne disposant du lien ou du QR code peut télécharger les
-          fichiers pendant les {TRANSFER_LIFETIME_MS / 3_600_000} heures qui
-          suivent la fin de l’envoi. Partagez l’accès avec les destinataires de
-          votre choix.
+          Pour envoyer des fichiers, connectez-vous à votre compte Fugace. Une
+          fois l’envoi terminé, vous obtenez un lien et un QR code valables
+          pendant{" "}
+          <strong>{TRANSFER_LIFETIME_MS / 3_600_000}&nbsp;heures</strong>.
         </p>
         <p>
-          Vous pouvez révoquer un lien depuis l’espace d’envoi pour fermer
-          l’accès au transfert. Les destinataires conservent les copies qu’ils
-          ont déjà téléchargées.
+          Le destinataire télécharge les fichiers <strong>sans compte</strong>,
+          un par un ou dans une archive ZIP. Gardez les originaux pour pouvoir
+          les renvoyer après l’expiration du lien.
         </p>
-      </LegalSection>
-      <LegalSection title="Utilisation des fichiers">
+      </>
+    ),
+  },
+  {
+    id: "partage",
+    title: "Accès et révocation",
+    icon: Link2,
+    content: (
+      <>
         <p>
-          Transmettez uniquement des fichiers que vous avez le droit de partager
-          et respectez les droits ainsi que la vie privée des autres. La
-          diffusion de contenus illicites ou de logiciels malveillants est
-          interdite.
+          Toute personne qui dispose du lien ou du QR code peut accéder aux
+          fichiers. Si votre destinataire transmet le lien à quelqu’un d’autre,
+          cette personne aura le même accès.
         </p>
-      </LegalSection>
-      <LegalSection title="Votre compte">
         <p>
-          Vous pouvez gérer vos informations et supprimer votre compte depuis
-          les{" "}
-          <Link
-            to="/settings"
-            className="rounded-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            paramètres
+          Pour arrêter le partage, ouvrez les transferts actifs dans votre{" "}
+          <UploadLink>espace d’envoi</UploadLink> et choisissez «&nbsp;Révoquer
+          le lien&nbsp;». Le lien et le QR code cessent de fonctionner. Les
+          destinataires conservent les copies déjà téléchargées.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "limites",
+    title: "Limites d’envoi",
+    icon: Gauge,
+    content: (
+      <>
+        <p>
+          Avec l’offre gratuite, chaque transfert peut contenir jusqu’à{" "}
+          <strong>{MAX_TRANSFER_FILES}&nbsp;fichiers</strong> pour un total de{" "}
+          <strong className="whitespace-nowrap">
+            {formatFileSize(MAX_TRANSFER_BYTES)}
+          </strong>
+          . La page <Link to="/pricing">Tarifs</Link> détaille les plafonds de
+          chaque offre.
+        </p>
+        <p>
+          Votre quota dépend du nombre d’envois et de leur volume sur les
+          24&nbsp;dernières heures. Chaque transfert est décompté dès sa
+          création, même si vous l’annulez ou révoquez le lien ensuite.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "contenus",
+    title: "Contenus autorisés",
+    icon: Files,
+    content: (
+      <p>
+        Envoyez uniquement des fichiers que vous avez le droit de partager.
+        Respectez les droits d’auteur et la vie privée des personnes concernées.
+        Il est interdit d’utiliser Fugace pour diffuser des contenus illicites
+        ou des logiciels malveillants.
+      </p>
+    ),
+  },
+  {
+    id: "abonnements",
+    title: "Abonnements",
+    icon: CreditCard,
+    content: (
+      <>
+        <p>
+          Les offres Plus et Pro augmentent les limites d’envoi. Le prix et la
+          fréquence de facturation sont indiqués avant le paiement sur Polar.
+          Avec la formule annuelle, vous payez l’année en une seule fois.
+        </p>
+        <p>
+          L’abonnement se renouvelle chaque mois ou chaque année jusqu’à sa
+          résiliation. Sur la page <Link to="/pricing">Tarifs</Link>, choisissez
+          «&nbsp;Gérer sur Polar&nbsp;» pour consulter vos factures, changer
+          d’offre ou arrêter le renouvellement.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "compte",
+    title: "Gestion du compte",
+    icon: UserRound,
+    content: (
+      <>
+        <p>
+          Gardez vos identifiants confidentiels. Si vous ne reconnaissez pas un
+          appareil, déconnectez-le dans les{" "}
+          <Link to="/settings" search={{ section: "security" }}>
+            paramètres de sécurité
           </Link>
           .
         </p>
-      </LegalSection>
-    </LegalPage>
+        <p>
+          Si le renouvellement automatique est actif, vous devez résilier votre
+          abonnement avant de supprimer votre compte. Pensez aussi à révoquer
+          vos liens actifs. Dans votre <Link to="/settings">profil</Link>,
+          choisissez ensuite «&nbsp;Supprimer le compte&nbsp;». Cette action est
+          définitive.
+        </p>
+      </>
+    ),
+  },
+];
+
+function TermsPage() {
+  return (
+    <LegalPage
+      title="Conditions"
+      accent="d’utilisation"
+      description={description}
+      sections={sections}
+      relatedTo="/privacy"
+    />
   );
 }
