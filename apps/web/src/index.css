@@ -1,6 +1,7 @@
 @import "@fontsource-variable/inter/opsz.css";
 @import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "tailwindcss";
+@import "./components/page-scrollbar.css";
 
 @custom-variant dark (&:is(.dark *));
 

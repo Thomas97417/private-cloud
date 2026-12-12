@@ -80,7 +80,7 @@ export function PricingPage({
     <main
       id="pricing-hero"
       aria-label="Tarifs"
-      className="pricing-surface flex flex-1 items-center pt-(--site-header-height) text-hero-foreground"
+      className="pricing-surface flex min-h-svh flex-1 items-center pt-(--site-header-height) text-hero-foreground"
     >
       <div className="site-container py-10 sm:py-12">
         <BillingNotice
