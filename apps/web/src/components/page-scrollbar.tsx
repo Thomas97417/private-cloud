@@ -8,8 +8,19 @@ export function PageScrollbar() {
     const page = document.scrollingElement;
     if (!scrollbar || !page) return;
 
+    let hideTimer: number | undefined;
+
     const syncPosition = () => {
       scrollbar.valueAsNumber = page.scrollTop;
+    };
+
+    const handleScroll = () => {
+      syncPosition();
+      scrollbar.toggleAttribute("data-scrolling", true);
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        scrollbar.removeAttribute("data-scrolling");
+      }, 500);
     };
 
     const syncSize = () => {
@@ -27,13 +38,14 @@ export function PageScrollbar() {
     const observer = new ResizeObserver(syncSize);
     observer.observe(document.body);
     window.addEventListener("resize", syncSize);
-    window.addEventListener("scroll", syncPosition, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     syncSize();
 
     return () => {
+      window.clearTimeout(hideTimer);
       observer.disconnect();
       window.removeEventListener("resize", syncSize);
-      window.removeEventListener("scroll", syncPosition);
+      window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 

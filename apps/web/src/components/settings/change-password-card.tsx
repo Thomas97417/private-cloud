@@ -14,19 +14,16 @@ const fields = [
   {
     name: "currentPassword",
     label: "Mot de passe actuel",
-    placeholder: "Votre mot de passe actuel",
     autoComplete: "current-password",
   },
   {
     name: "newPassword",
     label: "Nouveau mot de passe",
-    placeholder: "Au moins 8 caractères",
     autoComplete: "new-password",
   },
   {
     name: "confirmPassword",
     label: "Confirmer le mot de passe",
-    placeholder: "Retapez le mot de passe",
     autoComplete: "new-password",
   },
 ] as const;
@@ -100,15 +97,15 @@ export default function ChangePasswordCard({
               void form.handleSubmit();
             }}
           >
-            {fields.map(({ name, label, placeholder, autoComplete }) => (
+            {fields.map(({ name, label, autoComplete }) => (
               <form.Field key={name} name={name}>
                 {(field) => {
                   const error = field.state.meta.errors[0]?.message;
                   return (
-                    <FormField id={name} label={label} error={error}>
+                    <FormField id={name} label={label} hideLabel error={error}>
                       <PasswordInput
                         id={name}
-                        placeholder={placeholder}
+                        placeholder={label}
                         autoComplete={autoComplete}
                         aria-invalid={Boolean(error)}
                         aria-describedby={error ? `${name}-error` : undefined}
