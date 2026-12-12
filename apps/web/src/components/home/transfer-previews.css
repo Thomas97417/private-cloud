@@ -1,175 +1,29 @@
-.transfer-preview-pending,
-.transfer-preview-confirmed {
-  grid-area: 1 / 1;
-}
-
-.transfer-preview-pending,
-.upload-preview-flight,
-.share-preview-link-light,
-.share-preview-scan {
+.upload-preview-pending {
   opacity: 0;
 }
 
-.upload-preview-flight {
-  top: var(--upload-y);
-  left: var(--upload-x);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  [data-transfer-preview="send"] {
-    --preview-confirm-delay: 620ms;
+  :is(.upload-preview-pending, .upload-preview-confirmed, .share-preview-file, .share-preview-qr) {
+    transition: opacity 200ms ease-out;
   }
 
-  [data-transfer-motion="ready"] :is(.transfer-preview-confirmed, .upload-preview-file) {
+  .upload-phone-progress {
+    transition: scale 400ms ease-out;
+  }
+
+  [data-transfer-status="waiting"] .upload-preview-pending {
+    opacity: 1;
+  }
+
+  [data-transfer-status="waiting"] .upload-preview-confirmed {
     opacity: 0;
   }
 
-  [data-transfer-motion="ready"] .transfer-preview-pending {
-    opacity: 1;
+  [data-transfer-status="waiting"] .upload-phone-progress {
+    scale: 0.1 1;
   }
 
-  [data-transfer-motion="ready"] .upload-phone-progress {
-    scale: 0.12 1;
+  [data-transfer-status="waiting"] :is(.share-preview-file, .share-preview-qr) {
+    opacity: 0.4;
   }
-
-  [data-transfer-motion="ready"] .share-preview-qr {
-    clip-path: inset(0 0 100%);
-  }
-
-  [data-transfer-motion="ready"] :is(.share-preview-link, .share-preview-code) {
-    opacity: 0.6;
-  }
-
-  [data-transfer-motion="playing"] .transfer-preview-pending {
-    animation: preview-dismiss 120ms var(--preview-confirm-delay) ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .transfer-preview-confirmed {
-    animation: preview-confirm 300ms calc(var(--preview-confirm-delay) + 60ms) cubic-bezier(0.2, 0.8, 0.25, 1) both;
-  }
-
-  [data-transfer-motion="playing"] .upload-preview-origin {
-    animation: preview-origin-pulse 620ms ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .upload-phone-progress {
-    animation: preview-phone-progress 620ms ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .upload-preview-flight {
-    animation: preview-file-flight 690ms cubic-bezier(0.32, 0.07, 0.35, 1) both;
-  }
-
-  [data-transfer-motion="playing"] .upload-preview-file {
-    animation: preview-file-settle 330ms 575ms ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .share-preview-link {
-    animation: preview-link-open 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  [data-transfer-motion="playing"] .share-preview-link-light {
-    animation: preview-link-light 500ms 120ms ease-out both;
-  }
-
-  [data-transfer-motion="playing"] .share-preview-code {
-    animation: preview-code-open 540ms 115ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  [data-transfer-motion="playing"] .share-preview-qr {
-    animation: preview-qr-reveal 500ms 305ms ease-in-out both;
-  }
-
-  [data-transfer-motion="playing"] .share-preview-scan {
-    animation: preview-qr-scan 500ms 305ms ease-in-out both;
-  }
-}
-
-.share-preview-link,
-.share-preview-code {
-  transform-origin: right center;
-}
-
-.share-preview-link-light {
-  transform-origin: left center;
-}
-
-@keyframes preview-dismiss {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes preview-confirm {
-  from { opacity: 0; transform: translateY(3px) scale(0.93); }
-  65% { opacity: 1; transform: translateY(-1px) scale(1.02); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes preview-origin-pulse {
-  from { opacity: 0.42; scale: 0.72; }
-  27% { opacity: 1; scale: 1.62; }
-  to { opacity: 1; scale: 1; }
-}
-
-@keyframes preview-phone-progress {
-  from { scale: 0.12 1; }
-  70% { scale: 0.81 1; }
-  to { scale: 1; }
-}
-
-@keyframes preview-file-flight {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-12deg) scale(0.72);
-  }
-  24% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate(calc(var(--upload-dx) * 0.20), -15px) rotate(-8deg) scale(1.08);
-  }
-  64% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate(calc(var(--upload-dx) * 0.72), calc(var(--upload-dy) * 0.72 - 12px)) rotate(5deg);
-  }
-  87% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate(var(--upload-dx), var(--upload-dy)) scale(0.88);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) translate(var(--upload-dx), var(--upload-dy)) scale(0.78);
-  }
-}
-
-@keyframes preview-file-settle {
-  from { opacity: 0; translate: 0 3px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-@keyframes preview-link-open {
-  from { opacity: 0.6; transform: translateX(14px) scaleX(0.86); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes preview-link-light {
-  from { opacity: 0; scale: 0 1; }
-  28% { opacity: 1; }
-  72% { opacity: 0.85; scale: 1; }
-  to { opacity: 0; scale: 1; }
-}
-
-@keyframes preview-code-open {
-  from { opacity: 0.6; transform: translate(-8px, 4px) rotate(-12deg) scale(0.89); }
-  70% { opacity: 1; transform: translate(1px, -1px) rotate(3deg) scale(1.025); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes preview-qr-reveal {
-  from { clip-path: inset(0 0 100%); }
-  to { clip-path: inset(0); }
-}
-
-@keyframes preview-qr-scan {
-  from { opacity: 0; top: 0; }
-  15%, 85% { opacity: 1; }
-  to { opacity: 0; top: 100%; }
 }

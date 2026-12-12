@@ -10,9 +10,10 @@ import { UploadLink } from "@/components/transfers/upload-link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
-import { useTransferPreviewMotion } from "./transfer-preview-motion";
+import { TransferFileJourney } from "./transfer-file-journey";
 import { SharePreview, UploadPreview } from "./transfer-previews";
 import { ReceivePreview } from "./transfer-receive-preview";
+import "./how-it-works.css";
 
 const steps = [
   {
@@ -36,66 +37,67 @@ const steps = [
 ] as const;
 
 export function HowItWorks() {
-  const stepsRef = useRef<HTMLOListElement>(null);
-  useTransferPreviewMotion(stepsRef);
+  const stepsRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
       id="fonctionnement"
       aria-labelledby="how-title"
-      className="site-container mt-24 sm:mt-28 lg:mt-36"
+      className="transfer-steps relative isolate mt-24 sm:mt-28 lg:mt-36"
     >
-      <h2
-        id="how-title"
-        className="relative z-20 pr-5 text-[clamp(2.65rem,5.65vw,5.15rem)] leading-[0.97] font-semibold tracking-[-0.065em] md:pr-0 md:text-center"
-      >
-        Un transfert{" "}
-        <em className="block font-serif text-[1.14em] leading-[0.9] font-normal tracking-[-0.04em] text-primary md:inline">
-          en trois étapes.
-        </em>
-      </h2>
+      <div className="site-container">
+        <h2
+          id="how-title"
+          className="pr-5 text-[clamp(2.65rem,5.65vw,5.15rem)] leading-[0.97] font-semibold tracking-[-0.065em] md:pr-0 md:text-center"
+        >
+          Un transfert{" "}
+          <em className="block font-serif text-[1.14em] leading-[0.9] font-normal tracking-[-0.04em] text-primary md:inline">
+            en trois étapes.
+          </em>
+        </h2>
 
-      <ol ref={stepsRef} className="mt-12 grid gap-y-16 sm:mt-16 sm:gap-y-24 lg:mt-20 lg:gap-y-30">
-        {steps.map(({ anchor, title, detail, Preview }) => (
-          <li
-            key={anchor}
-            className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-24"
-          >
-            <div
-              className={cn(
-                "relative z-20 max-w-md pr-5 md:pr-0",
-                anchor === "share" && "md:order-last",
-              )}
-            >
-              <h3 className="text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em]">
-                {title}
-              </h3>
-              <p className="mt-3 max-w-[36ch] text-base leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
-                {detail}
-              </p>
-              {anchor === "receive" && (
-                <UploadLink
-                  className={cn(buttonVariants({ size: "lg" }), "mt-5 rounded-full sm:mt-7")}
+        <div ref={stepsRef} className="relative mt-12 sm:mt-16 lg:mt-20">
+          <ol className="transfer-steps-list grid gap-y-16 sm:gap-y-24 lg:gap-y-30">
+            {steps.map(({ anchor, title, detail, Preview }) => (
+              <li
+                key={anchor}
+                className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-24"
+              >
+                <div
+                  className={cn(
+                    "relative z-20 max-w-md pr-8 md:pr-0",
+                    anchor === "share" && "md:order-last",
+                  )}
                 >
-                  Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
-                </UploadLink>
-              )}
-            </div>
+                  <h3 className="text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em]">
+                    {title}
+                  </h3>
+                  <p className="mt-3 max-w-[36ch] text-base leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
+                    {detail}
+                  </p>
+                  {anchor === "receive" && (
+                    <UploadLink
+                      className={cn(buttonVariants({ size: "lg" }), "mt-5 rounded-full sm:mt-7")}
+                    >
+                      Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
+                    </UploadLink>
+                  )}
+                </div>
 
-            <div
-              aria-hidden="true"
-              data-transfer-anchor={anchor}
-              data-transfer-preview={anchor === "receive" ? undefined : anchor}
-              className="relative grid aspect-[1.45] min-w-0 place-items-center sm:aspect-[1.65]"
-            >
-              <div className="absolute inset-0 overflow-hidden rounded-[1.65rem] border border-primary/10 bg-accent/60">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_62%,var(--primary),transparent_72%)] opacity-13 dark:opacity-15" />
-              </div>
-              <Preview />
-            </div>
-          </li>
-        ))}
-      </ol>
+                <div
+                  aria-hidden="true"
+                  data-transfer-preview={anchor}
+                  className="relative grid aspect-[1.45] w-full min-w-0 place-items-center sm:aspect-[1.65]"
+                >
+                  <Preview />
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <TransferFileJourney stepsRef={stepsRef} />
+        </div>
+      </div>
     </section>
   );
 }

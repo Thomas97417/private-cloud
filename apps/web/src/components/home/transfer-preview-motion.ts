@@ -1,48 +1,167 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 
-const visibleRatio = 0.45;
+import { center, clampProgress, journeyPosition, uploadPosition } from "./transfer-journey-path";
 
-function measureUploadFlight(preview: HTMLElement) {
-  const source = preview.querySelector("[data-upload-source]")?.getBoundingClientRect();
-  const target = preview.querySelector("[data-upload-target]")?.getBoundingClientRect();
-  if (!source || !target) return;
+const flightDurations = [650, 1140, 1080] as const;
+const sharePause = 280;
+const viewportInset = 22;
 
-  const panel = preview.getBoundingClientRect();
-  const x = source.left + source.width / 2;
-  const y = source.top + source.height / 2;
-  preview.style.setProperty("--upload-x", `${x - panel.left}px`);
-  preview.style.setProperty("--upload-y", `${y - panel.top}px`);
-  preview.style.setProperty("--upload-dx", `${target.left + target.width / 2 - x}px`);
-  preview.style.setProperty("--upload-dy", `${target.top + target.height / 2 - y}px`);
+function findStop(steps: HTMLElement, name: string) {
+  const preview = steps.querySelector<HTMLElement>(`[data-transfer-preview="${name}"]`);
+  const target = preview?.querySelector("[data-transfer-target]");
+  const row = preview?.closest("li");
+  if (!preview || !target || !row) return null;
+
+  return {
+    preview,
+    target,
+    row,
+    measure: () => ({
+      ...center(target),
+      preview: preview.getBoundingClientRect(),
+      row: row.getBoundingClientRect(),
+    }),
+  };
 }
 
-export function useTransferPreviewMotion(listRef: RefObject<HTMLOListElement | null>) {
+export function useTransferPreviewMotion(
+  stepsRef: RefObject<HTMLDivElement | null>,
+  fileRef: RefObject<HTMLDivElement | null>,
+) {
   useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof IntersectionObserver !== "function") return;
-    const previews = list.querySelectorAll<HTMLElement>("[data-transfer-preview]");
+    const steps = stepsRef.current;
+    const file = fileRef.current;
+    if (!steps || !file) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, intersectionRatio } of entries) {
-        const preview = target as HTMLElement;
-        if (!isIntersecting) {
-          preview.dataset.transferMotion = "ready";
-        } else if (intersectionRatio >= visibleRatio && preview.dataset.transferMotion !== "playing") {
-          if (preview.dataset.transferPreview === "send") measureUploadFlight(preview);
-          preview.dataset.transferMotion = "playing";
-        }
+    const phone = steps.querySelector("[data-transfer-source]");
+    const send = findStop(steps, "send");
+    const share = findStop(steps, "share");
+    const receive = findStop(steps, "receive");
+    const downloadPanel = receive?.preview.querySelector(".receive-preview-panel");
+    if (!phone || !send || !share || !receive || !downloadPanel) return;
+
+    const stops = [send, share, receive];
+    const markers = [phone, ...stops.map(({ target }) => target)];
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const viewport = window.visualViewport;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let frame = 0;
+    let pause = 0;
+    let completed = 0;
+    let flight: { index: number; startedAt: number } | null = null;
+
+    const reset = () => {
+      completed = 0;
+      flight = null;
+      file.style.opacity = "0";
+      window.clearTimeout(pause);
+      pause = 0;
+      for (const { preview } of stops) preview.dataset.transferStatus = "waiting";
+    };
+
+    const arrive = (count: number) => {
+      for (const { preview } of stops.slice(completed, count)) {
+        preview.dataset.transferStatus = "arrived";
       }
-    }, { threshold: [0, visibleRatio], rootMargin: "-64px 0px -24px" });
+      completed = count;
+    };
 
-    for (const preview of previews) {
-      preview.dataset.transferMotion = "ready";
-      observer.observe(preview);
+    const render = (now: number) => {
+      frame = 0;
+      if (preference.matches) return;
+
+      const bounds = steps.getBoundingClientRect();
+      if (flight) {
+        const { index, startedAt } = flight;
+        const progress = clampProgress((now - startedAt) / flightDurations[index]);
+        if (progress === 1) {
+          arrive(index + 1);
+          flight = null;
+          file.style.opacity = "0";
+          if (index === 1) {
+            pause = window.setTimeout(() => {
+              pause = 0;
+              schedule();
+            }, sharePause);
+          } else {
+            schedule();
+          }
+          return;
+        }
+
+        const target = stops[index].measure();
+        const position = index === 0
+          ? uploadPosition(center(phone), target, progress)
+          : journeyPosition(stops[index - 1].measure(), target, progress, bounds.right);
+        const lift = Math.sin(Math.PI * progress);
+        file.style.opacity = String(Math.min(1, progress * 10, (1 - progress) * 10));
+        file.style.transform = `translate3d(${position.x - bounds.left}px, ${position.y - bounds.top}px, 0) rotate(${(progress * 24 - 12) * lift}deg) scale(${0.72 + lift * 0.28})`;
+        schedule();
+        return;
+      }
+
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      if (bounds.top >= viewportBottom) {
+        if (completed > 0) reset();
+        return;
+      }
+      if (completed === stops.length || pause) return;
+
+      const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0) + viewportInset;
+      const bottom = viewportBottom - viewportInset;
+      const left = viewport?.offsetLeft ?? 0;
+      const right = left + (viewport?.width ?? window.innerWidth);
+      const visible = markers.map((marker) => {
+        const { x, y } = center(marker);
+        return x >= left && x <= right && y >= top && y <= bottom;
+      });
+      const downloadBarFits = downloadPanel.getBoundingClientRect().bottom <= viewportBottom - 8;
+
+      // Start at the pair in view if the visitor scrolled past an earlier flight.
+      const next = stops.findIndex((stop, index) =>
+        index >= completed && visible[index] && visible[index + 1] &&
+        (stop !== receive || downloadBarFits),
+      );
+      if (next < 0) return;
+
+      arrive(next);
+      flight = { index: next, startedAt: now };
+      schedule();
+    };
+
+    function schedule() {
+      if (!frame && !preference.matches) frame = requestAnimationFrame(render);
     }
 
+    function updatePreference() {
+      reset();
+      schedule();
+    }
+
+    const dimensions = new ResizeObserver(schedule);
+    dimensions.observe(steps);
+    for (const { row } of stops) dimensions.observe(row);
+    if (header) dimensions.observe(header);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    preference.addEventListener("change", updatePreference);
+    updatePreference();
+
     return () => {
-      observer.disconnect();
-      for (const preview of previews) delete preview.dataset.transferMotion;
+      dimensions.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+      preference.removeEventListener("change", updatePreference);
+      cancelAnimationFrame(frame);
+      reset();
+      for (const { preview } of stops) delete preview.dataset.transferStatus;
     };
-  }, [listRef]);
+  }, [stepsRef, fileRef]);
 }

@@ -1,0 +1,49 @@
+.transfer-steps::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  max-width: 90rem;
+  margin-inline: auto;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(ellipse 44% 26% at 76% 27%, color-mix(in oklab, var(--primary) 13%, transparent), transparent),
+    radial-gradient(ellipse 45% 28% at 25% 54%, color-mix(in oklab, var(--primary) 10%, transparent), transparent),
+    radial-gradient(ellipse 44% 26% at 75% 83%, color-mix(in oklab, var(--primary) 12%, transparent), transparent);
+  mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
+}
+
+@media (width < 48rem) {
+  .transfer-steps::before {
+    background: radial-gradient(
+      ellipse 105% 51% at 67% 54%,
+      color-mix(in oklab, var(--primary) 12%, transparent),
+      transparent
+    );
+  }
+}
+
+@media (height < 48rem), (width < 48rem) and (height < 54rem) {
+  .transfer-steps-list {
+    row-gap: clamp(1.75rem, 8svh, 4rem);
+  }
+
+  .transfer-steps-list [data-transfer-preview="share"] {
+    max-block-size: clamp(8rem, 33svh, 10rem);
+  }
+}
+
+@media (38rem <= width < 48rem) and (height < 32rem) {
+  .transfer-steps-list > li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .transfer-steps-list > li > :first-child {
+    padding-inline-end: 0;
+  }
+
+  .transfer-steps-list > li:has([data-transfer-preview="share"]) > :first-child {
+    order: 1;
+  }
+}
