@@ -17,6 +17,8 @@ const heroIds: Partial<Record<string, string>> = {
   "/": "home-hero",
   "/upload": "upload-hero",
   "/pricing": "pricing-hero",
+  "/terms": "legal-hero",
+  "/privacy": "legal-hero",
 };
 
 export default function Header({
