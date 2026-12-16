@@ -21,11 +21,13 @@ function createRibbon(canvas: HTMLCanvasElement) {
   const { gl, uniform } = shader;
   const pose = uniform("uPose");
   const sweep = uniform("uSweep");
+  const ripple = uniform("uRipple");
 
   return {
-    draw(values: Pose, progress: number) {
+    draw(values: Pose, progress: number, seconds: number) {
       gl.uniform4fv(pose, values);
       gl.uniform1f(sweep, progress);
+      gl.uniform2f(ripple, Math.sin(seconds * 0.72), Math.sin(seconds * 0.53));
       shader.draw();
     },
     dispose: shader.dispose,
@@ -37,6 +39,8 @@ export function AuthRibbon({ page }: { page: string }) {
   const renderer = useRef<ReturnType<typeof createRibbon>>(null);
   const pose = useRef<Pose | null>(null);
   const sweep = useRef(0);
+  const seconds = useRef(0);
+  const wake = useRef<(() => void) | null>(null);
   const target = poses[page] ?? poses["/sign-in"];
 
   useEffect(() => {
@@ -57,7 +61,7 @@ export function AuthRibbon({ page }: { page: string }) {
       const scale = Math.min(window.devicePixelRatio, 2, Math.sqrt(2_500_000 / (width * height)));
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
-      if (pose.current) renderer.current.draw(pose.current, sweep.current);
+      wake.current?.();
     };
 
     const lose = (event: Event) => {
@@ -95,10 +99,13 @@ export function AuthRibbon({ page }: { page: string }) {
     const delta = target[1] - wave;
     const arc = Math.atan2(Math.sin(delta), Math.cos(delta));
     let frame = 0;
+    let last = 0;
+    let settled = false;
 
-    function render(now: number) {
+    function updatePose(now: number) {
       const elapsed = Math.max(0, now - start);
       const t = motion.matches || !renderer.current ? 1 : Math.min(1, elapsed / 1200);
+      settled = t === 1;
       // The trailing folds turn slightly later than the main curve.
       const rise = 1 - (1 - t) ** 4 * (1 + 4 * t);
       const roll = 1 - (1 - t) ** 3 * (1 + 3 * t);
@@ -111,12 +118,38 @@ export function AuthRibbon({ page }: { page: string }) {
             warmth + (target[3] - warmth) * rise,
           ];
       sweep.current = startSweep + (1 - startSweep) * t;
-      renderer.current?.draw(pose.current, sweep.current);
-      if (t < 1) frame = requestAnimationFrame(render);
     }
 
+    function render(now: number) {
+      if (document.hidden) return;
+      if (renderer.current && !motion.matches) frame = requestAnimationFrame(render);
+
+      // Only the page transition needs the full refresh rate.
+      if (settled && last && now - last < 31) return;
+      if (motion.matches) seconds.current = 0;
+      else if (last) seconds.current += Math.min(60, Math.max(0, now - last)) / 1000;
+      last = now;
+
+      if (!settled) updatePose(now);
+      if (pose.current) renderer.current?.draw(pose.current, sweep.current, seconds.current);
+    }
+
+    function resume() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      render(performance.now());
+    }
+
+    wake.current = resume;
+    motion.addEventListener("change", resume);
+    document.addEventListener("visibilitychange", resume);
     render(start);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      wake.current = null;
+      motion.removeEventListener("change", resume);
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, [target]);
 
   return (
