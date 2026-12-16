@@ -1,7 +1,6 @@
 import {
   normalizeShareCode,
   SHARE_CODE_GROUP_SIZE,
-  SHARE_CODE_GROUPS,
   SHARE_CODE_LENGTH,
 } from "@private-cloud/backend/shared/share-code";
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
@@ -47,35 +46,30 @@ export function TransferCodeInput({
         else onError("Collez un code de 16 caractères ou son lien.");
       }}
       pasteTransformer={(text) => text.replace(/[- ]/g, "")}
-      containerClassName={cn(
-        "grid min-w-0 grid-cols-4 gap-1.5 font-mono font-semibold uppercase",
-        inline ? "col-span-2 sm:col-span-1 sm:gap-2" : "sm:gap-3",
-      )}
+      containerClassName={cn("min-w-0", inline && "col-span-2 sm:col-span-1")}
     >
-      {Array.from({ length: SHARE_CODE_GROUPS }, (_, group) => (
-        <InputOTPGroup
-          key={group}
-          className={cn(
-            "rounded-xl border has-data-active:ring-2",
-            inline
-              ? "h-10 border-hero-accent/15 bg-hero/75 text-lg has-data-active:border-hero-accent/85 has-data-active:ring-hero-accent/15"
-              : "h-13 border-input bg-background text-lg has-data-active:border-ring has-data-active:ring-ring/25 sm:h-16 sm:text-2xl",
-          )}
-        >
-          {Array.from({ length: SHARE_CODE_GROUP_SIZE }, (_, slot) => (
-            <InputOTPSlot
-              key={slot}
-              index={group * SHARE_CODE_GROUP_SIZE + slot}
-              className={cn(
-                "w-[1.15ch] rounded-xs",
-                inline
-                  ? "text-hero-foreground data-active:bg-hero-accent/15 data-active:text-hero-accent"
-                  : "data-active:bg-primary/15 data-active:text-primary",
-              )}
-            />
-          ))}
-        </InputOTPGroup>
-      ))}
+      <InputOTPGroup
+        className={cn(
+          "w-full overflow-hidden border font-mono text-base font-semibold uppercase has-data-active:ring-2",
+          inline
+            ? "h-10 rounded-[0.75rem] border-hero-accent/25 bg-hero/75 text-hero-foreground has-data-active:border-hero-accent/60 has-data-active:ring-hero-accent/10 sm:text-lg"
+            : "h-13 rounded-2xl border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25 sm:h-16 sm:text-xl",
+        )}
+      >
+        {Array.from({ length: SHARE_CODE_LENGTH }, (_, index) => (
+          <InputOTPSlot
+            key={index}
+            index={index}
+            className={cn(
+              "h-full min-w-0 flex-1 border-l first:border-l-0",
+              index % SHARE_CODE_GROUP_SIZE === 0 ? "border-current/35" : "border-current/12",
+              inline
+                ? "data-active:bg-hero-accent/15 data-active:text-hero-accent"
+                : "data-active:bg-primary/10 data-active:text-primary",
+            )}
+          />
+        ))}
+      </InputOTPGroup>
     </InputOTP>
   );
 }

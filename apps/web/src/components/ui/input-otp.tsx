@@ -34,7 +34,7 @@ export function InputOTPSlot({ index, className }: { index: number; className?: 
     >
       {hasFakeCaret ? (
         <span className="h-[1.1em] w-0.5 bg-current motion-safe:animate-pulse" />
-      ) : char ?? <span className="opacity-40">·</span>}
+      ) : char}
     </span>
   );
 }
