@@ -24,6 +24,7 @@ export function TransferPage({
 }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const upload = useTransferUpload();
+  const sendStatus = upload.cancelling ? "cancelling" : upload.expired ? "expired" : upload.phase;
 
   return (
     <main
@@ -47,7 +48,7 @@ export function TransferPage({
             className={cn("min-w-0", isAuthenticated && "[--panel-height:24rem]")}
           >
             <TransferCard folder>
-              <TransferModeSwitch />
+              <TransferModeSwitch sendStatus={sendStatus} />
               <Tabs.Panel value="envoyer" keepMounted className={folderPanelClass}>
                 <SendTransferPanel isAuthenticated={isAuthenticated} isLoading={isLoading} upload={upload} />
               </Tabs.Panel>

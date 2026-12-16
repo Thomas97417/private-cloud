@@ -32,3 +32,25 @@
   translate: calc(var(--active-tab-left) * 1.28 - 14%) 0;
   filter: drop-shadow(0 -2px 3px #24103733);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The last path of Lucide's Upload is the tray. Only lift the arrow. */
+  .folder-uploading > path:not(:last-child) {
+    animation: folder-upload 1.1s ease-in-out infinite;
+  }
+
+  .folder-uploaded {
+    stroke-dasharray: 24;
+    animation: folder-confirm 280ms ease-out;
+  }
+}
+
+@keyframes folder-upload {
+  45% { translate: 0 -4px; }
+  85% { translate: 0 0; }
+}
+
+@keyframes folder-confirm {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
