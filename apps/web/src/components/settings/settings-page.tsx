@@ -1,13 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Monitor, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronRight, ShieldCheck, UserRound } from "lucide-react";
 
 import { PageHeading } from "@/components/page-heading";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
-import { AppearanceSettings } from "./appearance-settings";
 import ChangePasswordCard from "./change-password-card";
 import DeleteAccountCard from "./delete-account-card";
 import ProfileImageCard from "./profile-image-card";
@@ -16,7 +15,7 @@ import { SettingRow, SettingsCard } from "./settings-card";
 import UpdateEmailCard from "./update-email-card";
 import UpdateNameCard from "./update-name-card";
 
-export type SettingsSection = "profile" | "security" | "appearance";
+export type SettingsSection = "profile" | "security";
 
 const sections = {
   profile: {
@@ -29,11 +28,6 @@ const sections = {
     description: "Gérez votre mot de passe et les appareils connectés.",
     icon: ShieldCheck,
   },
-  appearance: {
-    label: "Apparence",
-    description: "Choisissez le thème à utiliser sur cet appareil.",
-    icon: Monitor,
-  },
 } satisfies Record<
   SettingsSection,
   { label: string; description: string; icon: typeof UserRound }
@@ -43,7 +37,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
   const user = useCurrentUser();
   const accounts = useQuery({
     queryKey: ["accounts", user?._id],
-    enabled: Boolean(user) && section !== "appearance",
+    enabled: Boolean(user),
     queryFn: async () => {
       const { data, error } = await authClient.listAccounts();
       if (error) throw error;
@@ -61,7 +55,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
       <div className="mt-7 grid items-start gap-6 sm:mt-9 md:grid-cols-[12.5rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
         <nav
           aria-label="Rubriques des paramètres"
-          className="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1.5 md:sticky md:top-24 md:grid-cols-1"
+          className="grid grid-cols-2 gap-1 rounded-xl border bg-card p-1.5 md:sticky md:top-24 md:grid-cols-1"
         >
           {(Object.keys(sections) as SettingsSection[]).map((id) => {
             const { label, icon: Icon } = sections[id];
@@ -72,12 +66,9 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
                 search={{ section: id === "profile" ? undefined : id }}
                 activeOptions={{ exact: true }}
                 aria-current={section === id ? "page" : undefined}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-md px-1 text-[0.82rem] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground min-[420px]:px-2.5 sm:text-sm md:justify-start"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-md px-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground md:justify-start"
               >
-                <Icon
-                  aria-hidden="true"
-                  className="hidden size-4 shrink-0 min-[420px]:block"
-                />
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 {label}
                 <ChevronRight
                   aria-hidden="true"
@@ -103,9 +94,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
               {selected.description}
             </p>
           </div>
-          {section === "appearance" ? (
-            <AppearanceSettings />
-          ) : user === undefined ? (
+          {user === undefined ? (
             <div
               role="status"
               className="space-y-3 rounded-2xl border bg-card p-5"

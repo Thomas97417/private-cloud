@@ -1,16 +1,29 @@
 import { Tabs } from "@base-ui/react/tabs";
-import { Download, Upload } from "lucide-react";
+import { Check, CircleAlert, Clock3, Download, Loader2, Upload } from "lucide-react";
 import { useId } from "react";
 
+import type { TransferPhase } from "@/hooks/use-transfer-upload";
 import { cn } from "@/lib/utils";
 import "./transfer-mode-switch.css";
 
-const modes = [
-  { value: "envoyer", label: "Envoyer", Icon: Upload },
-  { value: "recevoir", label: "Recevoir", Icon: Download },
-] as const;
+type SendStatus = TransferPhase | "cancelling" | "expired";
 
-export function TransferModeSwitch() {
+function SendIcon({ status }: { status: SendStatus }) {
+  if (status === "processing" || status === "cancelling") {
+    return <Loader2 className="motion-safe:animate-spin" />;
+  }
+  if (status === "paused") return <CircleAlert />;
+  if (status === "expired") return <Clock3 />;
+  if (status === "ready") return <Check className="folder-uploaded" strokeWidth={2.5} />;
+  return <Upload className={status === "sending" ? "folder-uploading overflow-visible" : undefined} />;
+}
+
+export function TransferModeSwitch({ sendStatus }: { sendStatus: SendStatus }) {
+  const modes = [
+    { value: "envoyer", label: "Envoyer", icon: <SendIcon status={sendStatus} /> },
+    { value: "recevoir", label: "Recevoir", icon: <Download /> },
+  ];
+
   return (
     <Tabs.List
       aria-label="Sens du transfert"
@@ -18,7 +31,7 @@ export function TransferModeSwitch() {
     >
       <span aria-hidden="true" className="folder-sheets absolute inset-x-5 bottom-0 -z-2 h-7 rounded-t-xl sm:inset-x-7 sm:h-8" />
       <FolderTab />
-      {modes.map(({ value, label, Icon }) => (
+      {modes.map(({ value, label, icon }) => (
         <Tabs.Tab
           key={value}
           value={value}
@@ -34,9 +47,10 @@ export function TransferModeSwitch() {
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-full bg-hero-accent/15 text-hero-accent sm:size-9",
                 "group-hover:bg-hero-accent/25 group-data-active:bg-foreground group-data-active:text-accent motion-safe:transition-colors",
+                "[&>svg]:size-4 sm:[&>svg]:size-4.5",
               )}
             >
-              <Icon className="size-4 sm:size-4.5" />
+              {icon}
             </span>
             {label}
           </span>

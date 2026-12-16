@@ -7,7 +7,7 @@ import { TransferPhone } from "./transfer-phone";
 import "./transfer-previews.css";
 
 const panel =
-  "rounded-[1.15rem] border border-primary/15 bg-card text-card-foreground shadow-[0_16px_44px_-18px_#47258065] dark:shadow-black/40";
+  "rounded-[1.15rem] border border-primary/15 bg-card text-card-foreground shadow-[0_16px_44px_-18px] shadow-black/40";
 
 export function UploadPreview() {
   return (

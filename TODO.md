@@ -1,7 +1,7 @@
 Ce qui existe déjà
 
 Auth complète (sign-in/up, change name/email/password, delete account),  
- dashboard, settings, theme toggle, health check.
+ dashboard, settings, health check.
 
 ---
 
