@@ -13,6 +13,8 @@ import "./transfer-page.css";
 
 type TransferMode = "envoyer" | "recevoir";
 
+const folderPanelClass = cn(transferPanelClass, "relative overflow-hidden rounded-t-3xl bg-card");
+
 export function TransferPage({
   mode,
   onModeChange,
@@ -44,12 +46,12 @@ export function TransferPage({
             }}
             className={cn("min-w-0", isAuthenticated && "[--panel-height:24rem]")}
           >
-            <TransferCard>
+            <TransferCard folder>
               <TransferModeSwitch />
-              <Tabs.Panel value="envoyer" keepMounted className={transferPanelClass}>
+              <Tabs.Panel value="envoyer" keepMounted className={folderPanelClass}>
                 <SendTransferPanel isAuthenticated={isAuthenticated} isLoading={isLoading} upload={upload} />
               </Tabs.Panel>
-              <Tabs.Panel value="recevoir" className={transferPanelClass}>
+              <Tabs.Panel value="recevoir" className={folderPanelClass}>
                 <ReceiveTransfer />
               </Tabs.Panel>
             </TransferCard>
