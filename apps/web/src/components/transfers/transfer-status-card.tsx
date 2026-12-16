@@ -1,6 +1,3 @@
-import { CircleAlert, CircleCheck, Clock3, Loader2 } from "lucide-react";
-
-import { useExpired } from "@/hooks/use-expired";
 import type { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatExpiry, formatFileSize } from "@/lib/transfer-format";
 import { TransferAttachments } from "./transfer-attachments";
@@ -13,8 +10,7 @@ export function TransferStatusCard({
 }: {
   upload: ReturnType<typeof useTransferUpload>;
 }) {
-  const { phase, files, progress, error, cancelling, result: transfer } = upload;
-  const expired = useExpired(transfer?.expiresAt);
+  const { phase, files, progress, error, cancelling, expired, result: transfer } = upload;
   const paused = phase === "paused";
   const processing = phase === "processing";
   const sharing = transfer && !expired;
@@ -33,9 +29,6 @@ export function TransferStatusCard({
         ? "Préparation du lien"
         : "Envoi en cours";
   const progressDescription = `${uploaded} fichier${uploaded === 1 ? "" : "s"} sur ${files.length} envoyé${uploaded === 1 ? "" : "s"}`;
-  const progressIcon = paused && !cancelling
-    ? <CircleAlert />
-    : <Loader2 className="motion-safe:animate-spin" />;
 
   return (
     <>
@@ -54,7 +47,6 @@ export function TransferStatusCard({
                 ? `Disponible jusqu’à ${formatExpiry(transfer.expiresAt)}`
                 : progressDescription
           }
-          icon={expired ? <Clock3 /> : sharing ? <CircleCheck /> : progressIcon}
           indicator={!transfer && (
             <span className="shrink-0 text-xl font-semibold tabular-nums text-primary sm:text-2xl">
               {percent} %
@@ -94,7 +86,7 @@ export function TransferStatusCard({
         )}
         <TransferAttachments files={files} progress={progress} phase={transfer ? "ready" : phase} />
       </UploadCardContent>
-      <TransferStatusActions upload={upload} expired={expired} />
+      <TransferStatusActions upload={upload} />
     </>
   );
 }

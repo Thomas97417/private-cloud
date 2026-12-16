@@ -3,42 +3,14 @@
 @import "tailwindcss";
 @import "./components/page-scrollbar.css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
-  --background: #f8f7f4;
-  --foreground: #20192a;
-  --card: #fffefa;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: #5c31d4;
-  --primary-foreground: #ffffff;
-  --secondary: #eae5f3;
-  --secondary-foreground: #34284a;
-  --muted: #f0edea;
-  --muted-foreground: #625a6c;
-  --accent: #eee8fa;
-  --accent-foreground: #4a259e;
-  --destructive: #aa2944;
-  --destructive-foreground: #ffffff;
-  --border: #e4dfe8;
-  --input: #cfc7d6;
-  --ring: #7854e3;
-  --radius: 0.875rem;
-  --site-header-height: 4rem;
-}
-
-@media (width >= 64rem) {
-  :root {
-    --site-header-height: 4.5rem;
-  }
-}
-
-.dark {
+  color-scheme: dark;
   --background: #17141e;
   --foreground: #f7f2fc;
   --card: #211b2b;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
   --primary: #c2adff;
   --primary-foreground: #24134b;
   --secondary: #352b46;
@@ -52,13 +24,14 @@
   --border: #3a3147;
   --input: #51465e;
   --ring: #b69af7;
+  --radius: 0.875rem;
+  --site-header-height: 4rem;
 }
 
-.dark,
-.auth-screen,
-.site-header[data-over-hero]:not(:has(+ #contenu #error-screen)) {
-  --brand-mark: #cbb4ff;
-  --brand-fold: #8861cf;
+@media (width >= 64rem) {
+  :root {
+    --site-header-height: 4.5rem;
+  }
 }
 
 @theme inline {

@@ -18,12 +18,10 @@ import { PageScrollbar } from "@/components/page-scrollbar";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
 
 import Header from "../components/header";
 import NotFound from "../components/not-found";
 import appCss from "../index.css?url";
-import { ThemeProvider } from "@/components/theme-provider";
 
 export interface RouterAppContext {
   queryClient: QueryClient;
@@ -44,6 +42,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     meta: [
       {
         charSet: "utf-8",
+      },
+      {
+        name: "color-scheme",
+        content: "dark",
       },
       {
         name: "viewport",
@@ -85,25 +87,14 @@ function RootDocument({ children }: { children: ReactNode }) {
   });
 
   return (
-    <html
-      lang="fr"
-      data-overlay-scrollbar={overlayScrollbar ? "" : undefined}
-      suppressHydrationWarning
-    >
+    <html lang="fr" data-overlay-scrollbar={overlayScrollbar ? "" : undefined}>
       <head>
         <HeadContent />
       </head>
       <body className="flex min-h-svh flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          disableTransitionOnChange
-          storageKey="vite-ui-theme"
-        >
-          {children}
-          {overlayScrollbar && <PageScrollbar />}
-          <Scripts />
-        </ThemeProvider>
+        {children}
+        {overlayScrollbar && <PageScrollbar />}
+        <Scripts />
       </body>
     </html>
   );
@@ -143,13 +134,8 @@ function RootLayout() {
         <Outlet />
       </div>
       {!standaloneAuth && <SiteFooter />}
-      <Toaster
-        className={cn(
-          standaloneAuth && "dark",
-          // Leave space for the router devtools on small screens.
-          import.meta.env.DEV && "max-sm:bottom-12",
-        )}
-      />
+      {/* Leave space for the router devtools on small screens. */}
+      <Toaster className={import.meta.env.DEV ? "max-sm:bottom-12" : undefined} />
       {import.meta.env.DEV && (
         <TanStackRouterDevtools position="bottom-left" />
       )}

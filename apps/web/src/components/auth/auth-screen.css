@@ -9,13 +9,11 @@
   --border: #3a3047;
   --input: #6f5e7d;
   --ring: #c2adff;
-  --destructive: #ffa0b2;
 
   background:
     radial-gradient(ellipse 32rem 28rem at 82% 0%, #22182e, transparent),
     var(--background);
   color: var(--foreground);
-  color-scheme: dark;
 }
 
 .auth-artwork {

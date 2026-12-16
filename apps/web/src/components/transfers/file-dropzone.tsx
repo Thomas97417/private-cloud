@@ -84,7 +84,7 @@ export function FileDropzone({
             aria-describedby={hint}
             data-upload-focus=""
             disabled={disabled}
-            className="mt-1 rounded-full px-5 after:absolute after:inset-0 dark:bg-hero-action dark:text-hero-action-foreground dark:hover:bg-white"
+            className="mt-1 rounded-full bg-hero-action px-5 text-hero-action-foreground after:absolute after:inset-0 hover:bg-white"
             onClick={() => input.current?.click()}
           >
             <Plus aria-hidden="true" /> Choisir des fichiers

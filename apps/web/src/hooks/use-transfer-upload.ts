@@ -4,6 +4,7 @@ import { useAction, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useRef, useState } from "react";
 
+import { useExpired } from "@/hooks/use-expired";
 import { transferError } from "@/lib/transfer-format";
 import {
   makeDraftKey,
@@ -57,6 +58,7 @@ export function useTransferUpload() {
   const [result, setResult] = useState<SentTransfer | null>(null);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const expired = useExpired(result?.expiresAt);
 
   useEffect(() => () => active.current?.controller.abort(), []);
 
@@ -197,6 +199,7 @@ export function useTransferUpload() {
     files,
     progress,
     result,
+    expired,
     error,
     cancelling,
     start,

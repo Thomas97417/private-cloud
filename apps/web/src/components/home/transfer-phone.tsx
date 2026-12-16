@@ -10,7 +10,7 @@ export function TransferPhone() {
         height={840}
         loading="lazy"
         decoding="async"
-        className="h-auto w-full drop-shadow-[0_15px_19px_#2e164c50] dark:drop-shadow-[0_15px_19px_#0c0619b0]"
+        className="h-auto w-full drop-shadow-[0_15px_19px_#0c0619b0]"
       />
       <div className="absolute inset-y-[7%] right-[12%] left-[6%] grid place-items-center bg-[radial-gradient(ellipse_57%_24%_at_50%_50%,#27134e99,transparent)] [container-type:inline-size]">
         <div className="grid w-[52%] justify-items-center gap-[6cqw]">

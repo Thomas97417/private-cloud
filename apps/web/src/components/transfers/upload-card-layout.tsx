@@ -26,22 +26,14 @@ export function UploadCardContent({
 export function UploadCardHeading({
   title,
   description,
-  icon,
   indicator,
 }: {
   title: string;
   description: string;
-  icon: ReactNode;
   indicator?: ReactNode;
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span
-        aria-hidden="true"
-        className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground [&_svg]:size-5"
-      >
-        {icon}
-      </span>
       <div className="min-w-0 flex-1">
         <CardTitle
           tabIndex={-1}

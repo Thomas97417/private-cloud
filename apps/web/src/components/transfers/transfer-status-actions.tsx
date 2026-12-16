@@ -6,12 +6,10 @@ import { UploadCardFooter } from "./upload-card-layout";
 
 export function TransferStatusActions({
   upload,
-  expired,
 }: {
   upload: ReturnType<typeof useTransferUpload>;
-  expired: boolean;
 }) {
-  const { phase, result, cancelling, cancel, resume, reset } = upload;
+  const { phase, result, expired, cancelling, cancel, resume, reset } = upload;
 
   if (result) {
     return (
