@@ -49,7 +49,7 @@
   }
 
   .transfer-steps-list > li > :first-child {
-    padding-inline-end: 0;
+    padding-inline: 0;
   }
 
   .transfer-steps-list > li:has([data-transfer-preview="share"]) > :first-child {
