@@ -4,7 +4,7 @@ import {
   SHARE_CODE_LENGTH,
 } from "@private-cloud/backend/shared/share-code";
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
-import type { Ref } from "react";
+import { useRef, type MouseEvent, type Ref } from "react";
 
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { cn } from "@/lib/utils";
@@ -22,12 +22,26 @@ interface TransferCodeInputProps {
 export function TransferCodeInput({
   ref, id, value, invalid, onChange, onError, inline,
 }: TransferCodeInputProps) {
+  const grid = useRef<HTMLSpanElement>(null);
+
+  // The native input stays on one line even when the visible slots wrap.
+  function selectSlot({ currentTarget: input, clientX, clientY, detail }: MouseEvent<HTMLInputElement>) {
+    if (detail !== 1 || !grid.current) return;
+    if ((input.selectionEnd ?? 0) - (input.selectionStart ?? 0) > 1) return;
+    const index = Array.from(grid.current.children).findIndex((slot) => {
+      const { left, right, top, bottom } = slot.getBoundingClientRect();
+      return clientX >= left && clientX < right && clientY >= top && clientY < bottom;
+    });
+    if (index >= 0) input.setSelectionRange(index, index + 1);
+  }
+
   return (
     <InputOTP
       id={id}
       ref={ref}
       value={value}
       onChange={onChange}
+      onClick={selectSlot}
       maxLength={SHARE_CODE_LENGTH}
       pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
       inputMode="text"
@@ -49,11 +63,12 @@ export function TransferCodeInput({
       containerClassName={cn("min-w-0", inline && "col-span-2 sm:col-span-1")}
     >
       <InputOTPGroup
+        ref={grid}
         className={cn(
-          "w-full overflow-hidden border font-mono text-base font-semibold uppercase has-data-active:ring-2",
+          "grid w-full grid-cols-8 overflow-hidden rounded-xl border font-mono text-xl leading-none font-semibold uppercase has-data-active:ring-2 sm:grid-cols-16",
           inline
-            ? "h-10 rounded-[0.75rem] border-hero-accent/25 bg-hero/75 text-hero-foreground has-data-active:border-hero-accent/60 has-data-active:ring-hero-accent/10 sm:text-lg"
-            : "h-13 rounded-2xl border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25 sm:h-16 sm:text-xl",
+            ? "border-hero-accent/25 bg-hero/75 text-hero-foreground has-data-active:border-hero-accent/60 has-data-active:ring-hero-accent/10"
+            : "border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25",
         )}
       >
         {Array.from({ length: SHARE_CODE_LENGTH }, (_, index) => (
@@ -61,8 +76,10 @@ export function TransferCodeInput({
             key={index}
             index={index}
             className={cn(
-              "h-full min-w-0 flex-1 border-l first:border-l-0",
-              index % SHARE_CODE_GROUP_SIZE === 0 ? "border-current/35" : "border-current/12",
+              "aspect-square w-full min-w-0 border-l first:border-l-0",
+              index % SHARE_CODE_GROUP_SIZE === 0 ? "border-l-current/35" : "border-l-current/12",
+              index >= SHARE_CODE_LENGTH / 2 && "max-sm:border-t max-sm:border-t-current/25",
+              index === SHARE_CODE_LENGTH / 2 && "max-sm:border-l-0",
               inline
                 ? "data-active:bg-hero-accent/15 data-active:text-hero-accent"
                 : "data-active:bg-primary/10 data-active:text-primary",

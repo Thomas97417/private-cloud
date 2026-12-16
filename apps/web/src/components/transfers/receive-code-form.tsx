@@ -28,7 +28,7 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
   const form = (
     <form
       className={inline
-        ? "absolute inset-0 grid grid-cols-2 items-center gap-2 p-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:p-2"
+        ? "absolute inset-x-0 inset-y-(--receive-inset) grid grid-cols-2 content-center items-center gap-2 px-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:px-2"
         : "space-y-5"}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel?.();
@@ -106,7 +106,7 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
 
   if (inline) return form;
   return (
-    <Card className="mx-auto max-w-lg rounded-[1.65rem]">
+    <Card className="mx-auto max-w-96 rounded-[1.65rem] sm:max-w-[43rem]">
       <CardContent>{form}</CardContent>
     </Card>
   );

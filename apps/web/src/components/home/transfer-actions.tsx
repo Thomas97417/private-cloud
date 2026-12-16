@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import "./transfer-actions.css";
 
 const transferAction = cn(
-  "group h-auto min-h-14 w-full max-w-(--action-width) justify-start gap-3 rounded-full py-2 pr-6 pl-2 sm:max-w-none",
+  "group h-auto min-h-14 w-full max-w-(--action-width) justify-start gap-3 rounded-full py-2 pr-6 pl-2",
   "text-left text-[0.9375rem] tracking-[-0.015em] whitespace-normal",
   "focus-visible:ring-hero-accent focus-visible:ring-offset-4 focus-visible:ring-offset-hero",
 );
@@ -28,7 +28,7 @@ export function TransferActions() {
 
   return (
     <div
-      className="home-actions relative mx-auto mt-7 grid w-full max-w-88 justify-items-center gap-(--action-gap) sm:mt-9 sm:max-w-120 sm:grid-cols-2"
+      className="home-actions relative mx-auto mt-10 mb-5 grid w-full max-w-88 justify-items-center gap-(--action-gap) sm:mt-9 sm:mb-0 sm:max-w-none sm:grid-cols-2"
       data-receiving={receiving || undefined}
     >
       <UploadLink
@@ -36,7 +36,7 @@ export function TransferActions() {
         className={cn(
           buttonVariants({ size: "lg" }),
           transferAction,
-          "border-white/45 bg-hero-action bg-linear-to-b from-white/45 to-transparent text-hero-action-foreground",
+          "border-white/45 bg-hero-action bg-linear-to-b from-white/45 to-transparent text-hero-action-foreground sm:justify-self-end",
           "shadow-[0_6px_26px_-8px] shadow-hero-accent/35 hover:bg-white hover:shadow-hero-accent/55",
         )}
       >
@@ -59,7 +59,7 @@ export function TransferActions() {
         size="lg"
         inert={receiving}
         aria-expanded={receiving}
-        className={cn(transferAction, "relative text-hero-foreground hover:border-hero-accent/40 hover:bg-hero-action/8")}
+        className={cn(transferAction, "relative text-hero-foreground hover:border-hero-accent/40 hover:bg-hero-action/8 sm:justify-self-start")}
         onClick={() => setReceiving(true)}
       >
         <span className={cn(iconFrame, "bg-hero-accent/15 text-hero-accent")}>

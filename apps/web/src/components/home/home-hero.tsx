@@ -11,7 +11,7 @@ export function HomeHero() {
 
       <div className="site-container relative flex min-h-svh flex-col pt-(--site-header-height) pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
         <div className="grid flex-1 place-items-center py-8 sm:py-10">
-          <div className="max-w-3xl">
+          <div className="w-full max-w-3xl">
             <h1
               id="home-title"
               className="text-[clamp(3.2rem,7vw,6.4rem)] leading-[0.98] font-[650] tracking-[-0.065em]"
