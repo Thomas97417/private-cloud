@@ -4,6 +4,7 @@ import { env } from "@private-cloud/env/web";
 import { makeZip, predictLength } from "client-zip";
 import { ConvexHttpClient } from "convex/browser";
 
+import { privatePageHeaders } from "./seo/robots";
 import { archiveManifest } from "./transfer-archive-names";
 
 declare const FixedLengthStream: new (
@@ -11,8 +12,7 @@ declare const FixedLengthStream: new (
 ) => TransformStream<Uint8Array, Uint8Array>;
 
 const privateHeaders = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
+  ...privatePageHeaders(),
   "X-Content-Type-Options": "nosniff",
 };
 

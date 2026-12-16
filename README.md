@@ -164,6 +164,18 @@ Pour Cloudflare Workers Builds, choisir la racine du dépôt comme **Root direct
 
 Le build Vite utilise `apps/web/wrangler.jsonc`. La commande de déploiement cible `apps/web/dist/server/wrangler.json`, qui associe le serveur compilé aux fichiers statiques.
 
+### Référencement de Fugace
+
+L’origine canonique est `https://fugace.link` par défaut. Pour changer de domaine, définir `VITE_SITE_URL` au build avec la nouvelle origine HTTPS, sans chemin ni paramètres. Garder la même valeur sur les builds de prévisualisation. Seule l’origine canonique autorise l’indexation. La variable `VITE_CONVEX_SITE_URL` reste réservée aux appels HTTP vers Convex.
+
+TanStack Start rend les titres, descriptions, URL canoniques, cartes Open Graph et X ainsi que les données JSON-LD dans le HTML initial. Le [sitemap](https://fugace.link/sitemap.xml) contient l’accueil, les tarifs et les deux pages légales. Pour ajouter une page, renseigner [publicPages](apps/web/src/lib/seo/pages.ts), utiliser `head: publicPageHead` dans sa route et mettre à jour les URL attendues dans les tests.
+
+Les autres pages héritent de `noindex, nofollow`, y compris les écrans de transfert, le compte et le retour de paiement. Le [fichier robots](https://fugace.link/robots.txt) laisse les robots consulter les pages HTML pour [lire la directive noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Le contrôle d’accès reste assuré par l’application et Convex.
+
+Sur `/pricing`, le serveur charge uniquement le catalogue public `billing:getCatalog`. Si Convex ne répond pas sous deux secondes, les plafonds des offres restent affichés et le navigateur reprend le chargement des prix. Le compte et l’abonnement sont chargés côté client.
+
+Depuis la racine, `bun run --cwd apps/web test:seo` compile le frontend puis vérifie les réponses du Worker avec un catalogue simulé. Après déploiement, vérifier que l’accueil de `https://fugace.link` est indexable et soumettre `https://fugace.link/sitemap.xml` dans Google Search Console.
+
 ## Dépannage
 
 ### « A provided trusted origin is invalid »

@@ -15,18 +15,12 @@ import {
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { TransferLink } from "@/components/transfers/transfer-link";
+import { publicPageHead } from "@/lib/seo/head";
+import { publicPages } from "@/lib/seo/pages";
 import { formatFileSize } from "@/lib/transfer-format";
 
-const description =
-  "Les règles de partage de fichiers sur Fugace, les limites d’envoi et les conditions d’abonnement.";
-
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Conditions d’utilisation — Fugace" },
-      { name: "description", content: description },
-    ],
-  }),
+  head: publicPageHead,
   component: TermsPage,
 });
 
@@ -158,7 +152,7 @@ function TermsPage() {
     <LegalPage
       title="Conditions"
       accent="d’utilisation"
-      description={description}
+      description={publicPages["/terms"].description}
       sections={sections}
       relatedTo="/privacy"
     />

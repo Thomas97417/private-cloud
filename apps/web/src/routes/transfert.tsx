@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { TransferPage } from "@/components/transfers/transfer-page";
+import { privatePageHeaders } from "@/lib/seo/robots";
 
 export const Route = createFileRoute("/transfert")({
   validateSearch: (search): { mode?: "recevoir" } => ({
     mode: search.mode === "recevoir" ? "recevoir" : undefined,
   }),
   head: () => ({ meta: [{ title: "Transfert — Fugace" }] }),
-  headers: () => ({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }),
+  headers: privatePageHeaders,
   component: TransferRoute,
 });
 

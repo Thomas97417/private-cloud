@@ -59,7 +59,7 @@ partout
 [✅] ConfirmDialog component réutilisable — remplacer le two-step ad-hoc dans
 delete-account-card.tsx
 [⚠️] Empty state component — pour les listes vides
-[✅] Meta/SEO tags — title et description par route
+[✅] SEO — métadonnées SSR, URL canoniques, données structurées, sitemap et robots.txt
 
 Déjà implémenté
 
@@ -87,8 +87,6 @@ Priorité haute
 
 Priorité moyenne
 
-5. SEO / sitemap / robots.txt — La landing page
-   n'a pas de meta OG, pas de sitemap
 6. Stripe / Billing — Quasi tout SaaS en a
    besoin, même un squelette d'intégration serait
    utile
