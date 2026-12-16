@@ -7,6 +7,7 @@ export default defineSchema({
   transfers: defineTable({
     ownerId: v.string(),
     shareHash: v.string(),
+    codeHash: v.optional(v.string()),
     files: v.array(v.object({
       ...transferFileValidator.fields,
       multipartId: v.optional(v.string()),
@@ -17,6 +18,7 @@ export default defineSchema({
     lastPutExpiresAt: v.optional(v.number()),
   })
     .index("by_share_hash", ["shareHash"])
+    .index("by_code_hash", ["codeHash"])
     .index("by_owner_state_expiry", ["ownerId", "state", "expiresAt"])
     .index("by_purge_at", ["purgeAt"]),
   transferReservations: defineTable({

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 import { formatFileSize } from "@/lib/transfer-format";
 
 const description =
@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Pour envoyer des fichiers, connectez-vous à votre compte Fugace. Une
-          fois l’envoi terminé, vous obtenez un lien et un QR code valables
+          fois l’envoi terminé, vous obtenez un lien, un code de transfert et un QR code valables
           pendant{" "}
           <strong>{TRANSFER_LIFETIME_MS / 3_600_000}&nbsp;heures</strong>.
         </p>
@@ -58,14 +58,14 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Toute personne qui dispose du lien ou du QR code peut accéder aux
+          Toute personne qui dispose du lien, du code de transfert ou du QR code peut accéder aux
           fichiers. Si votre destinataire transmet le lien à quelqu’un d’autre,
           cette personne aura le même accès.
         </p>
         <p>
-          Pour arrêter le partage, ouvrez les transferts actifs dans votre{" "}
-          <UploadLink>espace d’envoi</UploadLink> et choisissez «&nbsp;Révoquer
-          le lien&nbsp;». Le lien et le QR code cessent de fonctionner. Les
+          Pour arrêter le partage, ouvrez les transferts actifs sur la page{" "}
+          <TransferLink>Transfert</TransferLink> et choisissez «&nbsp;Révoquer
+          le lien&nbsp;». Le lien, le code de transfert et le QR code cessent de fonctionner. Les
           destinataires conservent les copies déjà téléchargées.
         </p>
       </>

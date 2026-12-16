@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useConvex, useConvexAuth } from "convex/react";
 import type { ComponentProps } from "react";
 
-export function UploadLink({
+export function TransferLink({
   onFocus,
   onPointerEnter,
   ...props
@@ -20,7 +20,7 @@ export function UploadLink({
   return (
     <Link
       {...props}
-      to="/upload"
+      to="/transfert"
       onFocus={(event) => {
         onFocus?.(event);
         if (!event.defaultPrevented) prewarmBilling();

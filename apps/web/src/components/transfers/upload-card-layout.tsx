@@ -11,7 +11,7 @@ export function UploadCardContent({
 }: ComponentProps<typeof CardContent>) {
   return (
     <ScrollArea
-      className="flex-1 bg-[radial-gradient(ellipse_at_50%_0%,var(--accent),transparent_78%)]"
+      className="flex-1"
       viewportProps={viewportProps}
       contentProps={{
         render: <CardContent />,
@@ -28,16 +28,14 @@ export function UploadCardHeading({
   description,
   icon,
   indicator,
-  className,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
   indicator?: ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-3", className)}>
+    <div className="flex items-center gap-3">
       <span
         aria-hidden="true"
         className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground [&_svg]:size-5"

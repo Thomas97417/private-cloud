@@ -11,7 +11,7 @@ import {
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { PrivacyProviders } from "@/components/legal/privacy-providers";
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 
 const description =
   "Comment Fugace utilise vos données, qui peut accéder à vos fichiers et comment exercer vos droits.";
@@ -66,10 +66,10 @@ const sections: LegalSection[] = [
           d’expiration du lien.
         </p>
         <p>
-          <strong>Toute personne qui possède le lien ou le QR code</strong> peut
+          <strong>Toute personne qui possède le lien, le code de transfert ou le QR code</strong> peut
           voir le nom et la taille de chaque fichier et le télécharger sans
-          compte. Vous pouvez révoquer le lien dans votre{" "}
-          <UploadLink>espace d’envoi</UploadLink>.
+          compte. Vous pouvez révoquer le lien sur la page{" "}
+          <TransferLink>Transfert</TransferLink>.
         </p>
       </>
     ),
@@ -81,7 +81,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Le lien et le QR code expirent{" "}
+          Le lien, le code de transfert et le QR code expirent{" "}
           <strong>{lifetimeHours}&nbsp;heures après la fin de l’envoi</strong>.
           Un envoi inachevé expire {lifetimeHours}&nbsp;heures après son
           démarrage.

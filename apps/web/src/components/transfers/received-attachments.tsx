@@ -2,10 +2,10 @@ import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { SharedTransfer } from "@private-cloud/backend/shared/transfers";
 import { useAction } from "convex/react";
 import { Clock3, Download, Files, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { AttachmentAction } from "@/components/ui/attachment";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { CardContent, CardTitle } from "@/components/ui/card";
 import { formatExpiry, formatFileSize, transferError } from "@/lib/transfer-format";
 import { ArchiveDownload } from "./archive-download";
 import { TransferAttachment } from "./transfer-attachment";
@@ -22,6 +22,7 @@ export function ReceivedAttachments({
   onUnavailable,
 }: ReceivedAttachmentsProps) {
   const download = useAction(api.transferDownloads.download);
+  const downloadFrame = useRef<HTMLIFrameElement>(null);
   const [downloading, setDownloading] = useState<number>();
   const [error, setError] = useState("");
   const { files, expiresAt } = transfer;
@@ -34,8 +35,9 @@ export function ReceivedAttachments({
     try {
       const url = await download({ token, fileIndex });
       if (window.location.hash !== `#${token}`) return;
-      if (url) window.location.assign(url);
-      else onUnavailable();
+      if (!url) return onUnavailable();
+      // Navigating the top-level page can interrupt an upload in the other tab.
+      if (downloadFrame.current) downloadFrame.current.src = url;
     } catch (failure) {
       setError(
         transferError(failure, "Impossible de télécharger le fichier. Réessayez."),
@@ -46,8 +48,8 @@ export function ReceivedAttachments({
   }
 
   return (
-    <Card className="gap-0 rounded-[1.65rem] py-0 sm:py-0">
-      <header className="grid gap-4 border-b bg-linear-to-br from-primary/12 via-primary/5 to-transparent p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+    <>
+      <header className="grid gap-4 border-b p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6">
         <div className="flex min-w-0 items-start gap-3.5">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/14 text-primary ring-1 ring-primary/18">
             <Files aria-hidden="true" className="size-5" />
@@ -78,7 +80,14 @@ export function ReceivedAttachments({
           />
         )}
       </header>
-      <CardContent className="space-y-3 py-4 sm:py-6">
+      <CardContent className="space-y-3 py-4">
+        <iframe
+          ref={downloadFrame}
+          title="Téléchargement du fichier"
+          sandbox="allow-downloads"
+          referrerPolicy="no-referrer"
+          hidden
+        />
         {error && (
           <p
             role="alert"
@@ -118,6 +127,6 @@ export function ReceivedAttachments({
           ))}
         </ul>
       </CardContent>
-    </Card>
+    </>
   );
 }

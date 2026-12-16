@@ -4,9 +4,9 @@ import { useAction, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useRef, useState } from "react";
 
-import { transferError, transferUrl } from "@/lib/transfer-format";
+import { transferError } from "@/lib/transfer-format";
 import {
-  makeShareToken,
+  makeDraftKey,
   uploadFiles,
   uploadedBytes,
   type UploadEntry,
@@ -14,7 +14,6 @@ import {
 
 interface Draft {
   entries: UploadEntry[];
-  token: string;
   shareHash: string;
   id?: Id<"transfers">;
 }
@@ -34,7 +33,7 @@ export interface FileProgress {
 
 export interface SentTransfer {
   id: Id<"transfers">;
-  url: string;
+  token: string;
   expiresAt: number;
 }
 
@@ -64,10 +63,9 @@ export function useTransferUpload() {
   async function send(batch: File[], signal: AbortSignal) {
     try {
       if (!draft.current) {
-        const keys = await makeShareToken();
         signal.throwIfAborted();
         draft.current = {
-          ...keys,
+          shareHash: makeDraftKey(),
           entries: batch.map((file) => ({
             file,
             uploadedParts: new Set(),
@@ -104,13 +102,11 @@ export function useTransferUpload() {
       );
       signal.throwIfAborted();
       setPhase("processing");
-      const expiresAt = await finish({ transferId });
+      await finish({ transferId });
       signal.throwIfAborted();
-      const { token } = await share({ transferId }).catch(() => ({
-        token: current.token,
-      }));
+      const { token, expiresAt } = await share({ transferId });
       signal.throwIfAborted();
-      setResult({ id: transferId, url: transferUrl(token), expiresAt });
+      setResult({ id: transferId, token, expiresAt });
       setPhase("ready");
     } catch (failure) {
       if (signal.aborted) return;

@@ -1,5 +1,6 @@
 const destinations = {
-  upload: "/upload",
+  transfert: "/transfert",
+  upload: "/transfert",
   settings: "/settings",
   pricing: "/pricing",
   "pricing-yearly": "/pricing?interval=year",
@@ -19,7 +20,7 @@ export function authSearch(search: Record<string, unknown>): {
   };
 }
 
-export function authDestination(next: AuthNext = "upload") {
+export function authDestination(next: AuthNext = "transfert") {
   return destinations[next];
 }
 

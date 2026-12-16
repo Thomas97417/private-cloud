@@ -1,3 +1,5 @@
+import { normalizeShareCode } from "./share-code";
+
 export const MAX_TRANSFER_BYTES = 1_000_000_000;
 export const MAX_TRANSFER_FILES = 10;
 export const SINGLE_UPLOAD_LIMIT = 64 * 1024 * 1024;
@@ -9,7 +11,8 @@ export const LEGACY_SHARE_TOKEN_PATTERN = /^[0-9a-f]{48}$/;
 export const SIGNED_SHARE_TOKEN_PATTERN = /^v1\.([a-zA-Z0-9_-]{1,64})\.([0-9a-f]{64})$/;
 
 export function isShareToken(token: string) {
-  return LEGACY_SHARE_TOKEN_PATTERN.test(token) || SIGNED_SHARE_TOKEN_PATTERN.test(token);
+  return normalizeShareCode(token) !== null ||
+    LEGACY_SHARE_TOKEN_PATTERN.test(token) || SIGNED_SHARE_TOKEN_PATTERN.test(token);
 }
 
 export interface TransferFile {

@@ -1,6 +1,8 @@
+import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError, v } from "convex/values";
 
 import { SINGLE_UPLOAD_LIMIT, TRANSFER_LIFETIME_MS } from "../shared/transfers";
+import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -83,12 +85,44 @@ export const publish = internalMutation({
   },
 });
 
-export const getShareExpiry = internalQuery({
-  args: { transferId: v.id("transfers") },
-  handler: async (ctx, { transferId }) => {
+function byCodeHash(ctx: QueryCtx, codeHash: string) {
+  return ctx.db.query("transfers")
+    .withIndex("by_code_hash", (q) => q.eq("codeHash", codeHash))
+    .unique();
+}
+
+export const reserveCode = internalMutation({
+  args: { transferId: v.id("transfers"), hashes: v.array(v.string()) },
+  handler: async (ctx, { transferId, hashes }) => {
     const transfer = shareable(await ownedTransfer(ctx, transferId));
     if (!transfer) throw new ConvexError("Ce transfert est indisponible.");
-    return transfer.expiresAt;
+    const existing = hashes.findIndex((hash) => hash === transfer.codeHash);
+    if (existing >= 0) return { index: existing, expiresAt: transfer.expiresAt };
+
+    for (const [index, codeHash] of hashes.entries()) {
+      if (await byCodeHash(ctx, codeHash)) continue;
+      await ctx.db.patch(transferId, { codeHash });
+      return { index, expiresAt: transfer.expiresAt };
+    }
+    throw new ConvexError("Impossible de créer le code de transfert.");
+  },
+});
+
+const limiter = new RateLimiter(components.rateLimiter, {
+  invalidCode: { kind: "token bucket", rate: 10, period: MINUTE, capacity: 10 },
+});
+
+export const findByCode = internalMutation({
+  args: { codeHash: v.string() },
+  handler: async (ctx, { codeHash }) => {
+    // Anonymous requests share 256 buckets, assigned by a server-keyed hash.
+    // Only failed lookups consume capacity, including direct download attempts.
+    const bucket = { key: codeHash.slice(0, 2) };
+    const { ok } = await limiter.check(ctx, "invalidCode", bucket);
+    if (!ok) throw new ConvexError("Trop de tentatives. Réessayez dans quelques instants.");
+    const transfer = shareable(await byCodeHash(ctx, codeHash));
+    if (!transfer) await limiter.limit(ctx, "invalidCode", bucket);
+    return transfer;
   },
 });
 

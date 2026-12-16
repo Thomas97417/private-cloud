@@ -11,7 +11,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { transferError } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
@@ -106,9 +106,9 @@ export function PricingPage({
             priceAmount={0}
             current={account?.plan === "free"}
           >
-            <UploadLink className={planLinkClass}>
+            <TransferLink className={planLinkClass}>
               Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
-            </UploadLink>
+            </TransferLink>
           </PlanCard>
           {paidPlans.map((plan) => {
             const offer = paidOffers?.find((entry) => entry.plan === plan);

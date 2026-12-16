@@ -1,6 +1,6 @@
 # Private Cloud
 
-Private Cloud permet de transférer jusqu’à 10 fichiers, pour un total de 1 Go, entre deux appareils. L’émetteur se connecte et reçoit un lien et un QR code. Le destinataire télécharge les fichiers sans compte pendant les deux heures qui suivent la fin de l’envoi.
+Private Cloud permet de transférer jusqu’à 10 fichiers, pour un total de 1 Go, entre deux appareils. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Le destinataire télécharge les fichiers sans compte pendant les deux heures qui suivent la fin de l’envoi.
 
 L’application utilise React, TanStack Start, Convex, Better Auth et Cloudflare R2. Les fichiers sont envoyés directement du navigateur vers R2. Convex vérifie les fichiers reçus, gère les liens et lance la purge des transferts expirés toutes les cinq minutes.
 
@@ -104,9 +104,12 @@ bun run dev
 ```
 
 1. Ouvrir [Private Cloud en local](http://localhost:3001) et se connecter.
-2. Sur `/upload`, envoyer un petit fichier, puis copier le lien généré.
+2. Sur `/transfert`, choisir « Envoyer », envoyer un petit fichier et copier le lien généré. L’ancienne adresse `/upload` redirige vers cette page.
 3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Toute personne ayant le lien peut télécharger pendant sa période de validité.
-4. Révoquer le lien depuis l’écran d’envoi et vérifier que la page de réception le signale comme indisponible après rechargement.
+4. Sans se connecter, choisir « Recevoir » sur `/transfert` ou « Recevoir des fichiers » sur l’accueil. Coller le lien ou saisir la partie après le `#`. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
+5. Révoquer le lien depuis l’écran d’envoi et vérifier que le lien et le code ne permettent plus de télécharger les fichiers.
+
+Convex utilise `BETTER_AUTH_SECRET` pour retrouver le même code dans les transferts actifs. Changer ce secret invalide les codes déjà émis. L’index `by_code_hash` contient uniquement les empreintes des codes. L’index `by_share_hash` reste dédié aux reprises d’envoi et aux anciens liens.
 
 Pour tester le QR code entre deux appareils, servir le frontend à une URL HTTPS accessible aux deux et configurer cette origine dans Convex et dans le CORS de R2. Après une modification de `apps/web/.env`, relancer le frontend.
 
@@ -117,7 +120,7 @@ La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Le [c
 1. Dans [Polar Sandbox](https://sandbox.polar.sh/), créer les produits du tableau ci-dessous avec un prix fixe en EUR, taxes incluses, pour chacun. Si les produits mensuels existent déjà, conserver leurs identifiants et ajouter les produits annuels. Définir les montants annuels dans Polar. Les deux fréquences d’une même offre donnent les mêmes plafonds de transfert. Publier les produits et activer le changement d’offre dans le portail client. Désactiver les abonnements multiples par client. [Visibilité des produits](https://polar.sh/docs/features/products#visibility)
 2. Créer un jeton d’organisation avec les droits `products:read`, `customers:write`, `checkouts:write` et `customer_sessions:write`. Le renseigner sur le déploiement Convex comme `POLAR_ORGANIZATION_TOKEN` et régler `POLAR_SERVER` sur `sandbox`. Renseigner les identifiants de produits dans les variables du tableau.
 3. Créer un webhook sur l’URL Convex `.convex.site` suivie de `/polar/events`. Sélectionner `product.created`, `product.updated`, `subscription.created` et `subscription.updated`. Renseigner sa clé de signature sur Convex comme `POLAR_WEBHOOK_SECRET` et relancer `bun run dev:server` pour enregistrer la route.
-4. Depuis `packages/backend`, exécuter `bunx --bun convex run billing:syncProducts` pour importer les produits. Sur `/pricing`, comparer les prix par mois dans les modes « Mensuel » et « Annuel ». Vérifier le total annuel lors de l’achat de test, puis vérifier l’offre et les plafonds dans `/upload`. Tester aussi le passage du mensuel à l’annuel depuis le portail Polar.
+4. Depuis `packages/backend`, exécuter `bunx --bun convex run billing:syncProducts` pour importer les produits. Sur `/pricing`, comparer les prix par mois dans les modes « Mensuel » et « Annuel ». Vérifier le total annuel lors de l’achat de test, puis vérifier l’offre et les plafonds dans `/transfert`. Tester aussi le passage du mensuel à l’annuel depuis le portail Polar.
 
 | Produit Polar | Récurrence | Tarif proposé | Variable Convex |
 | --- | --- | --- | --- |
@@ -175,7 +178,7 @@ bunx --bun convex env get BETTER_AUTH_URL
 
 ### `r2:listMetadata` échoue avec `accessKeyId` manquant
 
-Cet appel vient de l’ancienne galerie, qui utilise les variables `R2_*`. Pour travailler sur les transferts, arrêter la session de développement précédente et lancer `bun run dev` depuis le checkout qui contient la route `/t` et les fonctions de transfert. L’écran `/upload` doit afficher « Envoyer des fichiers ».
+Cet appel vient de l’ancienne galerie, qui utilise les variables `R2_*`. Pour travailler sur les transferts, arrêter la session de développement précédente et lancer `bun run dev` depuis le checkout qui contient la route `/t` et les fonctions de transfert. L’écran `/transfert` doit afficher les onglets « Envoyer » et « Recevoir ».
 
 ### Cloudflare R2 renvoie un 403 à la prérequête d’envoi
 

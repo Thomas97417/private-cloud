@@ -3,8 +3,9 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 
+import { normalizeShareCode } from "../shared/share-code";
 import {
   LEGACY_SHARE_TOKEN_PATTERN,
   SIGNED_SHARE_TOKEN_PATTERN,
@@ -13,6 +14,7 @@ import {
 import { internal } from "./_generated/api";
 import { action, type ActionCtx } from "./_generated/server";
 import { MAX_DOWNLOAD_URL_SECONDS, secondsUntil } from "./transfers/rules";
+import { shareCode, shareCodeHash } from "./transfers/shareCodes";
 import { storageError, transferObjectKey, transferStorage } from "./transfers/storage";
 
 function shareSignature(transferId: string) {
@@ -25,6 +27,11 @@ function shareSignature(transferId: string) {
 }
 
 async function sharedTransfer(ctx: ActionCtx, token: string) {
+  const code = normalizeShareCode(token);
+  if (code) {
+    return ctx.runMutation(internal.transferState.findByCode, { codeHash: shareCodeHash(code) });
+  }
+
   if (LEGACY_SHARE_TOKEN_PATTERN.test(token)) {
     const shareHash = createHash("sha256").update(token).digest("hex");
     return ctx.runQuery(internal.transferState.findShared, { shareHash });
@@ -43,10 +50,12 @@ async function sharedTransfer(ctx: ActionCtx, token: string) {
 export const share = action({
   args: { transferId: v.id("transfers") },
   handler: async (ctx, { transferId }): Promise<{ token: string; expiresAt: number }> => {
-    const expiresAt = await ctx.runQuery(internal.transferState.getShareExpiry, { transferId });
-    const signature = shareSignature(transferId);
-    if (!signature) throw new ConvexError("Le partage est momentanément indisponible.");
-    return { token: `v1.${transferId}.${signature.toString("hex")}`, expiresAt };
+    const codes = [0, 1, 2].map((attempt) => shareCode(transferId, attempt));
+    const { index, expiresAt } = await ctx.runMutation(internal.transferState.reserveCode, {
+      transferId,
+      hashes: codes.map(shareCodeHash),
+    });
+    return { token: codes[index], expiresAt };
   },
 });
 

@@ -48,7 +48,7 @@ export function getRouter() {
         isNewNavigation &&
         pathChanged &&
         !toLocation.hash &&
-        (toLocation.pathname === "/pricing" || toLocation.pathname === "/upload")
+        (toLocation.pathname === "/pricing" || toLocation.pathname === "/transfert")
       ) {
         window.scrollTo({ top: 0 });
       }

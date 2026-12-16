@@ -7,7 +7,6 @@ import { TransferAttachments } from "./transfer-attachments";
 import { TransferSharePanel } from "./transfer-share-panel";
 import { TransferStatusActions } from "./transfer-status-actions";
 import { UploadCardContent, UploadCardHeading } from "./upload-card-layout";
-import "./transfer-status-card.css";
 
 export function TransferStatusCard({
   upload,
@@ -18,7 +17,7 @@ export function TransferStatusCard({
   const expired = useExpired(transfer?.expiresAt);
   const paused = phase === "paused";
   const processing = phase === "processing";
-  const sharing = Boolean(transfer && !expired);
+  const sharing = transfer && !expired;
   const sentBytes = progress.reduce((sum, entry) => sum + entry.bytes, 0);
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
   const uploaded = progress.filter((entry) => entry.uploaded).length;
@@ -61,37 +60,28 @@ export function TransferStatusCard({
               {percent} %
             </span>
           )}
-          className={sharing ? "transfer-share-heading" : undefined}
         />
-        {!expired && (
-          <div>
-            <div
-              className="transfer-status-panel transfer-progress-panel"
-              data-complete={Boolean(transfer) || undefined}
-              aria-hidden={Boolean(transfer) || undefined}
-            >
-              <div className="min-h-0 space-y-2 overflow-clip">
-                <progress
-                  className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
-                  aria-label="Progression de l’envoi"
-                  value={percent}
-                  max={100}
-                />
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  <p>
-                    {paused
-                      ? "Reprenez l’envoi pour créer le lien de transfert."
-                      : "Gardez cet onglet ouvert jusqu’à la fin de l’envoi."}
-                  </p>
-                  <span className="tabular-nums">
-                    {formatFileSize(sentBytes)} / {formatFileSize(totalBytes)}
-                  </span>
-                </div>
-              </div>
+        {!transfer && (
+          <div className="space-y-2">
+            <progress
+              className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+              aria-label="Progression de l’envoi"
+              value={percent}
+              max={100}
+            />
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <p>
+                {paused
+                  ? "Reprenez l’envoi pour créer le lien de transfert."
+                  : "Gardez cet onglet ouvert jusqu’à la fin de l’envoi."}
+              </p>
+              <span className="tabular-nums">
+                {formatFileSize(sentBytes)} / {formatFileSize(totalBytes)}
+              </span>
             </div>
-            {transfer && <TransferSharePanel url={transfer.url} />}
           </div>
         )}
+        {sharing && <TransferSharePanel token={transfer.token} />}
         {error && (
           <p
             role="alert"

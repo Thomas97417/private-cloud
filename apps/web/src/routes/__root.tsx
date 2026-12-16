@@ -31,7 +31,7 @@ export interface RouterAppContext {
 
 const overlayScrollbarRoutes = new Set([
   "/",
-  "/_authenticated/upload",
+  "/transfert",
   "/_authenticated/settings",
   "/pricing",
   "/terms",
@@ -137,7 +137,7 @@ function RootLayout() {
       <div
         id="contenu"
         tabIndex={-1}
-        className="flex-1 outline-none has-[:is(#upload-hero,#pricing-hero,#error-screen)]:flex has-[:is(#upload-hero,#pricing-hero,#error-screen)]:flex-col"
+        className="flex-1 outline-none has-[:is(#transfer-hero,#pricing-hero,#error-screen)]:flex has-[:is(#transfer-hero,#pricing-hero,#error-screen)]:flex-col"
       >
         <Outlet />
       </div>
