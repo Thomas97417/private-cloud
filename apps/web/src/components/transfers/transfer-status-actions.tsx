@@ -15,7 +15,7 @@ export function TransferStatusActions({
 
   if (result) {
     return (
-      <UploadCardFooter className={expired ? undefined : "transfer-share-actions"}>
+      <UploadCardFooter>
         <Button
           key="new-transfer"
           type="button"

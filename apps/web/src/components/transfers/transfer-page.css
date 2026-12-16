@@ -11,21 +11,4 @@
   #transfer-hero {
     --transfer-gap: 0.75rem;
   }
-
-  #transfer-hero [role="tablist"] {
-    margin-bottom: var(--transfer-gap);
-  }
-
-  #transfer-hero [role="tabpanel"],
-  #transfer-hero .transfer-entry-card {
-    min-height: 56svh;
-  }
-
-  #transfer-hero .transfer-entry-card {
-    padding-block: 1rem;
-  }
-
-  #transfer-hero .transfer-entry-icon {
-    display: none;
-  }
 }

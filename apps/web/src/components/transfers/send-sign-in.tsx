@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Upload } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { TransferEntryCard } from "./transfer-entry-card";
+import { CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export function SendSignIn({ pending }: { pending: boolean }) {
   return (
-    <TransferEntryCard icon={<Upload strokeWidth={1.65} />}>
+    <CardContent className="space-y-6 py-7 text-center">
       <div className="space-y-1.5">
         <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Envoyer des fichiers</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -20,7 +21,7 @@ export function SendSignIn({ pending }: { pending: boolean }) {
           <Link
             to="/sign-in"
             search={{ next: "transfert" }}
-            className={buttonVariants({ size: "lg", className: "rounded-full px-6" })}
+            className={cn(buttonVariants({ size: "lg" }), "rounded-full px-6")}
           >
             Se connecter <ArrowUpRight aria-hidden="true" />
           </Link>
@@ -29,6 +30,6 @@ export function SendSignIn({ pending }: { pending: boolean }) {
           </Link>
         </div>
       )}
-    </TransferEntryCard>
+    </CardContent>
   );
 }

@@ -49,7 +49,7 @@ export function TransferCodeInput({
       autoCorrect="off"
       enterKeyHint="go"
       aria-invalid={invalid}
-      aria-describedby={`${id}-hint ${id}-error`}
+      aria-describedby={`${id}-${invalid ? "error" : "hint"}`}
       onPasteCapture={(event) => {
         const text = event.clipboardData.getData("text/plain").trim();
         if (text.length < SHARE_CODE_LENGTH && !text.includes("#")) return;
@@ -69,6 +69,9 @@ export function TransferCodeInput({
           inline
             ? "border-hero-accent/25 bg-hero/75 text-hero-foreground has-data-active:border-hero-accent/60 has-data-active:ring-hero-accent/10"
             : "border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25",
+          invalid && (inline
+            ? "border-rose-300 has-data-active:border-rose-300 has-data-active:ring-rose-300/20"
+            : "border-destructive has-data-active:border-destructive has-data-active:ring-destructive/15"),
         )}
       >
         {Array.from({ length: SHARE_CODE_LENGTH }, (_, index) => (

@@ -1,4 +1,5 @@
 import { ReceiveTransfer } from "./receive-transfer";
+import { TransferCard, transferPanelClass } from "./transfer-card";
 
 export function ReceiveTransferPage() {
   return (
@@ -16,7 +17,11 @@ export function ReceiveTransferPage() {
           </p>
         </header>
 
-        <ReceiveTransfer />
+        <TransferCard>
+          <div className={transferPanelClass}>
+            <ReceiveTransfer />
+          </div>
+        </TransferCard>
       </div>
     </main>
   );

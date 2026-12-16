@@ -5,7 +5,7 @@ import { Clock3, Download, Files, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AttachmentAction } from "@/components/ui/attachment";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { CardContent, CardTitle } from "@/components/ui/card";
 import { formatExpiry, formatFileSize, transferError } from "@/lib/transfer-format";
 import { ArchiveDownload } from "./archive-download";
 import { TransferAttachment } from "./transfer-attachment";
@@ -48,8 +48,8 @@ export function ReceivedAttachments({
   }
 
   return (
-    <Card className="gap-0 rounded-[1.65rem] py-0 sm:py-0">
-      <header className="grid gap-4 border-b bg-linear-to-br from-primary/12 via-primary/5 to-transparent p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+    <>
+      <header className="grid gap-4 border-b p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6">
         <div className="flex min-w-0 items-start gap-3.5">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/14 text-primary ring-1 ring-primary/18">
             <Files aria-hidden="true" className="size-5" />
@@ -80,7 +80,7 @@ export function ReceivedAttachments({
           />
         )}
       </header>
-      <CardContent className="space-y-3 py-4 sm:py-6">
+      <CardContent className="space-y-3 py-4">
         <iframe
           ref={downloadFrame}
           title="Téléchargement du fichier"
@@ -127,6 +127,6 @@ export function ReceivedAttachments({
           ))}
         </ul>
       </CardContent>
-    </Card>
+    </>
   );
 }

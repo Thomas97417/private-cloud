@@ -1,46 +1,30 @@
-import { api } from "@private-cloud/backend/convex/_generated/api";
-import {
-  isShareToken,
-  type SharedTransfer,
-} from "@private-cloud/backend/shared/transfers";
-import { useAction } from "convex/react";
-import { FileQuestion } from "lucide-react";
-import { useEffect, useState } from "react";
+import { isShareToken } from "@private-cloud/backend/shared/transfers";
+import { useNavigate } from "@tanstack/react-router";
+import { useLayoutEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { useExpired } from "@/hooks/use-expired";
 import { transferError } from "@/lib/transfer-format";
 import { ReceiveCodeForm } from "./receive-code-form";
 import { ReceivedAttachments } from "./received-attachments";
+import { useOpenTransfer, type OpenTransfer } from "./use-open-transfer";
 
 type View =
   | { kind: "loading" }
   | { kind: "entry"; token: string }
   | { kind: "error"; message: string }
-  | {
-      kind: "ready";
-      transfer: SharedTransfer;
-      token: string;
-      localDeadline: number;
-    };
+  | ({ kind: "ready"; token: string } & OpenTransfer);
 
 export function ReceiveTransfer() {
-  const open = useAction(api.transferDownloads.open);
+  const navigate = useNavigate();
+  const open = useOpenTransfer();
   const [view, setView] = useState<View>({ kind: "loading" });
   const [retry, setRetry] = useState(0);
-  const expired = useExpired(
-    view.kind === "ready" ? view.localDeadline : undefined,
-  );
+  const expired = useExpired(view.kind === "ready" ? view.localDeadline : undefined);
 
-  useEffect(() => {
+  // Only a direct link or a history change needs an initial lookup.
+  useLayoutEffect(() => {
     let request = 0;
     async function load() {
       const current = ++request;
@@ -52,18 +36,9 @@ export function ReceiveTransfer() {
 
       setView({ kind: "loading" });
       try {
-        const transfer = await open({ token });
+        const result = await open(token);
         if (current !== request) return;
-        if (!transfer) {
-          setView({ kind: "entry", token });
-          return;
-        }
-        setView({
-          kind: "ready",
-          transfer,
-          token,
-          localDeadline: Date.now() + transfer.expiresAt - transfer.serverTime,
-        });
+        setView(result ? { kind: "ready", token, ...result } : { kind: "entry", token });
       } catch (error) {
         if (current === request) {
           setView({ kind: "error", message: transferError(error, "Vérifiez votre connexion, puis réessayez.") });
@@ -79,16 +54,7 @@ export function ReceiveTransfer() {
   }, [open, retry]);
 
   if (view.kind === "loading") {
-    return (
-      <Card aria-busy="true">
-        <CardContent className="flex items-center gap-3">
-          <Skeleton className="size-10 rounded-lg" />
-          <p role="status" className="text-sm text-muted-foreground">
-            Ouverture du transfert…
-          </p>
-        </CardContent>
-      </Card>
-    );
+    return <p role="status" className="p-6 text-center text-sm">Ouverture du transfert…</p>;
   }
 
   if (view.kind === "entry" || (view.kind === "ready" && expired)) {
@@ -96,16 +62,16 @@ export function ReceiveTransfer() {
       <ReceiveCodeForm
         key={view.token}
         token={view.token}
-        onOpen={(code) => {
-          if (window.location.hash === `#${code}`) setRetry((value) => value + 1);
-          else window.location.hash = code;
+        onOpen={(token, result) => {
+          setView({ kind: "ready", token, ...result });
+          void navigate({ hash: token, search: true, resetScroll: false });
         }}
       />
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {view.kind === "ready" ? (
         <ReceivedAttachments
           key={view.token}
@@ -114,29 +80,22 @@ export function ReceiveTransfer() {
           onUnavailable={() => setView({ kind: "entry", token: view.token })}
         />
       ) : (
-        <Card className="mx-auto max-w-lg">
-          <CardHeader>
-            <span className="mb-2 grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
-              <FileQuestion aria-hidden="true" className="size-5" />
-            </span>
-            <CardTitle>Impossible d’ouvrir le transfert</CardTitle>
-            <CardDescription>{view.message}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>
-              Réessayer
-            </Button>
-          </CardContent>
-        </Card>
+        <CardContent className="space-y-3 pt-6 text-center">
+          <CardTitle>Impossible d’ouvrir le transfert</CardTitle>
+          <CardDescription>{view.message}</CardDescription>
+          <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+            Réessayer
+          </Button>
+        </CardContent>
       )}
       <Button
         type="button"
         variant="outline"
-        className="self-center rounded-full text-card-foreground"
+        className="mb-5 self-center rounded-full"
         onClick={() => { window.location.hash = ""; }}
       >
         Saisir un autre code
       </Button>
-    </div>
+    </>
   );
 }

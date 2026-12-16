@@ -39,7 +39,7 @@ export function ActiveTransfers({
   return (
     <aside
       aria-labelledby="active-transfers active-transfers-count"
-      className="@container flex max-h-120 min-w-0 flex-col overflow-hidden rounded-[1.65rem] border bg-card/95 text-card-foreground shadow-xl shadow-black/25 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0"
+      className="@container flex max-h-120 min-w-0 flex-col overflow-hidden rounded-[1.65rem] border bg-card/95 text-card-foreground shadow-xl shadow-black/25"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
         <h2 id="active-transfers" className="font-semibold tracking-tight">

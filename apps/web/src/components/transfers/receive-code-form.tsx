@@ -1,62 +1,60 @@
-import { normalizeShareCode, SHARE_CODE_LENGTH } from "@private-cloud/backend/shared/share-code";
-import { ArrowRight, Download, X } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ArrowRight, X } from "lucide-react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { TransferCodeInput } from "./transfer-code-input";
-import { TransferEntryCard } from "./transfer-entry-card";
+import { useTransferCode, type TransferOpenHandler } from "./use-transfer-code";
 
 interface ReceiveCodeFormProps {
   token?: string;
-  onOpen: (code: string) => void;
+  onOpen: TransferOpenHandler;
   onCancel?: () => void;
 }
 
 export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFormProps) {
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
   const inline = Boolean(onCancel);
-  const [value, setValue] = useState(() => normalizeShareCode(token)?.replaceAll("-", "") ?? "");
-  const [error, setError] = useState(token ? "Ce lien ou ce code est invalide, a expiré ou a été révoqué." : "");
-
-  useLayoutEffect(() => {
-    if (!token) input.current?.focus({ preventScroll: true });
-  }, [token]);
+  const { input, value, error, pending, submit, update, showError } = useTransferCode(token, onOpen);
 
   const form = (
     <form
       className={inline
         ? "absolute inset-x-0 inset-y-(--receive-inset) grid grid-cols-2 content-center items-center gap-2 px-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:px-2"
-        : "space-y-5"}
+        : "space-y-5 text-center sm:space-y-6"}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel?.();
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        const code = normalizeShareCode(value);
-        if (code) return onOpen(code);
-        setError(value.length < SHARE_CODE_LENGTH
-          ? "Saisissez les 16 caractères du code."
-          : "Les caractères 0, 1, I, L et O sont exclus.");
-        input.current?.focus();
+        void submit();
       }}
     >
       <div className={inline ? "absolute inset-x-0 top-full mt-3" : "space-y-1.5"}>
         <Label htmlFor={id} className={inline ? "sr-only" : "justify-center text-xl font-semibold tracking-tight sm:text-2xl"}>
           Code de transfert
         </Label>
-        <p
-          id={`${id}-hint`}
-          className={cn(
-            "text-sm",
-            inline ? "text-hero-muted" : "text-muted-foreground [@media(height<22rem)]:sr-only",
-            inline && error && "sr-only",
-          )}
-        >
-          {inline ? "Saisissez le code ou collez le lien." : "Saisissez les 16 caractères du code ou collez le lien reçu."}
-        </p>
+        <div className="grid items-center text-sm">
+          <p
+            id={`${id}-hint`}
+            className={cn(
+              "col-start-1 row-start-1",
+              inline ? "text-hero-muted" : "text-muted-foreground",
+              error && "invisible",
+            )}
+          >
+            {inline ? "Saisissez le code ou collez le lien." : "Saisissez les 16 caractères du code ou collez le lien reçu."}
+          </p>
+          <p
+            id={`${id}-error`}
+            role="alert"
+            className={cn("col-start-1 row-start-1", inline ? "text-rose-200" : "text-destructive")}
+          >
+            {error}
+          </p>
+        </div>
       </div>
       <TransferCodeInput
         ref={input}
@@ -64,11 +62,8 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
         value={value}
         invalid={Boolean(error)}
         inline={inline}
-        onChange={(next) => {
-          setValue(next);
-          setError("");
-        }}
-        onError={setError}
+        onChange={update}
+        onError={showError}
       />
       {onCancel && (
         <Button
@@ -82,19 +77,11 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
           <span className="sm:sr-only">Annuler</span>
         </Button>
       )}
-      <p
-        id={`${id}-error`}
-        role="alert"
-        className={cn(
-          "text-sm empty:hidden",
-          inline ? "absolute inset-x-0 top-full mt-3 text-rose-200" : "text-destructive",
-        )}
-      >
-        {error}
-      </p>
       <Button
         type="submit"
         size={inline ? "default" : "lg"}
+        aria-disabled={pending}
+        aria-busy={pending}
         aria-label="Ouvrir le transfert"
         title={inline ? "Ouvrir le transfert" : undefined}
         className={cn(
@@ -109,9 +96,5 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
   );
 
   if (inline) return form;
-  return (
-    <TransferEntryCard icon={<Download strokeWidth={1.65} />}>
-      {form}
-    </TransferEntryCard>
-  );
+  return <CardContent className="mx-auto w-full max-w-96 py-6 sm:max-w-[43rem]">{form}</CardContent>;
 }

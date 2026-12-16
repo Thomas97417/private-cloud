@@ -1,5 +1,5 @@
 import type { TransferLimits } from "@private-cloud/backend/shared/plans";
-import { Plus, Upload } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ export function FileDropzone({
         />
         <div
           data-dragging={dragging || undefined}
-          className="group relative isolate flex min-h-64 flex-1 flex-col items-center justify-center gap-4 px-4 py-7 text-center transition-colors hover:bg-accent/35 data-dragging:bg-accent sm:py-9"
+          className="relative isolate flex min-h-52 flex-1 flex-col items-center justify-center gap-5 px-4 py-7 text-center hover:bg-accent/35 data-dragging:bg-accent"
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes("Files")) return;
             event.preventDefault();
@@ -70,9 +70,6 @@ export function FileDropzone({
             if (files.length) onSelect(files);
           }}
         >
-          <span className="grid size-16 place-items-center rounded-[1.25rem] border border-primary/20 bg-card/85 text-primary shadow-lg shadow-primary/10 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-data-dragging:-translate-y-1">
-            <Upload aria-hidden="true" className="size-7" strokeWidth={1.65} />
-          </span>
           <div className="space-y-1">
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
               {dragging ? "Relâchez pour envoyer" : "Déposez vos fichiers ici"}
