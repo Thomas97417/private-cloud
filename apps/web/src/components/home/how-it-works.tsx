@@ -31,7 +31,7 @@ const steps = [
   {
     anchor: "receive",
     title: "Téléchargez sans compte",
-    detail: `Le destinataire dispose de ${TRANSFER_LIFETIME_MS / 3_600_000} heures après l’envoi pour ouvrir le lien et récupérer vos fichiers.`,
+    detail: `Le destinataire dispose de ${TRANSFER_LIFETIME_MS / 3_600_000}\u00a0heures après l’envoi pour ouvrir le lien et récupérer vos fichiers.`,
     Preview: ReceivePreview,
   },
 ] as const;
@@ -48,7 +48,7 @@ export function HowItWorks() {
       <div className="site-container">
         <h2
           id="how-title"
-          className="pr-5 text-[clamp(2.65rem,5.65vw,5.15rem)] leading-[0.97] font-semibold tracking-[-0.065em] md:pr-0 md:text-center"
+          className="text-center text-[clamp(2.65rem,5.65vw,5.15rem)] leading-[0.97] font-semibold tracking-[-0.065em]"
         >
           Un transfert{" "}
           <em className="block font-serif text-[1.14em] leading-[0.9] font-normal tracking-[-0.04em] text-primary md:inline">
@@ -61,18 +61,18 @@ export function HowItWorks() {
             {steps.map(({ anchor, title, detail, Preview }) => (
               <li
                 key={anchor}
-                className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-16"
+                className="grid place-items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-16"
               >
                 <div
                   className={cn(
-                    "relative z-20 max-w-md pr-8 md:pr-0",
+                    "relative z-20 w-full max-w-md px-4 text-center text-balance md:px-0",
                     anchor === "share" && "md:order-last",
                   )}
                 >
-                  <h3 className="text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em]">
+                  <h3 className="mx-auto text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em] md:max-w-[12ch]">
                     {title}
                   </h3>
-                  <p className="mt-3 max-w-[36ch] text-base leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
+                  <p className="mx-auto mt-3 max-w-[36ch] text-base leading-relaxed text-muted-foreground lg:mt-4 lg:text-lg">
                     {detail}
                   </p>
                   {anchor === "receive" && (
