@@ -90,7 +90,7 @@ export function TransferShareControls({
           <Button
             type="button"
             size="sm"
-            className="h-8 rounded-lg px-2 dark:bg-hero-action dark:text-hero-action-foreground dark:hover:bg-white"
+            className="h-8 rounded-lg bg-hero-action px-2 text-hero-action-foreground hover:bg-white"
             aria-label={copied ? "Lien copié" : "Copier le lien"}
             onClick={copy}
           >

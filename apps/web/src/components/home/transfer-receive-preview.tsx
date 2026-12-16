@@ -13,7 +13,7 @@ export function ReceivePreview() {
         height={734}
         loading="lazy"
         decoding="async"
-        className="h-auto w-full drop-shadow-[0_13px_16px_#1c102b55] dark:drop-shadow-[0_15px_18px_#0c051a9c]"
+        className="h-auto w-full drop-shadow-[0_15px_18px_#0c051a9c]"
       />
       <div className="absolute inset-x-[12.5%] top-[6.5%] bottom-[29%] grid place-items-center overflow-hidden [container-type:inline-size]">
         <div className="receive-preview-panel w-[82%] rounded-[3cqw] border border-white/22 bg-linear-to-b from-[#2b1944e8] to-[#1d122ce8] px-[3cqw] py-[2.8cqw] text-[#faf5ff] shadow-[0_7px_20px_#12062270]">

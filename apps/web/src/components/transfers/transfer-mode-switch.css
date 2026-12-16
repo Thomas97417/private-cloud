@@ -1,10 +1,4 @@
 .folder-tabs {
-  --folder-top: color-mix(in srgb, var(--accent) 70%, var(--primary));
-  --folder-back: #55416f;
-  --folder-paper: var(--card);
-}
-
-.dark .folder-tabs {
   --folder-top: color-mix(in srgb, var(--accent) 58%, var(--primary));
   --folder-back: #372b48;
   --folder-paper: var(--color-hero-action);

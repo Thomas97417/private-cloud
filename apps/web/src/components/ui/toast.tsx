@@ -59,7 +59,7 @@ function ToastList() {
       swipeDirection={["right", "left", "down"]}
       className={cn(
         "pointer-events-auto absolute right-0 bottom-0 w-full origin-top rounded-xl border border-primary/15 bg-card text-foreground outline-none select-none",
-        "shadow-[0_16px_44px_-18px_#47258065] dark:shadow-black/40",
+        "shadow-[0_16px_44px_-18px] shadow-black/40",
         "focus-visible:ring-2 focus-visible:ring-ring data-[type=error]:border-destructive/20",
       )}
     >

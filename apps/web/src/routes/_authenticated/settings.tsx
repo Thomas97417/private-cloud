@@ -9,10 +9,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (
     search: Record<string, unknown>,
   ): { section?: SettingsSection } => ({
-    section:
-      search.section === "security" || search.section === "appearance"
-        ? search.section
-        : undefined,
+    section: search.section === "security" ? "security" : undefined,
   }),
   head: () => ({ meta: [{ title: "Paramètres — Fugace" }] }),
   component: SettingsRoute,

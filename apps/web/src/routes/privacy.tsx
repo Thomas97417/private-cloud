@@ -114,19 +114,13 @@ const sections: LegalSection[] = [
   },
   {
     id: "cookies",
-    title: "Cookies et préférences",
+    title: "Cookies et navigation",
     icon: Cookie,
     content: (
       <p>
         Des cookies maintiennent votre session ouverte. Le navigateur
         synchronise les changements de session entre vos onglets et mémorise
-        votre position de lecture quand vous revenez sur une page. Il conserve
-        aussi votre choix de thème dans son stockage local. Vous pouvez le
-        modifier dans les{" "}
-        <Link to="/settings" search={{ section: "appearance" }}>
-          paramètres d’apparence
-        </Link>
-        .
+        votre position de lecture quand vous revenez sur une page.
       </p>
     ),
   },
