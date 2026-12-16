@@ -49,7 +49,11 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
         </Label>
         <p
           id={`${id}-hint`}
-          className={cn("text-sm", inline ? "text-hero-muted" : "text-muted-foreground", inline && error && "sr-only")}
+          className={cn(
+            "text-sm",
+            inline ? "text-hero-muted" : "text-muted-foreground [@media(height<22rem)]:sr-only",
+            inline && error && "sr-only",
+          )}
         >
           {inline ? "Saisissez le code ou collez le lien." : "Saisissez les 16 caractères du code ou collez le lien reçu."}
         </p>
