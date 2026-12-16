@@ -106,7 +106,7 @@ bun run dev
 1. Ouvrir [Private Cloud en local](http://localhost:3001) et se connecter.
 2. Sur `/transfert`, choisir « Envoyer », envoyer un petit fichier et copier le lien généré. L’ancienne adresse `/upload` redirige vers cette page.
 3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Toute personne ayant le lien peut télécharger pendant sa période de validité.
-4. Sans se connecter, choisir « Recevoir » sur `/transfert` ou « Recevoir des fichiers » sur l’accueil. Coller le lien ou saisir la partie après le `#`. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
+4. Sans se connecter, cliquer sur « Accéder aux transferts » depuis l’accueil, puis choisir « Recevoir ». Coller le lien ou saisir la partie après le `#`. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
 5. Révoquer le lien depuis l’écran d’envoi et vérifier que le lien et le code ne permettent plus de télécharger les fichiers.
 
 Convex utilise `BETTER_AUTH_SECRET` pour retrouver le même code dans les transferts actifs. Changer ce secret invalide les codes déjà émis. L’index `by_code_hash` contient uniquement les empreintes des codes. L’index `by_share_hash` reste dédié aux reprises d’envoi et aux anciens liens.
