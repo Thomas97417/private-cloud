@@ -56,12 +56,12 @@ export function HowItWorks() {
           </em>
         </h2>
 
-        <div ref={stepsRef} className="relative mt-12 sm:mt-16 lg:mt-20">
+        <div ref={stepsRef} className="relative mx-auto mt-12 max-w-[60rem] sm:mt-16 lg:mt-20">
           <ol className="transfer-steps-list grid gap-y-16 sm:gap-y-24 lg:gap-y-30">
             {steps.map(({ anchor, title, detail, Preview }) => (
               <li
                 key={anchor}
-                className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-24"
+                className="grid items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-16"
               >
                 <div
                   className={cn(
