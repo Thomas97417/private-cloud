@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Transférez vos fichiers d’un appareil à l’autre par lien ou QR code.",
+          "Transférez vos fichiers d’un appareil à l’autre par lien, code de transfert ou QR code.",
       },
     ],
   }),

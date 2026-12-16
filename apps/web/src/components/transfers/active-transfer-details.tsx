@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useExpired } from "@/hooks/use-expired";
 import { formatExpiry, transferError, transferUrl } from "@/lib/transfer-format";
 import { ActiveTransferFiles } from "./active-transfer-files";
-import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
+import { TransferCode, TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 import { useActiveTransferFiles } from "./use-active-transfer-files";
 
 type LinkState =
@@ -99,6 +99,7 @@ export function ActiveTransferDetails({ id, expanded }: { id: Id<"transfers">; e
         className="grid items-center gap-3 rounded-xl bg-accent/35 p-2.5 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div className="min-w-0 space-y-2">
+          <TransferCode token={state.token} />
           <TransferShareControls url={url} layout="inline" />
           <p className="text-xs leading-relaxed text-muted-foreground">
             Disponible jusqu’à{" "}

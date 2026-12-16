@@ -89,7 +89,7 @@ export function TransferStatusCard({
                 </div>
               </div>
             </div>
-            {transfer && <TransferSharePanel url={transfer.url} />}
+            {transfer && <TransferSharePanel token={transfer.token} />}
           </div>
         )}
         {error && (

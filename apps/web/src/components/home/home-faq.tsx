@@ -14,18 +14,32 @@ const questions = [
     id: "pourquoi",
     question: "Pourquoi utiliser Fugace ?",
     answer:
-      "Avec Fugace, vous partagez vos fichiers en quelques gestes, même quand une pièce jointe est trop volumineuse ou que les appareils utilisent des outils de transfert différents. Déposez-les, puis envoyez le lien ou faites scanner le QR code. Le destinataire les télécharge directement dans son navigateur.",
+      "Avec Fugace, vous partagez vos fichiers en quelques gestes, même quand une pièce jointe est trop volumineuse ou que les appareils utilisent des outils de transfert différents. Déposez-les, puis envoyez le lien, dictez le code ou faites scanner le QR code. Le destinataire les télécharge directement dans son navigateur.",
   },
   {
     id: "compte",
     question: "Faut-il un compte pour envoyer ou recevoir ?",
     answer:
-      "Connectez-vous pour envoyer vos fichiers. Votre destinataire les télécharge sans compte via le lien ou le QR code.",
+      "Connectez-vous pour envoyer vos fichiers. Votre destinataire les télécharge sans compte via le lien, le code de transfert ou le QR code.",
+  },
+  {
+    id: "code",
+    question: "Où saisir un code de transfert ?",
+    answer: (
+      <>
+        Choisissez{" "}
+        <Link to="/t" className="font-semibold underline underline-offset-4">
+          Recevoir des fichiers
+        </Link>
+        , puis saisissez les quatre groupes de quatre caractères. Les tirets sont
+        facultatifs et les majuscules comme les minuscules sont acceptées.
+      </>
+    ),
   },
   {
     id: "validite",
     question: "Combien de temps le lien reste-t-il valide ?",
-    answer: `Le lien et le QR code restent valables pendant ${TRANSFER_LIFETIME_MS / 3_600_000} heures après la fin de l’envoi. Passé ce délai, renvoyez les fichiers pour obtenir un nouveau lien.`,
+    answer: `Le lien, le code de transfert et le QR code restent valables pendant ${TRANSFER_LIFETIME_MS / 3_600_000} heures après la fin de l’envoi. Passé ce délai, renvoyez les fichiers pour obtenir un nouveau lien.`,
   },
   {
     id: "limites",
@@ -48,13 +62,13 @@ const questions = [
     id: "acces",
     question: "Qui peut télécharger mes fichiers ?",
     answer:
-      "Toute personne qui dispose du lien ou du QR code peut télécharger les fichiers tant que le transfert est actif. Partagez l’accès uniquement avec les destinataires de votre choix.",
+      "Toute personne qui dispose du lien, du code de transfert ou du QR code peut télécharger les fichiers tant que le transfert est actif. Partagez l’accès uniquement avec les destinataires de votre choix.",
   },
   {
     id: "revocation",
     question: "Puis-je désactiver un lien déjà partagé ?",
     answer:
-      "Oui. Dans la liste « Transferts actifs » de votre espace d’envoi, utilisez « Révoquer le lien ». Le lien et le QR code cessent de donner accès aux fichiers.",
+      "Oui. Dans la liste « Transferts actifs » de votre espace d’envoi, utilisez « Révoquer le lien ». Le lien, le code de transfert et le QR code cessent de donner accès aux fichiers.",
   },
 ] as const;
 

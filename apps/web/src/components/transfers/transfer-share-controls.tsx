@@ -1,3 +1,4 @@
+import { normalizeShareCode } from "@private-cloud/backend/shared/share-code";
 import { Check, Copy, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useId, useRef, useState } from "react";
@@ -6,6 +7,19 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+
+export function TransferCode({ token }: { token: string }) {
+  const code = normalizeShareCode(token);
+  if (!code) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <span className="text-sm font-semibold tracking-tight">Code de transfert</span>
+      <code className="font-mono text-base font-semibold tracking-wide whitespace-nowrap text-primary uppercase select-all">
+        {code}
+      </code>
+    </div>
+  );
+}
 
 export function TransferShareControls({
   url,

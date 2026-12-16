@@ -1,14 +1,13 @@
-import { Link } from "@tanstack/react-router";
 import { api } from "@private-cloud/backend/convex/_generated/api";
 import {
   isShareToken,
   type SharedTransfer,
 } from "@private-cloud/backend/shared/transfers";
 import { useAction } from "convex/react";
-import { ArrowLeft, FileQuestion } from "lucide-react";
+import { FileQuestion } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,10 +17,14 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useExpired } from "@/hooks/use-expired";
+import { transferError } from "@/lib/transfer-format";
+import { ReceiveCodeForm } from "./receive-code-form";
 import { ReceivedAttachments } from "./received-attachments";
 
 type View =
-  | { kind: "loading" | "unavailable" | "error" }
+  | { kind: "loading" }
+  | { kind: "entry"; token: string }
+  | { kind: "error"; message: string }
   | {
       kind: "ready";
       transfer: SharedTransfer;
@@ -43,7 +46,7 @@ export function ReceiveTransferPage() {
       const current = ++request;
       const token = window.location.hash.slice(1);
       if (!isShareToken(token)) {
-        setView({ kind: "unavailable" });
+        setView({ kind: "entry", token });
         return;
       }
 
@@ -52,7 +55,7 @@ export function ReceiveTransferPage() {
         const transfer = await open({ token });
         if (current !== request) return;
         if (!transfer) {
-          setView({ kind: "unavailable" });
+          setView({ kind: "entry", token });
           return;
         }
         setView({
@@ -61,8 +64,10 @@ export function ReceiveTransferPage() {
           token,
           localDeadline: Date.now() + transfer.expiresAt - transfer.serverTime,
         });
-      } catch {
-        if (current === request) setView({ kind: "error" });
+      } catch (error) {
+        if (current === request) {
+          setView({ kind: "error", message: transferError(error, "Vérifiez votre connexion, puis réessayez.") });
+        }
       }
     }
     void load();
@@ -102,41 +107,32 @@ export function ReceiveTransferPage() {
             key={view.token}
             token={view.token}
             transfer={view.transfer}
-            onUnavailable={() => setView({ kind: "unavailable" })}
+            onUnavailable={() => setView({ kind: "entry", token: view.token })}
           />
-        ) : (
-          <Card>
+        ) : view.kind === "error" ? (
+          <Card className="mx-auto max-w-lg">
             <CardHeader>
               <span className="mb-2 grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
                 <FileQuestion aria-hidden="true" className="size-5" />
               </span>
-              <CardTitle>
-                {view.kind === "error"
-                  ? "Impossible d’ouvrir le transfert"
-                  : "Lien indisponible"}
-              </CardTitle>
-              <CardDescription>
-                {view.kind === "error"
-                  ? "Vérifiez votre connexion, puis réessayez."
-                  : "Ce lien est invalide, a expiré ou a été révoqué. Demandez un nouveau lien à l’émetteur."}
-              </CardDescription>
+              <CardTitle>Impossible d’ouvrir le transfert</CardTitle>
+              <CardDescription>{view.message}</CardDescription>
             </CardHeader>
             <CardContent>
-              {view.kind === "error" ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setRetry((value) => value + 1)}
-                >
-                  Réessayer
-                </Button>
-              ) : (
-                <Link to="/" className={buttonVariants({ variant: "outline" })}>
-                  <ArrowLeft aria-hidden="true" /> Retour à l’accueil
-                </Link>
-              )}
+              <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+                Réessayer
+              </Button>
             </CardContent>
           </Card>
+        ) : (
+          <ReceiveCodeForm
+            key={view.token}
+            token={view.token}
+            onOpen={(code) => {
+              if (window.location.hash === `#${code}`) setRetry((value) => value + 1);
+              else window.location.hash = code;
+            }}
+          />
         )}
       </div>
     </main>

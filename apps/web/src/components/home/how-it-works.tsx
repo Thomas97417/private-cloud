@@ -25,7 +25,7 @@ const steps = [
   {
     anchor: "share",
     title: "Partagez le transfert",
-    detail: "Copiez le lien pour l’envoyer à distance ou faites scanner le QR code à quelqu’un près de vous.",
+    detail: "Envoyez le lien, dictez le code de transfert ou faites scanner le QR code.",
     Preview: SharePreview,
   },
   {

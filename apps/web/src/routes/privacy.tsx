@@ -66,7 +66,7 @@ const sections: LegalSection[] = [
           d’expiration du lien.
         </p>
         <p>
-          <strong>Toute personne qui possède le lien ou le QR code</strong> peut
+          <strong>Toute personne qui possède le lien, le code de transfert ou le QR code</strong> peut
           voir le nom et la taille de chaque fichier et le télécharger sans
           compte. Vous pouvez révoquer le lien dans votre{" "}
           <UploadLink>espace d’envoi</UploadLink>.
@@ -81,7 +81,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Le lien et le QR code expirent{" "}
+          Le lien, le code de transfert et le QR code expirent{" "}
           <strong>{lifetimeHours}&nbsp;heures après la fin de l’envoi</strong>.
           Un envoi inachevé expire {lifetimeHours}&nbsp;heures après son
           démarrage.

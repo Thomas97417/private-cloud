@@ -17,14 +17,10 @@ export interface UploadEntry {
 type GetUrls = (fileIndex: number, parts: number[]) => Promise<UploadAuthorization>;
 type Report = (fileIndex: number, bytes: number) => void;
 
-function hex(bytes: Uint8Array) {
+// The reservation key is reused on upload retries. Only Convex issues share codes.
+export function makeDraftKey() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-export async function makeShareToken() {
-  const token = hex(crypto.getRandomValues(new Uint8Array(24)));
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return { token, shareHash: hex(new Uint8Array(hash)) };
 }
 
 export function uploadedBytes(entry: UploadEntry) {

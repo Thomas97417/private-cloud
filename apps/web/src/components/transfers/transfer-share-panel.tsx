@@ -1,9 +1,12 @@
-import { TransferQrCode, TransferShareControls } from "./transfer-share-controls";
+import { transferUrl } from "@/lib/transfer-format";
+import { TransferCode, TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 
-export function TransferSharePanel({ url }: { url: string }) {
+export function TransferSharePanel({ token }: { token: string }) {
+  const url = transferUrl(token);
   return (
     <div className="transfer-status-panel transfer-share-panel">
-      <div className="min-h-0 overflow-clip [overflow-clip-margin:3px]">
+      <div className="min-h-0 space-y-3 overflow-clip [overflow-clip-margin:3px]">
+        <TransferCode token={token} />
         <div className="grid items-center gap-2 min-[360px]:grid-cols-[minmax(0,1fr)_auto] min-[360px]:gap-3 sm:gap-4">
           <div className="min-w-0 space-y-3">
             <p className="text-sm leading-relaxed text-muted-foreground">

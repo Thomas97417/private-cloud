@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { UploadLink } from "@/components/transfers/upload-link";
@@ -24,17 +24,29 @@ export function HomeHero() {
               </em>
             </h1>
             <p className="mx-auto mt-7 max-w-[43ch] text-base leading-relaxed text-hero-muted sm:mt-8 sm:text-[1.07rem]">
-              Partagez vos fichiers par lien ou QR code. Le destinataire les
-              télécharge <strong className="font-semibold text-white">sans compte.</strong>
+              Partagez vos fichiers par lien, code ou QR&nbsp;code.
+              Le destinataire les télécharge{" "}
+              <strong className="font-semibold text-white">sans&nbsp;compte.</strong>
             </p>
-            <UploadLink
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "mt-6 gap-3 rounded-full bg-hero-action px-5 text-hero-action-foreground hover:bg-white sm:mt-8",
-              )}
-            >
-              Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
-            </UploadLink>
+            <div className="mx-auto mt-6 grid w-fit gap-3 sm:mt-8 sm:grid-cols-2">
+              <UploadLink
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "gap-3 rounded-full bg-hero-action px-5 text-hero-action-foreground hover:bg-white",
+                )}
+              >
+                Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
+              </UploadLink>
+              <Link
+                to="/t"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "gap-3 rounded-full border-hero-action/50 bg-hero/35 px-5 hover:bg-hero-action/15",
+                )}
+              >
+                Recevoir des fichiers <ArrowDownLeft aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
 

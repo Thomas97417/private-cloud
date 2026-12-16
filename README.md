@@ -1,6 +1,6 @@
 # Private Cloud
 
-Private Cloud permet de transférer jusqu’à 10 fichiers, pour un total de 1 Go, entre deux appareils. L’émetteur se connecte et reçoit un lien et un QR code. Le destinataire télécharge les fichiers sans compte pendant les deux heures qui suivent la fin de l’envoi.
+Private Cloud permet de transférer jusqu’à 10 fichiers, pour un total de 1 Go, entre deux appareils. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Le destinataire télécharge les fichiers sans compte pendant les deux heures qui suivent la fin de l’envoi.
 
 L’application utilise React, TanStack Start, Convex, Better Auth et Cloudflare R2. Les fichiers sont envoyés directement du navigateur vers R2. Convex vérifie les fichiers reçus, gère les liens et lance la purge des transferts expirés toutes les cinq minutes.
 
@@ -106,7 +106,10 @@ bun run dev
 1. Ouvrir [Private Cloud en local](http://localhost:3001) et se connecter.
 2. Sur `/upload`, envoyer un petit fichier, puis copier le lien généré.
 3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Toute personne ayant le lien peut télécharger pendant sa période de validité.
-4. Révoquer le lien depuis l’écran d’envoi et vérifier que la page de réception le signale comme indisponible après rechargement.
+4. Depuis l’accueil, choisir « Recevoir des fichiers » et saisir uniquement la partie après le `#` du lien. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
+5. Révoquer le lien depuis l’écran d’envoi et vérifier que le lien et le code ne permettent plus de télécharger les fichiers.
+
+Convex utilise `BETTER_AUTH_SECRET` pour retrouver le même code dans les transferts actifs. Changer ce secret invalide les codes déjà émis. L’index `by_code_hash` contient uniquement les empreintes des codes. L’index `by_share_hash` reste dédié aux reprises d’envoi et aux anciens liens.
 
 Pour tester le QR code entre deux appareils, servir le frontend à une URL HTTPS accessible aux deux et configurer cette origine dans Convex et dans le CORS de R2. Après une modification de `apps/web/.env`, relancer le frontend.
 
