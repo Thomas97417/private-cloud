@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -55,7 +55,7 @@ export function SocialLoginButtons({ callbackURL }: { callbackURL: string }) {
         provider,
         callbackURL,
       });
-      if (error) toast.error("Impossible de démarrer la connexion. Réessayez.");
+      if (error) notify.error("Impossible de démarrer la connexion");
     } finally {
       setPending(undefined);
     }

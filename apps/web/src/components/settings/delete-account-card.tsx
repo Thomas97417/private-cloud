@@ -3,10 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { Loader2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { SettingRow, SettingsCard } from "./settings-card";
 import {
   AlertDialog,
@@ -30,12 +30,13 @@ export default function DeleteAccountCard() {
     try {
       const { error } = await authClient.deleteUser();
       if (error) {
-        toast.error(
+        notify.error(
+          "Impossible de supprimer le compte",
           error.code === "SUBSCRIPTION_RENEWS"
-            ? "Résiliez votre abonnement depuis les tarifs avant de supprimer votre compte."
+            ? "Résiliez d’abord votre abonnement depuis la page Tarifs."
             : error.status === 401
               ? "Reconnectez-vous avant de supprimer votre compte."
-              : "Impossible de supprimer le compte. Réessayez.",
+              : undefined,
         );
         return;
       }

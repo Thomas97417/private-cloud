@@ -2,10 +2,10 @@ import { normalizeShareCode } from "@private-cloud/backend/shared/share-code";
 import { Check, Copy, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useId, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
 export function TransferCode({ token }: { token: string }) {
@@ -40,11 +40,11 @@ export function TransferShareControls({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Lien copié.");
+      notify.success("Lien copié");
     } catch {
       input.current?.focus();
       input.current?.select();
-      toast.info("Le lien est sélectionné. Copiez-le depuis le champ.");
+      notify.info("Lien sélectionné", "Copiez-le depuis le champ.");
     }
   }
 

@@ -2,9 +2,9 @@ import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { Id } from "@private-cloud/backend/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { notify } from "@/lib/notify";
 import { transferError } from "@/lib/transfer-format";
 import { ActiveTransferRow } from "./active-transfer-row";
 
@@ -26,10 +26,11 @@ export function ActiveTransfers({
     try {
       await revoke({ transferId });
       setExpandedId((current) => (current === transferId ? undefined : current));
-      toast.success("Lien révoqué.");
+      notify.success("Lien révoqué");
     } catch (error) {
-      toast.error(
-        transferError(error, "Impossible de révoquer le lien. Réessayez."),
+      notify.error(
+        "Impossible de révoquer le lien",
+        transferError(error, "Réessayez dans un instant."),
       );
     } finally {
       setRevoking(undefined);

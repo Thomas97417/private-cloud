@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, LogOut, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -66,12 +66,16 @@ export default function SessionsCard() {
         window.location.assign("/");
         return;
       }
-      toast.success(
-        token ? "Appareil déconnecté." : "Autres appareils déconnectés.",
+      notify.success(
+        token ? "Appareil déconnecté" : "Autres appareils déconnectés",
       );
       await queryClient.invalidateQueries({ queryKey: ["sessions"] });
     } catch {
-      toast.error("Impossible de déconnecter les appareils. Réessayez.");
+      notify.error(
+        token
+          ? "Impossible de déconnecter cet appareil"
+          : "Impossible de déconnecter les appareils",
+      );
     } finally {
       setPending(undefined);
     }

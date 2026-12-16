@@ -2,7 +2,6 @@ import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MailCheck } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { authDestination, signInCallback, type AuthNext } from "@/lib/auth-destination";
+import { notify } from "@/lib/notify";
 import { authLinkClass } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 import { SocialLoginButtons } from "./social-login-buttons";
@@ -50,10 +50,11 @@ export default function SignUpForm({ next }: { next?: AuthNext }) {
         callbackURL: signInCallback(next),
       });
       if (error) {
-        toast.error(
+        notify.error(
+          "Inscription impossible",
           error.status === 422
-            ? "Vérifiez les informations saisies ou connectez-vous si vous avez déjà un compte."
-            : "Impossible de créer le compte. Réessayez.",
+            ? "Vérifiez vos informations ou connectez-vous si vous avez déjà un compte."
+            : undefined,
         );
         return;
       }

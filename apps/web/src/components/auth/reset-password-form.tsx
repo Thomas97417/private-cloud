@@ -1,12 +1,12 @@
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { BackToSignIn } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 
@@ -37,14 +37,15 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
         token,
       });
       if (error) {
-        toast.error(
+        notify.error(
+          "Réinitialisation impossible",
           error.code === "INVALID_TOKEN"
-            ? "Ce lien est invalide ou a expiré."
-            : "Impossible de réinitialiser le mot de passe. Réessayez.",
+            ? "Ce lien est invalide ou a expiré. Demandez un nouveau lien."
+            : undefined,
         );
         return;
       }
-      toast.success("Mot de passe réinitialisé.");
+      notify.success("Mot de passe réinitialisé");
       await navigate({ to: "/sign-in" });
     },
   });

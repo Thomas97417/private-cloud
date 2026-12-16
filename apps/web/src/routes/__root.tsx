@@ -16,8 +16,9 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { PageScrollbar } from "@/components/page-scrollbar";
 import { SiteFooter } from "@/components/site-footer";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 import Header from "../components/header";
 import NotFound from "../components/not-found";
@@ -142,7 +143,13 @@ function RootLayout() {
         <Outlet />
       </div>
       {!standaloneAuth && <SiteFooter />}
-      <Toaster richColors />
+      <Toaster
+        className={cn(
+          standaloneAuth && "dark",
+          // Leave space for the router devtools on small screens.
+          import.meta.env.DEV && "max-sm:bottom-12",
+        )}
+      />
       {import.meta.env.DEV && (
         <TanStackRouterDevtools position="bottom-left" />
       )}

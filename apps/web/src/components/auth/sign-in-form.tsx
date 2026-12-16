@@ -1,7 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { authDestination, type AuthNext } from "@/lib/auth-destination";
+import { notify } from "@/lib/notify";
 import { authLinkClass } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 import { SocialLoginButtons } from "./social-login-buttons";
@@ -27,11 +27,14 @@ export default function SignInForm({ next }: { next?: AuthNext }) {
     onSubmit: async ({ value }) => {
       const { error } = await authClient.signIn.email(value);
       if (error) {
-        if (error.status === 403)
-          toast.error("Vérifiez votre adresse e-mail avant de vous connecter.");
-        else if (error.status === 401)
-          toast.error("Adresse e-mail ou mot de passe incorrect.");
-        else toast.error("La connexion a échoué. Réessayez.");
+        notify.error(
+          "Connexion impossible",
+          error.status === 403
+            ? "Vérifiez votre adresse e-mail avant de vous connecter."
+            : error.status === 401
+              ? "Adresse e-mail ou mot de passe incorrect."
+              : undefined,
+        );
         return;
       }
       window.location.assign(returnTo);
