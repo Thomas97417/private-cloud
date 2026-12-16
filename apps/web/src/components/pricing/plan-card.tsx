@@ -11,12 +11,8 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
 
+import { AnimatedPrice } from "./animated-price";
 import { PixelCardEffect } from "./pixel-card-effect";
-
-const euro = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-});
 
 const descriptions: Record<TransferPlan, string> = {
   free: "Pour vos envois ponctuels.",
@@ -83,7 +79,11 @@ export function PlanCard({
           {typeof displayedMonthlyPrice === "number" ? (
             <>
               <span className="text-[clamp(2.5rem,4.2vw,3.5rem)] leading-none font-semibold tracking-[-0.072em] tabular-nums">
-                {priceAmount === 0 ? "0 €" : euro.format(displayedMonthlyPrice)}
+                {priceAmount === 0 ? (
+                  "0 €"
+                ) : (
+                  <AnimatedPrice value={displayedMonthlyPrice} />
+                )}
               </span>
               {plan !== "free" && (
                 <span className="text-sm text-(color:--plan-muted)">
