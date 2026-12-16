@@ -16,11 +16,10 @@ interface TransferCodeInputProps {
   invalid: boolean;
   onChange: (value: string) => void;
   onError: (message: string) => void;
-  inline: boolean;
 }
 
 export function TransferCodeInput({
-  ref, id, value, invalid, onChange, onError, inline,
+  ref, id, value, invalid, onChange, onError,
 }: TransferCodeInputProps) {
   const grid = useRef<HTMLSpanElement>(null);
 
@@ -60,18 +59,14 @@ export function TransferCodeInput({
         else onError("Collez un code de 16 caractères ou son lien.");
       }}
       pasteTransformer={(text) => text.replace(/[- ]/g, "")}
-      containerClassName={cn("min-w-0", inline && "col-span-2 sm:col-span-1")}
+      containerClassName="min-w-0"
     >
       <InputOTPGroup
         ref={grid}
         className={cn(
           "grid w-full grid-cols-8 overflow-hidden rounded-xl border font-mono text-xl leading-none font-semibold uppercase has-data-active:ring-2 sm:grid-cols-16",
-          inline
-            ? "border-hero-accent/25 bg-hero/75 text-hero-foreground has-data-active:border-hero-accent/60 has-data-active:ring-hero-accent/10"
-            : "border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25",
-          invalid && (inline
-            ? "border-rose-300 has-data-active:border-rose-300 has-data-active:ring-rose-300/20"
-            : "border-destructive has-data-active:border-destructive has-data-active:ring-destructive/15"),
+          "border-input bg-background has-data-active:border-ring has-data-active:ring-ring/25",
+          invalid && "border-destructive has-data-active:border-destructive has-data-active:ring-destructive/15",
         )}
       >
         {Array.from({ length: SHARE_CODE_LENGTH }, (_, index) => (
@@ -83,9 +78,7 @@ export function TransferCodeInput({
               index % SHARE_CODE_GROUP_SIZE === 0 ? "border-l-current/35" : "border-l-current/12",
               index >= SHARE_CODE_LENGTH / 2 && "max-sm:border-t max-sm:border-t-current/25",
               index === SHARE_CODE_LENGTH / 2 && "max-sm:border-l-0",
-              inline
-                ? "data-active:bg-hero-accent/15 data-active:text-hero-accent"
-                : "data-active:bg-primary/10 data-active:text-primary",
+              "data-active:bg-primary/10 data-active:text-primary",
             )}
           />
         ))}
