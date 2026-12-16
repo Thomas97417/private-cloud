@@ -3,12 +3,6 @@
  * Source: https://github.com/DavidHDev/react-bits/blob/main/src/ts-tailwind/Backgrounds/Lightfall/Lightfall.tsx
  * License: /licenses/react-bits-lightfall.txt
  */
-export const lightfallVertexShader = `#version 300 es
-in vec2 aPosition;
-void main() {
-  gl_Position = vec4(aPosition, 0.0, 1.0);
-}`;
-
 export const lightfallFragmentShader = `#version 300 es
 precision highp float;
 uniform vec2 uView;
