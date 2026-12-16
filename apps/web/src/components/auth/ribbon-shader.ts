@@ -3,6 +3,7 @@ precision highp float;
 uniform vec2 uView;
 uniform vec4 uPose;
 uniform float uSweep;
+uniform vec2 uRipple;
 out vec4 outColor;
 
 float hash(float n) {
@@ -51,6 +52,11 @@ void main() {
   float bend = 5.2 * x + uPose.y;
   float angle = 3.2 * x + 0.23 * sin(bend) + uPose.z;
   float center = 0.035 + uPose.x * x + (0.117 - 0.14 * max(uPose.x, 0.0)) * sin(bend);
+
+  // Standing waves keep the centerline pinned at the middle and both ends.
+  center += 0.0045 * sin(6.283185 * x) * uRipple.x;
+  angle += 0.018 * cos(3.141593 * x) * uRipple.y;
+
   vec3 tint = mix(vec3(0.19, 0.24, 1.0), vec3(1.0, 0.12, 0.44), uPose.w);
   vec3 color = vec3(0.077, 0.039, 0.108) + 0.13 * tint * glow(p.y - center, 0.28);
   color += 0.42 * silk(p, center - 0.088 * sin(angle), angle + 1.2, 0.18, tint);
