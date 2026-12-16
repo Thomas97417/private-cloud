@@ -4,7 +4,7 @@ import SignInForm from "@/components/auth/sign-in-form";
 import { authSearch } from "@/lib/auth-destination";
 import { requireGuest } from "@/lib/route-auth";
 
-export const Route = createFileRoute("/(auth)/sign-in")({
+export const Route = createFileRoute("/_auth/sign-in")({
   validateSearch: authSearch,
   head: () => ({ meta: [{ title: "Connexion — Fugace" }] }),
   beforeLoad: ({ search }) => requireGuest(search.next),

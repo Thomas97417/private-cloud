@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EmailLinkForm } from "@/components/auth/email-link-form";
 import { requireGuest } from "@/lib/route-auth";
 
-export const Route = createFileRoute("/(auth)/forgot-password")({
+export const Route = createFileRoute("/_auth/forgot-password")({
   head: () => ({ meta: [{ title: "Mot de passe oublié — Fugace" }] }),
   beforeLoad: () => requireGuest(),
   component: () => <EmailLinkForm kind="reset" />,

@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
 import { authDestination, type AuthNext } from "@/lib/auth-destination";
-import { authLinkClass } from "./auth-layout";
+import { authLinkClass } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 import { SocialLoginButtons } from "./social-login-buttons";
 
