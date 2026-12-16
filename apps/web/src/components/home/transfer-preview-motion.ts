@@ -114,17 +114,22 @@ export function useTransferPreviewMotion(
       const bottom = viewportBottom - viewportInset;
       const left = viewport?.offsetLeft ?? 0;
       const right = left + (viewport?.width ?? window.innerWidth);
-      const visible = markers.map((marker) => {
-        const { x, y } = center(marker);
-        return x >= left && x <= right && y >= top && y <= bottom;
-      });
-      const downloadBarFits = downloadPanel.getBoundingClientRect().bottom <= viewportBottom - 8;
+      const points = markers.map(center);
+      const downloadBottom = downloadPanel.getBoundingClientRect().bottom;
 
       // Start at the pair in view if the visitor scrolled past an earlier flight.
-      const next = stops.findIndex((stop, index) =>
-        index >= completed && visible[index] && visible[index + 1] &&
-        (stop !== receive || downloadBarFits),
-      );
+      const next = stops.findIndex((stop, index) => {
+        if (index < completed) return false;
+        const from = points[index];
+        const to = points[index + 1];
+        if (from.x < left || from.x > right || to.x < left || to.x > right) return false;
+        if (to.y < top || to.y > bottom) return false;
+        if (stop === receive && downloadBottom > viewportBottom - 8) return false;
+
+        // On short screens the source may have left the viewport before the destination fits.
+        const end = stop === receive ? downloadBottom : to.y;
+        return from.y >= top || end - from.y >= bottom - top;
+      });
       if (next < 0) return;
 
       arrive(next);

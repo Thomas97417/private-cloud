@@ -19,9 +19,69 @@
 }
 
 .auth-artwork {
+  background: #1b1127;
+}
+
+@media (scripting: none) {
+  .auth-artwork {
+    background: url("/images/auth-ribbon.webp") center / cover no-repeat;
+  }
+}
+
+.auth-artwork::after {
+  position: absolute;
+  inset: 0;
+  content: "";
   background:
-    linear-gradient(180deg, #130d1d99, transparent 32%, transparent 58%, #130d1de6),
-    #241a34 url("/images/auth-ribbon.webp") center / cover no-repeat;
+    radial-gradient(ellipse 52% 25% at top left, #130d1db3, transparent),
+    linear-gradient(transparent 58%, #130d1dc9 90%);
+}
+
+/* Preserve the original artwork on devices without WebGL. */
+.auth-artwork canvas[data-fallback] {
+  background: url("/images/auth-ribbon.webp") center / cover no-repeat;
+  transform: scale(1) rotate(0deg);
+  filter: hue-rotate(0deg);
+}
+
+.auth-artwork[data-page="/sign-up"] canvas[data-fallback] {
+  transform: scale(1.38) rotate(14deg);
+  filter: hue-rotate(32deg);
+}
+
+.auth-artwork[data-page="/forgot-password"] canvas[data-fallback] {
+  transform: scale(1.6) rotate(-17deg);
+  filter: hue-rotate(-59deg);
+}
+
+.auth-artwork[data-page="/reset-password"] canvas[data-fallback] {
+  transform: scale(1.5) rotate(21deg);
+  filter: hue-rotate(-27deg);
+}
+
+.auth-artwork[data-page="/verify-email"] canvas[data-fallback] {
+  transform: scale(1.25) rotate(-9deg);
+  filter: hue-rotate(15deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-artwork canvas[data-fallback] {
+    transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 850ms ease;
+  }
+
+  .auth-artwork canvas {
+    animation: auth-appear 480ms ease-out;
+  }
+
+  .auth-screen section {
+    animation: auth-appear 320ms ease-out;
+  }
+}
+
+@keyframes auth-appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .auth-screen [data-slot="input"] {

@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import ResetPasswordForm from "@/components/auth/reset-password-form";
 import { requireGuest } from "@/lib/route-auth";
 
-export const Route = createFileRoute("/(auth)/reset-password")({
+export const Route = createFileRoute("/_auth/reset-password")({
   validateSearch: (search: Record<string, unknown>): { token?: string } => ({
     token: typeof search.token === "string" ? search.token : undefined,
   }),

@@ -29,13 +29,6 @@ export interface RouterAppContext {
   convexQueryClient: ConvexQueryClient;
 }
 
-const standaloneAuthRoutes = new Set([
-  "/(auth)/forgot-password",
-  "/(auth)/sign-in",
-  "/(auth)/sign-up",
-  "/(auth)/verify-email",
-]);
-
 const overlayScrollbarRoutes = new Set([
   "/",
   "/transfert",
@@ -118,8 +111,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 function RootLayout() {
   const context = useRouteContext({ from: Route.id });
   const standaloneAuth = useMatches({
-    select: (matches) =>
-      matches.some(({ routeId }) => standaloneAuthRoutes.has(routeId)),
+    select: (matches) => matches.some(({ routeId }) => routeId === "/_auth"),
   });
   const initialToken = useMatch({
     from: "/_authenticated",

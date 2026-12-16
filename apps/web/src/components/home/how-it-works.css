@@ -1,4 +1,6 @@
 .transfer-steps::before {
+  --left-column: max(25%, 50% - 16rem);
+  --right-column: min(75%, 50% + 16rem);
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -7,9 +9,9 @@
   pointer-events: none;
   content: "";
   background:
-    radial-gradient(ellipse 44% 26% at 76% 27%, color-mix(in oklab, var(--primary) 13%, transparent), transparent),
-    radial-gradient(ellipse 45% 28% at 25% 54%, color-mix(in oklab, var(--primary) 10%, transparent), transparent),
-    radial-gradient(ellipse 44% 26% at 75% 83%, color-mix(in oklab, var(--primary) 12%, transparent), transparent);
+    radial-gradient(ellipse 32% 26% at var(--right-column) 27%, color-mix(in oklab, var(--primary) 13%, transparent), transparent),
+    radial-gradient(ellipse 32% 28% at var(--left-column) 54%, color-mix(in oklab, var(--primary) 10%, transparent), transparent),
+    radial-gradient(ellipse 32% 26% at var(--right-column) 83%, color-mix(in oklab, var(--primary) 12%, transparent), transparent);
   mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
 }
 
@@ -30,6 +32,13 @@
 
   .transfer-steps-list [data-transfer-preview="share"] {
     max-block-size: clamp(8rem, 33svh, 10rem);
+  }
+}
+
+/* Leave room for the PDF to cross between columns on short screens. */
+@media (width >= 48rem) and (height < 48rem), (width >= 38rem) and (height < 32rem) {
+  .transfer-steps-list {
+    row-gap: 3.5rem;
   }
 }
 

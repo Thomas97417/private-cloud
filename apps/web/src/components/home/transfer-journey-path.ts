@@ -42,7 +42,8 @@ export function journeyPosition(from: Stop, to: Stop, progress: number, rightEdg
     return { x: between(between(from.x, gutter, leave), to.x, enter), y };
   }
 
+  // Finish crossing the columns before the next heading, even in landscape.
   const turnStart = Math.max(from.y, from.row.bottom - 42);
-  const turnEnd = Math.min(to.y, to.row.top + 42);
+  const turnEnd = to.row.top;
   return { x: between(from.x, to.x, ease((y - turnStart) / (turnEnd - turnStart))), y };
 }
