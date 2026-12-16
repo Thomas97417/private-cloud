@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowDownUp } from "lucide-react";
 
 import { HeroBackdrop } from "@/components/hero-backdrop";
-import { TransferActions } from "./transfer-actions";
+import { TransferLink } from "@/components/transfers/transfer-link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function HomeHero() {
   return (
@@ -26,7 +28,22 @@ export function HomeHero() {
               Le destinataire les télécharge{" "}
               <strong className="font-semibold text-white">sans&nbsp;compte.</strong>
             </p>
-            <TransferActions />
+            <TransferLink
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "mt-10 h-auto min-h-14 max-w-full gap-3 rounded-full py-2 pr-6 pl-2 sm:mt-9",
+                "text-[0.9375rem] tracking-[-0.015em] whitespace-normal",
+                "border-white/45 bg-hero-action bg-linear-to-b from-white/45 to-transparent text-hero-action-foreground",
+                "shadow-[0_6px_26px_-8px] shadow-hero-accent/35 hover:bg-white hover:shadow-hero-accent/55",
+                "focus-visible:ring-hero-accent focus-visible:ring-offset-4 focus-visible:ring-offset-hero",
+                "motion-safe:transition-[background-color,box-shadow,scale] motion-safe:active:scale-[0.98]",
+              )}
+            >
+              <span className="grid size-9.5 shrink-0 place-items-center rounded-full bg-hero-action-foreground text-hero-action">
+                <ArrowDownUp aria-hidden="true" className="size-4.5" />
+              </span>
+              Accéder aux transferts
+            </TransferLink>
           </div>
         </div>
 
