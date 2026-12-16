@@ -2,7 +2,7 @@ import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { SharedTransfer } from "@private-cloud/backend/shared/transfers";
 import { useAction } from "convex/react";
 import { Clock3, Download, Files, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { AttachmentAction } from "@/components/ui/attachment";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -22,6 +22,7 @@ export function ReceivedAttachments({
   onUnavailable,
 }: ReceivedAttachmentsProps) {
   const download = useAction(api.transferDownloads.download);
+  const downloadFrame = useRef<HTMLIFrameElement>(null);
   const [downloading, setDownloading] = useState<number>();
   const [error, setError] = useState("");
   const { files, expiresAt } = transfer;
@@ -34,8 +35,9 @@ export function ReceivedAttachments({
     try {
       const url = await download({ token, fileIndex });
       if (window.location.hash !== `#${token}`) return;
-      if (url) window.location.assign(url);
-      else onUnavailable();
+      if (!url) return onUnavailable();
+      // Navigating the top-level page can interrupt an upload in the other tab.
+      if (downloadFrame.current) downloadFrame.current.src = url;
     } catch (failure) {
       setError(
         transferError(failure, "Impossible de télécharger le fichier. Réessayez."),
@@ -79,6 +81,13 @@ export function ReceivedAttachments({
         )}
       </header>
       <CardContent className="space-y-3 py-4 sm:py-6">
+        <iframe
+          ref={downloadFrame}
+          title="Téléchargement du fichier"
+          sandbox="allow-downloads"
+          referrerPolicy="no-referrer"
+          hidden
+        />
         {error && (
           <p
             role="alert"

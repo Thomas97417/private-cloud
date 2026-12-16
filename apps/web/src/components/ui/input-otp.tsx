@@ -33,7 +33,7 @@ export function InputOTPSlot({ index, className }: { index: number; className?: 
       className={cn("relative grid place-items-center", className)}
     >
       {hasFakeCaret ? (
-        <span className="h-[1.1em] w-0.5 bg-current motion-safe:animate-pulse" />
+        <span className="h-[1.1em] w-0.5 bg-current motion-safe:animate-otp-caret" />
       ) : char}
     </span>
   );

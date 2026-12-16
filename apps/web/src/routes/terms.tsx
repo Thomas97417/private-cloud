@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 import { formatFileSize } from "@/lib/transfer-format";
 
 const description =
@@ -63,8 +63,8 @@ const sections: LegalSection[] = [
           cette personne aura le même accès.
         </p>
         <p>
-          Pour arrêter le partage, ouvrez les transferts actifs dans votre{" "}
-          <UploadLink>espace d’envoi</UploadLink> et choisissez «&nbsp;Révoquer
+          Pour arrêter le partage, ouvrez les transferts actifs sur la page{" "}
+          <TransferLink>Transfert</TransferLink> et choisissez «&nbsp;Révoquer
           le lien&nbsp;». Le lien, le code de transfert et le QR code cessent de fonctionner. Les
           destinataires conservent les copies déjà téléchargées.
         </p>

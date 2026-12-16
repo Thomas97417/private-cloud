@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UploadRouteImport } from './routes/upload'
+import { Route as TransfertRouteImport } from './routes/transfert'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TRouteImport } from './routes/t'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -16,7 +18,6 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
@@ -26,6 +27,16 @@ import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-p
 import { Route as ApiTransfersArchiveRouteImport } from './routes/api/transfers/archive'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransfertRoute = TransfertRouteImport.update({
+  id: '/transfert',
+  path: '/transfert',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -59,11 +70,6 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedUploadRoute = AuthenticatedUploadRouteImport.update({
-  id: '/upload',
-  path: '/upload',
-  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
@@ -113,13 +119,14 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/t': typeof TRoute
   '/terms': typeof TermsRoute
+  '/transfert': typeof TransfertRoute
+  '/upload': typeof UploadRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/upload': typeof AuthenticatedUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
 }
@@ -130,13 +137,14 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/t': typeof TRoute
   '/terms': typeof TermsRoute
+  '/transfert': typeof TransfertRoute
+  '/upload': typeof UploadRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/upload': typeof AuthenticatedUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
 }
@@ -149,13 +157,14 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/t': typeof TRoute
   '/terms': typeof TermsRoute
+  '/transfert': typeof TransfertRoute
+  '/upload': typeof UploadRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
   '/(auth)/verify-email': typeof authVerifyEmailRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
 }
@@ -168,13 +177,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/t'
     | '/terms'
+    | '/transfert'
+    | '/upload'
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/verify-email'
     | '/settings'
-    | '/upload'
     | '/api/auth/$'
     | '/api/transfers/archive'
   fileRoutesByTo: FileRoutesByTo
@@ -185,13 +195,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/t'
     | '/terms'
+    | '/transfert'
+    | '/upload'
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/verify-email'
     | '/settings'
-    | '/upload'
     | '/api/auth/$'
     | '/api/transfers/archive'
   id:
@@ -203,13 +214,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/t'
     | '/terms'
+    | '/transfert'
+    | '/upload'
     | '/(auth)/forgot-password'
     | '/(auth)/reset-password'
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
     | '/(auth)/verify-email'
     | '/_authenticated/settings'
-    | '/_authenticated/upload'
     | '/api/auth/$'
     | '/api/transfers/archive'
   fileRoutesById: FileRoutesById
@@ -222,6 +234,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TRoute: typeof TRoute
   TermsRoute: typeof TermsRoute
+  TransfertRoute: typeof TransfertRoute
+  UploadRoute: typeof UploadRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authResetPasswordRoute: typeof authResetPasswordRoute
   authSignInRoute: typeof authSignInRoute
@@ -233,6 +247,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transfert': {
+      id: '/transfert'
+      path: '/transfert'
+      fullPath: '/transfert'
+      preLoaderRoute: typeof TransfertRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -281,13 +309,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/upload': {
-      id: '/_authenticated/upload'
-      path: '/upload'
-      fullPath: '/upload'
-      preLoaderRoute: typeof AuthenticatedUploadRouteImport
-      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
@@ -350,12 +371,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedUploadRoute: AuthenticatedUploadRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -370,6 +389,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TRoute: TRoute,
   TermsRoute: TermsRoute,
+  TransfertRoute: TransfertRoute,
+  UploadRoute: UploadRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authResetPasswordRoute: authResetPasswordRoute,
   authSignInRoute: authSignInRoute,

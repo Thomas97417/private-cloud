@@ -1,21 +1,27 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { authClient, isSessionActive } from "@/lib/auth-client";
 
 import { Brand } from "./brand";
-import { UploadLink } from "./transfers/upload-link";
-import { buttonVariants } from "./ui/button";
+import { TransferLink } from "./transfers/transfer-link";
+import { Button, buttonVariants } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import UserMenu from "./user-menu";
 import "./header.css";
 
 const navLink =
-  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.active]:bg-accent [&.active]:text-accent-foreground";
+  "rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:px-3 [&.active]:bg-accent [&.active]:text-accent-foreground";
 
 const heroIds: Partial<Record<string, string>> = {
   "/": "home-hero",
-  "/upload": "upload-hero",
+  "/transfert": "transfer-hero",
   "/pricing": "pricing-hero",
   "/terms": "legal-hero",
   "/privacy": "legal-hero",
@@ -84,7 +90,7 @@ export default function Header({
       />
       <div className="site-container flex h-(--site-header-height) items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5">
         <Brand />
-        <div className="hidden md:block">
+        <div className="hidden min-[400px]:block">
           {!receiving && (
             <nav
               aria-label="Navigation principale"
@@ -93,13 +99,13 @@ export default function Header({
               <Link
                 to="/"
                 activeOptions={{ exact: true, includeHash: true }}
-                className={navLink}
+                className={`${navLink} hidden md:block`}
               >
                 Accueil
               </Link>
-              <UploadLink className={navLink}>
-                Envoyer
-              </UploadLink>
+              <TransferLink className={navLink}>
+                Transfert
+              </TransferLink>
               <Link to="/pricing" className={navLink}>
                 Tarifs
               </Link>
@@ -108,9 +114,20 @@ export default function Header({
         </div>
         {!receiving && (
           <div className="flex items-center gap-1 justify-self-end">
-            <Link to="/pricing" className={`${navLink} px-2 md:hidden`}>
-              Tarifs
-            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button size="icon" variant="ghost" aria-label="Navigation principale" className="min-[400px]:hidden">
+                    <Menu aria-hidden="true" className="size-5" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem render={<Link to="/" />}>Accueil</DropdownMenuItem>
+                <DropdownMenuItem render={<TransferLink />}>Transfert</DropdownMenuItem>
+                <DropdownMenuItem render={<Link to="/pricing" />}>Tarifs</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {isAuthenticated ? (
               <UserMenu />
             ) : (

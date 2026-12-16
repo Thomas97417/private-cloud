@@ -1,12 +1,12 @@
 import { normalizeShareCode, SHARE_CODE_LENGTH } from "@private-cloud/backend/shared/share-code";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Download, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { TransferCodeInput } from "./transfer-code-input";
+import { TransferEntryCard } from "./transfer-entry-card";
 
 interface ReceiveCodeFormProps {
   token?: string;
@@ -22,8 +22,8 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
   const [error, setError] = useState(token ? "Ce lien ou ce code est invalide, a expiré ou a été révoqué." : "");
 
   useLayoutEffect(() => {
-    if (inline) input.current?.focus({ preventScroll: true });
-  }, [inline]);
+    if (!token) input.current?.focus({ preventScroll: true });
+  }, [token]);
 
   const form = (
     <form
@@ -44,14 +44,14 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
       }}
     >
       <div className={inline ? "absolute inset-x-0 top-full mt-3" : "space-y-1.5"}>
-        <Label htmlFor={id} className={inline ? "sr-only" : "text-lg font-semibold tracking-tight"}>
+        <Label htmlFor={id} className={inline ? "sr-only" : "justify-center text-xl font-semibold tracking-tight sm:text-2xl"}>
           Code de transfert
         </Label>
         <p
           id={`${id}-hint`}
           className={cn("text-sm", inline ? "text-hero-muted" : "text-muted-foreground", inline && error && "sr-only")}
         >
-          Saisissez le code ou collez le lien.
+          {inline ? "Saisissez le code ou collez le lien." : "Saisissez les 16 caractères du code ou collez le lien reçu."}
         </p>
       </div>
       <TransferCodeInput
@@ -94,7 +94,7 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
         aria-label="Ouvrir le transfert"
         title={inline ? "Ouvrir le transfert" : undefined}
         className={cn(
-          "w-full rounded-full",
+          "w-full rounded-full sm:w-auto sm:px-6",
           inline && "bg-hero-action text-hero-action-foreground hover:bg-white focus-visible:ring-hero-accent sm:size-10 sm:px-0",
         )}
       >
@@ -106,8 +106,8 @@ export function ReceiveCodeForm({ token = "", onOpen, onCancel }: ReceiveCodeFor
 
   if (inline) return form;
   return (
-    <Card className="mx-auto max-w-96 rounded-[1.65rem] sm:max-w-[43rem]">
-      <CardContent>{form}</CardContent>
-    </Card>
+    <TransferEntryCard icon={<Download strokeWidth={1.65} />}>
+      {form}
+    </TransferEntryCard>
   );
 }

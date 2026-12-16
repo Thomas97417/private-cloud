@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated")({
         search: {
           next: matches.some((match) => match.routeId === "/_authenticated/settings")
             ? "settings"
-            : "upload",
+            : "transfert",
         },
       });
     }

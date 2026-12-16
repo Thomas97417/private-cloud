@@ -3,7 +3,7 @@ import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { ReceiveCodeForm } from "@/components/transfers/receive-code-form";
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import "./transfer-actions.css";
@@ -31,7 +31,7 @@ export function TransferActions() {
       className="home-actions relative mx-auto mt-10 mb-5 grid w-full max-w-88 justify-items-center gap-(--action-gap) sm:mt-9 sm:mb-0 sm:max-w-none sm:grid-cols-2"
       data-receiving={receiving || undefined}
     >
-      <UploadLink
+      <TransferLink
         inert={receiving}
         className={cn(
           buttonVariants({ size: "lg" }),
@@ -47,7 +47,7 @@ export function TransferActions() {
           />
         </span>
         Envoyer des fichiers
-      </UploadLink>
+      </TransferLink>
       <div
         aria-hidden="true"
         className="home-receive-surface pointer-events-none absolute bottom-0 rounded-[1.75rem] border border-hero-accent/30 bg-hero-action/8 bg-linear-to-b from-white/5 to-transparent backdrop-blur-md"

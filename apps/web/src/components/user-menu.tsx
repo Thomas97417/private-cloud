@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Send, Settings2, UserRound } from "lucide-react";
+import { ArrowDownUp, ChevronDown, LogOut, Settings2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
 
-import { UploadLink } from "./transfers/upload-link";
+import { TransferLink } from "./transfers/transfer-link";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -75,8 +75,8 @@ export default function UserMenu() {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem render={<UploadLink />}>
-          <Send aria-hidden="true" /> Envoyer des fichiers
+        <DropdownMenuItem render={<TransferLink />}>
+          <ArrowDownUp aria-hidden="true" /> Transfert
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/settings" />}>
           <Settings2 aria-hidden="true" /> Paramètres

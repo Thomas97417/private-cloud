@@ -11,7 +11,7 @@ import {
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { PrivacyProviders } from "@/components/legal/privacy-providers";
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 
 const description =
   "Comment Fugace utilise vos données, qui peut accéder à vos fichiers et comment exercer vos droits.";
@@ -68,8 +68,8 @@ const sections: LegalSection[] = [
         <p>
           <strong>Toute personne qui possède le lien, le code de transfert ou le QR code</strong> peut
           voir le nom et la taille de chaque fichier et le télécharger sans
-          compte. Vous pouvez révoquer le lien dans votre{" "}
-          <UploadLink>espace d’envoi</UploadLink>.
+          compte. Vous pouvez révoquer le lien sur la page{" "}
+          <TransferLink>Transfert</TransferLink>.
         </p>
       </>
     ),

@@ -6,7 +6,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 
-import { UploadLink } from "@/components/transfers/upload-link";
+import { TransferLink } from "@/components/transfers/transfer-link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
@@ -76,11 +76,11 @@ export function HowItWorks() {
                     {detail}
                   </p>
                   {anchor === "receive" && (
-                    <UploadLink
+                    <TransferLink
                       className={cn(buttonVariants({ size: "lg" }), "mt-5 rounded-full sm:mt-7")}
                     >
                       Envoyer des fichiers <ArrowUpRight aria-hidden="true" />
-                    </UploadLink>
+                    </TransferLink>
                   )}
                 </div>
 

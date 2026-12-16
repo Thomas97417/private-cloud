@@ -27,9 +27,9 @@ const questions = [
     question: "Où saisir un code de transfert ?",
     answer: (
       <>
-        Choisissez{" "}
-        <Link to="/t" className="font-semibold underline underline-offset-4">
-          Recevoir des fichiers
+        Sur la page Transfert, choisissez{" "}
+        <Link to="/transfert" search={{ mode: "recevoir" }} className="font-semibold underline underline-offset-4">
+          Recevoir
         </Link>
         , puis saisissez les quatre groupes de quatre caractères. Les tirets sont
         facultatifs et les majuscules comme les minuscules sont acceptées.
@@ -68,7 +68,7 @@ const questions = [
     id: "revocation",
     question: "Puis-je désactiver un lien déjà partagé ?",
     answer:
-      "Oui. Dans la liste « Transferts actifs » de votre espace d’envoi, utilisez « Révoquer le lien ». Le lien, le code de transfert et le QR code cessent de donner accès aux fichiers.",
+      "Oui. Dans l’onglet « Envoyer » de la page Transfert, ouvrez la liste « Transferts actifs » et choisissez « Révoquer le lien ». Le lien, le code de transfert et le QR code cessent de donner accès aux fichiers.",
   },
 ] as const;
 
