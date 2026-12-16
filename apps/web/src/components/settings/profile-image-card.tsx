@@ -2,10 +2,10 @@ import { api } from "@private-cloud/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { ImagePlus, Loader2, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { SettingRow } from "./settings-card";
 
@@ -31,11 +31,14 @@ export default function ProfileImageCard({ image }: { image?: string }) {
   async function processFile(file: File) {
     if (isUploading) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Choisissez un fichier image.");
+      notify.error("Format non pris en charge", "Choisissez un fichier image.");
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("L’image doit peser au maximum 5 Mio.");
+      notify.error(
+        "Image trop volumineuse",
+        "L’image doit peser au maximum 5 Mio.",
+      );
       return;
     }
 
@@ -53,9 +56,9 @@ export default function ProfileImageCard({ image }: { image?: string }) {
       if (error) throw error;
 
       setPreview(URL.createObjectURL(file));
-      toast.success("Photo de profil mise à jour.");
+      notify.success("Photo de profil mise à jour");
     } catch {
-      toast.error("Impossible de modifier la photo. Réessayez.");
+      notify.error("Impossible de modifier la photo");
     } finally {
       setIsUploading(false);
     }

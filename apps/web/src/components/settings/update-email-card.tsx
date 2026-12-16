@@ -1,12 +1,12 @@
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { SettingRow } from "./settings-card";
 
 export default function UpdateEmailCard({
@@ -30,16 +30,15 @@ export default function UpdateEmailCard({
         callbackURL: "/settings",
       });
       if (error) {
-        toast.error(
-          error.status === 422
-            ? "Cette adresse est déjà utilisée."
-            : "Impossible de modifier l’adresse. Réessayez.",
+        notify.error(
+          "Adresse e-mail inchangée",
+          error.status === 422 ? "Cette adresse est déjà utilisée." : undefined,
         );
         return;
       }
       setPendingEmail(value.newEmail);
       form.reset({ newEmail: email });
-      toast.success("Lien de confirmation envoyé.");
+      notify.success("Lien de confirmation envoyé");
     },
   });
 

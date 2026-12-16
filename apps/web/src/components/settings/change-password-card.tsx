@@ -1,6 +1,5 @@
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { FormField } from "@/components/ui/form-field";
 import PasswordInput from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { SettingRow, SettingsCard } from "./settings-card";
 
 const fields = [
@@ -61,15 +61,16 @@ export default function ChangePasswordCard({
         revokeOtherSessions: true,
       });
       if (error) {
-        toast.error(
+        notify.error(
+          "Mot de passe inchangé",
           error.code === "INVALID_PASSWORD"
             ? "Le mot de passe actuel est incorrect."
-            : "Impossible de modifier le mot de passe. Réessayez.",
+            : undefined,
         );
         return;
       }
       form.reset();
-      toast.success("Mot de passe modifié.");
+      notify.success("Mot de passe modifié");
       await queryClient.invalidateQueries({ queryKey: ["sessions"] });
     },
   });

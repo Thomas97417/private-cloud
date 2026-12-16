@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 import { SettingRow } from "./settings-card";
 
 export default function UpdateNameCard({ name }: { name: string }) {
@@ -19,11 +19,11 @@ export default function UpdateNameCard({ name }: { name: string }) {
       const updatedName = value.name.trim();
       const { error } = await authClient.updateUser({ name: updatedName });
       if (error) {
-        toast.error("Impossible de modifier le nom. Réessayez.");
+        notify.error("Impossible de modifier le nom");
         return;
       }
       form.reset({ name: updatedName });
-      toast.success("Nom enregistré.");
+      notify.success("Nom enregistré");
     },
   });
 

@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDownUp, ChevronDown, LogOut, Settings2, UserRound } from "lucide-react";
-import { toast } from "sonner";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
+import { notify } from "@/lib/notify";
 
 import { TransferLink } from "./transfers/transfer-link";
 import { Button } from "./ui/button";
@@ -26,7 +26,7 @@ export default function UserMenu() {
   async function signOut() {
     const { error } = await authClient.signOut();
     if (error) {
-      toast.error("La déconnexion a échoué. Réessayez.");
+      notify.error("Déconnexion impossible");
       return;
     }
     window.location.assign("/");

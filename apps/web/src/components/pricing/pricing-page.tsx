@@ -9,10 +9,10 @@ import { Link } from "@tanstack/react-router";
 import { useAction, useConvexAuth, useQuery } from "convex/react";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { TransferLink } from "@/components/transfers/transfer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { notify } from "@/lib/notify";
 import { transferError } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +64,10 @@ export function PricingPage({
           : await startCheckout({ plan: destination, interval });
       window.location.assign(url);
     } catch (error) {
-      toast.error(
+      notify.error(
+        destination === "portal"
+          ? "Portail indisponible"
+          : "Paiement impossible",
         transferError(
           error,
           "La facturation est momentanément indisponible. Réessayez.",

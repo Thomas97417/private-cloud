@@ -1,7 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Send } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { signInCallback, type AuthNext } from "@/lib/auth-destination";
+import { notify } from "@/lib/notify";
 import { BackToSignIn } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 
@@ -33,7 +33,7 @@ export function EmailLinkForm({ kind, next }: { kind: "reset" | "verify"; next?:
             email,
             callbackURL: signInCallback(next),
           });
-      if (error) toast.error("Impossible d’envoyer le lien. Réessayez.");
+      if (error) notify.error("Impossible d’envoyer le lien");
       else setSent(true);
     },
   });
