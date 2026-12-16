@@ -1,0 +1,68 @@
+.home-actions {
+  --action-width: 14.5rem;
+  --action-gap: 0.75rem;
+}
+
+.home-receive-surface {
+  width: min(100%, var(--action-width));
+  height: calc((100% - var(--action-gap)) / 2);
+}
+
+@media (width >= 40rem) {
+  .home-actions {
+    --action-gap: 1rem;
+  }
+
+  .home-receive-surface {
+    right: 0;
+    width: calc((100% - var(--action-gap)) / 2);
+    height: 100%;
+  }
+}
+
+.home-actions[data-receiving] .home-receive-surface {
+  width: 100%;
+  height: 100%;
+}
+
+.home-actions > [inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-receive-surface {
+    transition-property: width, height;
+    transition-duration: 360ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-actions[data-receiving] .home-receive-surface {
+    transition-delay: 45ms;
+  }
+
+  .home-actions > :is(a, button) {
+    transition: opacity 160ms 120ms, scale 180ms ease-out, background-color 200ms,
+      border-color 200ms, box-shadow 200ms;
+  }
+
+  .home-actions > :is(a, button):active {
+    scale: 0.98;
+  }
+
+  .home-actions > [inert] {
+    scale: 0.94;
+    transition: opacity 110ms, scale 110ms ease-out, visibility 110ms;
+  }
+
+  .home-actions > form {
+    animation: reveal-code 220ms ease-out 150ms backwards;
+  }
+
+  @keyframes reveal-code {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
