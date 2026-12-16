@@ -9,7 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { signInCallback, type AuthNext } from "@/lib/auth-destination";
-import { BackToSignIn } from "./auth-layout";
+import { BackToSignIn } from "./auth-links";
 import { AuthScreen } from "./auth-screen";
 
 export function EmailLinkForm({ kind, next }: { kind: "reset" | "verify"; next?: AuthNext }) {

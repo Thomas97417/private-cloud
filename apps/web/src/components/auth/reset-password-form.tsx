@@ -7,7 +7,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import PasswordInput from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth-client";
-import { AuthLayout, BackToSignIn } from "./auth-layout";
+import { BackToSignIn } from "./auth-links";
+import { AuthScreen } from "./auth-screen";
 
 const passwordFields = [
   { id: "newPassword", label: "Nouveau mot de passe" },
@@ -50,19 +51,22 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
 
   if (!token) {
     return (
-      <AuthLayout
+      <AuthScreen
         title="Lien indisponible"
         description="Ce lien de réinitialisation est invalide ou a expiré."
       >
-        <Link to="/forgot-password" className={buttonVariants()}>
+        <Link
+          to="/forgot-password"
+          className={buttonVariants({ size: "lg", className: "w-full rounded-full" })}
+        >
           Demander un nouveau lien
         </Link>
-      </AuthLayout>
+      </AuthScreen>
     );
   }
 
   return (
-    <AuthLayout
+    <AuthScreen
       title="Nouveau mot de passe"
       description="Choisissez un mot de passe d’au moins huit caractères."
     >
@@ -98,7 +102,8 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
           {(state) => (
             <Button
               type="submit"
-              className="w-full"
+              size="lg"
+              className="w-full rounded-full"
               disabled={!state.canSubmit || state.isSubmitting}
             >
               {state.isSubmitting
@@ -108,9 +113,9 @@ export default function ResetPasswordForm({ token }: { token?: string }) {
           )}
         </form.Subscribe>
       </form>
-      <div className="mt-4">
+      <div className="mt-4 flex justify-center">
         <BackToSignIn />
       </div>
-    </AuthLayout>
+    </AuthScreen>
   );
 }
