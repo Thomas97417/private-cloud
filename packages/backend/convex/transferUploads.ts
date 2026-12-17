@@ -12,12 +12,13 @@ import {
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { action, type ActionCtx } from "./_generated/server";
+import { monitored, reportFailure } from "./sentry";
 import { abortMultipart, storageError, storedSize, transferObjectKey } from "./transfers/storage";
 import { finishStoredFile, signMultipartPart, signSingleUpload, startMultipart } from "./transfers/uploadStorage";
 
 export const getUrls = action({
   args: { transferId: v.id("transfers"), fileIndex: v.number(), parts: v.array(v.number()) },
-  handler: async (ctx, { transferId, fileIndex, parts }): Promise<UploadAuthorization> => {
+  handler: (ctx, { transferId, fileIndex, parts }): Promise<UploadAuthorization> => monitored(ctx, "transferUploads:getUrls", async () => {
     const { file, writeUntil } = await ctx.runMutation(internal.transferState.authorizeUpload, {
       transferId, fileIndex,
     });
@@ -46,9 +47,10 @@ export const getUrls = action({
         )),
       };
     } catch (error) {
+      if (!(error instanceof ConvexError)) await reportFailure(ctx, "transferUploads:getUrls", error);
       throw storageError(error, "Impossible de préparer l’envoi. Réessayez.");
     }
-  },
+  }),
 });
 
 async function createMultipart(
@@ -64,7 +66,8 @@ async function createMultipart(
     return selectedId;
   } finally {
     if (selectedId !== undefined && selectedId !== uploadId) {
-      await abortMultipart(key, uploadId).catch(() => {
+      await abortMultipart(key, uploadId).catch(async (error) => {
+        await reportFailure(ctx, "transferUploads:abortMultipart", error);
         // The bucket lifecycle also aborts unrecorded multipart uploads.
         console.warn("Could not abort a superseded multipart upload");
       });
@@ -74,7 +77,7 @@ async function createMultipart(
 
 export const finish = action({
   args: { transferId: v.id("transfers") },
-  handler: async (ctx, { transferId }): Promise<number> => {
+  handler: (ctx, { transferId }): Promise<number> => monitored(ctx, "transferUploads:finish", async () => {
     const transfer = await ctx.runQuery(internal.transferState.getForFinalization, { transferId });
     if (transfer.state === "ready") return transfer.expiresAt;
 
@@ -83,8 +86,9 @@ export const finish = action({
         await finishStoredFile(transferObjectKey(transferId, fileIndex), file);
       }
     } catch (error) {
+      if (!(error instanceof ConvexError)) await reportFailure(ctx, "transferUploads:finish", error);
       throw storageError(error, "Impossible de vérifier les fichiers. Réessayez.");
     }
     return ctx.runMutation(internal.transferState.publish, { transferId });
-  },
+  }),
 });

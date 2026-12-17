@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { paidPlans } from "../shared/plans";
 import { api } from "./_generated/api";
 import { action, internalAction, query } from "./_generated/server";
+import { monitored, reportFailure } from "./sentry";
 import { authComponent } from "./auth";
 import { limitsForPlan, planOffers, productOffer } from "./billing/catalog";
 import { connectCustomer } from "./billing/customer";
@@ -49,7 +50,7 @@ export const startCheckout = action({
     plan: v.union(v.literal("plus"), v.literal("pro")),
     interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
   },
-  handler: async (ctx, { plan, interval = "month" }): Promise<string> => {
+  handler: (ctx, { plan, interval = "month" }): Promise<string> => monitored(ctx, "billing:startCheckout", async () => {
     const user = await ctx.runQuery(api.auth.getCurrentUser);
     if (!user) throw new ConvexError("Connectez-vous pour vous abonner.");
     if ((await accountBilling(ctx, user._id)).hasOngoingSubscription) {
@@ -78,6 +79,7 @@ export const startCheckout = action({
       });
       return checkout.url;
     } catch (error) {
+      await reportFailure(ctx, "billing:startCheckout", error);
       console.error(
         "Polar checkout failed",
         error instanceof Error ? error.name : "Unknown error",
@@ -86,12 +88,12 @@ export const startCheckout = action({
         "Impossible d’ouvrir le paiement Polar. Réessayez.",
       );
     }
-  },
+  }),
 });
 
 export const openPortal = action({
   args: {},
-  handler: async (ctx): Promise<string> => {
+  handler: (ctx): Promise<string> => monitored(ctx, "billing:openPortal", async () => {
     const user = await ctx.runQuery(api.auth.getCurrentUser);
     if (!user)
       throw new ConvexError("Connectez-vous pour gérer votre abonnement.");
@@ -103,18 +105,19 @@ export const openPortal = action({
       });
       return session.url;
     } catch (error) {
+      await reportFailure(ctx, "billing:openPortal", error);
       console.error(
         "Polar customer portal failed",
         error instanceof Error ? error.name : "Unknown error",
       );
       throw new ConvexError("Impossible d’ouvrir le portail Polar. Réessayez.");
     }
-  },
+  }),
 });
 
 export const syncProducts = internalAction({
   args: {},
-  handler: async (ctx) => {
+  handler: (ctx) => monitored(ctx, "billing:syncProducts", async () => {
     await polar.syncProducts(ctx);
-  },
+  }),
 });

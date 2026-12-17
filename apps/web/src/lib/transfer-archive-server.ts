@@ -4,6 +4,7 @@ import { makeZip, predictLength } from "client-zip";
 import { ConvexHttpClient } from "convex/browser";
 import { ConvexError } from "convex/values";
 
+import { reportWorkerError } from "./sentry/worker";
 import { archiveManifest } from "./transfer-archive-names";
 import {
   authorizeFile, downloadError, openObject, privateHeaders, readDownloadRequest,
@@ -12,6 +13,8 @@ import {
 declare const FixedLengthStream: new (
   length: number,
 ) => TransformStream<Uint8Array, Uint8Array>;
+
+class TransferUnavailable extends Error {}
 
 export async function downloadTransfer(request: Request, kind: "file" | "archive") {
   const storage = new AbortController();
@@ -49,7 +52,7 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
 
     const { transferId, files } = first;
     const releaseSlot = () => convex.mutation(api.transferReads.releaseArchive, { transferId, archiveId })
-      .catch(() => undefined);
+      .catch((error) => reportWorkerError("archive.release", error));
     release = releaseSlot;
     const metadata = archiveManifest(files);
     const object = await openObject(first.url, metadata[0].size, signal);
@@ -59,7 +62,7 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
       for (let index = 1; index < metadata.length; index += 1) {
         signal.throwIfAborted();
         const next = await authorizeFile(convex, { token, archiveId, fileIndex: index });
-        if (next?.transferId !== transferId) throw new Error("Transfer no longer available.");
+        if (next?.transferId !== transferId) throw new TransferUnavailable("Transfer no longer available.");
         const part = await openObject(next.url, metadata[index].size, signal);
         yield { ...metadata[index], input: part.body ?? new Uint8Array(0) };
       }
@@ -70,7 +73,10 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
     const archive = new FixedLengthStream(Number(predictLength(metadata)));
     void makeZip(inputs())
       .pipeTo(archive.writable, { signal })
-      .catch(async () => {
+      .catch(async (error) => {
+        if (!signal.aborted && !(error instanceof TransferUnavailable) && !(error instanceof ConvexError)) {
+          reportWorkerError("archive.stream", error);
+        }
         storage.abort();
         await releaseSlot();
       });
@@ -88,6 +94,9 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
       return downloadError("exhausted");
     }
     const limited = error instanceof ConvexError && error.data === "TRANSFER_READ_LIMIT";
+    if (!limited && !request.signal.aborted) {
+      reportWorkerError(kind === "archive" ? "download.archive" : "download.file", error, 502);
+    }
     return downloadError(limited ? "limited" : "failed");
   }
 }

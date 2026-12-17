@@ -2,6 +2,8 @@ const providers = {
   Convex:
     "Héberge les données de compte, de session et d’abonnement ainsi que les informations sur les transferts.",
   "Cloudflare R2": "Stocke les fichiers envoyés.",
+  Sentry:
+    "Aide à diagnostiquer les pannes à partir de l’opération concernée, du type d’erreur et de la version de l’application. Sentry peut estimer le pays et la région de connexion. Fugace exclut des rapports les noms de fichiers, les codes de transfert et les adresses e-mail.",
   Resend:
     "Envoie les e-mails de vérification et de réinitialisation du mot de passe.",
   "Google et GitHub":

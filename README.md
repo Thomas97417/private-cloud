@@ -207,6 +207,10 @@ Configurer `FUGACE_BUDGET_EMAIL` sur Convex avec l’adresse de réception des a
 
 **Le budget ne plafonne pas la facture.** Conserver les alertes Cloudflare et surveiller les factures Convex. Le tableau ne modifie aucun paramètre de facturation chez les fournisseurs.
 
+## Suivi des erreurs avec Sentry
+
+Le [guide Sentry](docs/sentry.md) explique comment configurer les deux projets, tester le filtrage des données et envoyer les source maps depuis le build. Sans DSN, aucun rapport ne part vers Sentry.
+
 ## Déployer en production
 
 Dans Convex **Production**, configurer les variables d’authentification et de stockage des étapes 3 et 4. Utiliser l’origine HTTPS du Worker dans `SITE_URL`, `BETTER_AUTH_URL` et `AllowedOrigins` du bucket R2. Configurer `TRANSFER_DOWNLOAD_SECRET` des deux côtés avant de déployer le backend depuis `packages/backend` avec `bunx --bun convex deploy`, puis le Worker dans la même fenêtre. Les anciennes pages ouvertes doivent être rechargées. Les URL de lecture R2 déjà émises par la version précédente peuvent rester valides jusqu’à cinq minutes.

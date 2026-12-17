@@ -4,6 +4,7 @@ import { v } from "convex/values";
 
 import { internal } from "../_generated/api";
 import { internalAction } from "../_generated/server";
+import { monitored } from "../sentry";
 import { readBill } from "./cloudflare";
 import { readConvex } from "./convexUsage";
 import { cloudflareCycle } from "./cycle";
@@ -16,7 +17,7 @@ import { readWorker, readWorkersPlan } from "./workers";
 
 export const collect = internalAction({
   args: { startedAt: v.number(), cycle: v.optional(cycleFields) },
-  handler: async (ctx, { startedAt, cycle }) => {
+  handler: (ctx, { startedAt, cycle }) => monitored(ctx, "finance/sync:collect", async () => {
     const day = new Date(startedAt).toISOString().slice(0, 10);
     const [inventory, cloudflare, worker, workersPlan, convex, polar] = await Promise.all([
       capture(readInventory), capture(() => readBill(day, cycle)), capture(() => readWorker(startedAt)),
@@ -27,5 +28,5 @@ export const collect = internalAction({
     await ctx.runMutation(internal.finance.store.finish, {
       startedAt, results: { cloudCycle, operations, inventory, cloudflare, worker, workersPlan, convex, polar },
     });
-  },
+  }),
 });

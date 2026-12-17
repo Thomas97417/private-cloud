@@ -2,6 +2,7 @@
 import { components } from "./_generated/api";
 import { Resend } from "@convex-dev/resend";
 import { internalAction } from "./_generated/server";
+import { monitored } from "./sentry";
 import { v } from "convex/values";
 import { render } from "@react-email/render";
 import {
@@ -78,7 +79,7 @@ export const sendResetPasswordEmail = internalAction({
     to: v.string(),
     url: v.string(),
   },
-  handler: async (ctx, { from, to, url }) => {
+  handler: (ctx, { from, to, url }) => monitored(ctx, "sendEmails:sendResetPasswordEmail", async () => {
     const html = await render(<ResetPasswordEmail url={url} />);
 
     await resend.sendEmail(ctx, {
@@ -87,7 +88,7 @@ export const sendResetPasswordEmail = internalAction({
       subject: "Reset your password",
       html,
     });
-  },
+  }),
 });
 
 function VerificationEmail({ url, newEmail }: { url: string; newEmail?: string }) {
@@ -151,7 +152,7 @@ export const sendVerificationEmail = internalAction({
     url: v.string(),
     newEmail: v.optional(v.string()),
   },
-  handler: async (ctx, { from, to, url, newEmail }) => {
+  handler: (ctx, { from, to, url, newEmail }) => monitored(ctx, "sendEmails:sendVerificationEmail", async () => {
     const html = await render(<VerificationEmail url={url} newEmail={newEmail} />);
 
     await resend.sendEmail(ctx, {
@@ -160,5 +161,5 @@ export const sendVerificationEmail = internalAction({
       subject: newEmail ? "Confirm your email change" : "Verify your email",
       html,
     });
-  },
+  }),
 });

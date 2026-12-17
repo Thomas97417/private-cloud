@@ -1,10 +1,15 @@
 import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
+import { useEffect } from "react";
 
+import { reportBrowserError } from "@/lib/sentry/browser";
 import { ErrorScreen } from "./errors/error-screen";
 
 export default function ErrorBoundary({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  useEffect(() => {
+    reportBrowserError("page.render", error);
+  }, [error]);
 
   return (
     <ErrorScreen

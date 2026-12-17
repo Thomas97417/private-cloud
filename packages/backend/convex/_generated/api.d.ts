@@ -42,6 +42,7 @@ import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as privateData from "../privateData.js";
 import type * as sendEmails from "../sendEmails.js";
+import type * as sentry from "../sentry.js";
 import type * as transferCleanup from "../transferCleanup.js";
 import type * as transferCleanupDb from "../transferCleanupDb.js";
 import type * as transferDownloads from "../transferDownloads.js";
@@ -95,6 +96,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   privateData: typeof privateData;
   sendEmails: typeof sendEmails;
+  sentry: typeof sentry;
   transferCleanup: typeof transferCleanup;
   transferCleanupDb: typeof transferCleanupDb;
   transferDownloads: typeof transferDownloads;
@@ -139,4 +141,5 @@ export declare const components: {
   polar: import("@convex-dev/polar/_generated/component.js").ComponentApi<"polar">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  convexSentry: import("convex-sentry/_generated/component.js").ComponentApi<"convexSentry">;
 };

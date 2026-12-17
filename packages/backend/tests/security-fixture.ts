@@ -4,7 +4,7 @@ import { internalAction } from "../convex/_generated/server";
 import schema from "../convex/schema";
 
 // Bun does not implement Vite's import.meta.glob used by the component test helpers.
-function modules(directory: URL) {
+export function modules(directory: URL) {
   const cwd = fileURLToPath(directory);
   return Object.fromEntries(
     Array.from(new Bun.Glob("**/*.{ts,js}").scanSync({ cwd }), (path) =>
