@@ -56,6 +56,15 @@ export function PricingPage({
   );
   const interval = selectedInterval ?? account?.interval ?? "month";
   const showPicker = interval === "year" ? hasMonthly : hasYearly;
+  // Only advertise whole months shared by every paid plan.
+  const savings = paidOffers?.map(({ priceAmount, yearlySavingsAmount }) =>
+    priceAmount && yearlySavingsAmount ? yearlySavingsAmount / priceAmount : null,
+  );
+  const months = savings?.[0];
+  const monthsSaved =
+    months && Number.isInteger(months) && savings?.every((value) => value === months)
+      ? months
+      : undefined;
 
   async function followBillingLink(destination: PaidPlan | "portal") {
     setPending(destination);
@@ -102,6 +111,7 @@ export function PricingPage({
         {showPicker && (
           <BillingIntervalPicker
             interval={interval}
+            monthsSaved={monthsSaved}
             disabled={pending !== null}
             onChange={onIntervalChange}
           />

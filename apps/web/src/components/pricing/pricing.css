@@ -49,3 +49,26 @@
 .pricing-pixels {
   mask-image: radial-gradient(ellipse 88% 94% at 100% 0%, #000, #000a 38%, transparent 93%);
 }
+
+.billing-notice {
+  background:
+    radial-gradient(ellipse 20rem 12rem at 0% 40%, #ab7af633, transparent),
+    linear-gradient(110deg, #261f30, #211c29 48%, #241b25);
+}
+
+.billing-notice::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 60%;
+  background: url("/images/auth-ribbon.webp") center 63% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 52%, #0006);
+  opacity: 0.55;
+  content: "";
+}
+
+@media (width < 64rem) {
+  .billing-notice::before {
+    mask-image: linear-gradient(to right, transparent, #0006);
+  }
+}
