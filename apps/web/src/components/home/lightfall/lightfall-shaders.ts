@@ -5,6 +5,7 @@
  */
 export const lightfallFragmentShader = `#version 300 es
 precision highp float;
+precision highp int;
 uniform vec2 uView;
 uniform float uZoom;
 uniform float uPhase;
@@ -50,7 +51,9 @@ float orb(float d, float r) {
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
-  vec2 p = (2.0 * frag - uView) / uView.x;
+  // Crop a 3:2 scene on narrow screens so the trails keep their size and curvature.
+  float sceneWidth = max(uView.x, 1.5 * uView.y);
+  vec2 p = (2.0 * frag - uView) / sceneWidth;
 
   vec3 dir = vec3(p, uZoom);
   vec3 exits = (1.0 - CAMERA * sign(dir)) / max(abs(dir), vec3(1e-6));
@@ -72,7 +75,7 @@ void main() {
     (hit.y * stepX.z - hit.z * stepX.y) / ring,
     stepY.x,
     (hit.y * stepY.z - hit.z * stepY.y) / ring
-  ) * (2.0 / uView.x);
+  ) * (2.0 / sceneWidth);
 
   vec2 gradX = vec2(jacobian[0][0], jacobian[1][0]);
   vec2 gradTheta = vec2(jacobian[0][1], jacobian[1][1]);
@@ -113,7 +116,7 @@ void main() {
   }
 
   vec2 uv = frag / uView;
-  vec2 top = vec2(p.x, 1.03 - uv.y);
+  vec2 top = vec2(2.0 * uv.x - 1.0, 1.03 - uv.y);
   float halo = exp(-5.0 * top.x * top.x - 15.0 * top.y * top.y);
   vec3 light = max(total + uTopColor * halo * 0.22, 0.0);
   vec3 color = sqrt(1.0 - exp(-1.3 * light * light / (light + 0.025)));
