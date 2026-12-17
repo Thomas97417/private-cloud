@@ -12,6 +12,11 @@ export default defineSchema({
     finishedAt: v.optional(v.number()),
     results: v.optional(reports),
   }).index("by_month", ["month"]),
+  budgetAlerts: defineTable({
+    cycleStart: v.string(),
+    threshold: v.number(),
+    queuedAt: v.number(),
+  }).index("by_cycle", ["cycleStart"]),
   transferControls: defineTable({
     ...limitFields,
     paused: v.boolean(),

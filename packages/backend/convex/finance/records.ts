@@ -8,9 +8,16 @@ function reading<T extends Validator<any, "required", any>>(value: T) {
   });
 }
 
+export const cycleFields = v.object({ start: v.string(), end: v.string() });
+const operations = v.object({ a: v.number(), b: v.number() });
+
 export const reports = v.object({
+  cloudCycle: v.optional(cycleFields),
+  operations: v.optional(reading(v.object({ start: v.string(), account: operations, bucket: operations }))),
   inventory: reading(v.object({ bytes: v.number(), objects: v.number() })),
   cloudflare: reading(v.object({
+    cycle: v.optional(cycleFields),
+    confirmed: v.optional(v.boolean()),
     apiVersion: v.optional(v.union(v.literal("v1"), v.literal("v2"))),
     r2: v.union(v.number(), v.null()), workers: v.union(v.number(), v.null()),
     total: v.number(), through: v.string(),
@@ -31,5 +38,5 @@ export const reports = v.object({
 });
 
 export type Reports = Infer<typeof reports>;
-export type Reading<K extends keyof Reports> = NonNullable<NonNullable<Reports[K]>["value"]>;
+export type Reading<K extends Exclude<keyof Reports, "cloudCycle">> = NonNullable<NonNullable<Reports[K]>["value"]>;
 export const syncTimeout = 150_000;

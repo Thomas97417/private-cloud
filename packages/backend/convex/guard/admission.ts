@@ -4,13 +4,13 @@ import type { TransferPlan } from "../../shared/plans";
 import type { TransferFile } from "../../shared/transfers";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { budgetBasis } from "../finance/budget";
-import { currentReport } from "../finance/store";
+import { snapshot } from "../finance/snapshot";
 import { availability, defaults, pauseMessage } from "./policy";
-import { addUpload, monthUsage, recordPeak, updateDay } from "./usage";
+import { addUpload, recordPeak, updateDay } from "./usage";
 
-export async function controls(ctx: QueryCtx): Promise<Doc<"transferControls"> | typeof defaults> {
-  return (await ctx.db.query("transferControls").unique()) ?? defaults;
+export async function controls(ctx: QueryCtx): Promise<typeof defaults | (Doc<"transferControls"> & { emergencyPercent: number })> {
+  const row = await ctx.db.query("transferControls").unique();
+  return row ? { ...row, emergencyPercent: row.emergencyPercent ?? defaults.emergencyPercent } : defaults;
 }
 
 export async function capacity(ctx: QueryCtx) {
@@ -26,10 +26,9 @@ export async function admit(ctx: MutationCtx, plan: TransferPlan, files: Transfe
   if (limits.paused) throw new ConvexError(pauseMessage);
   const storage = await capacity(ctx);
   if (!storage.ready) throw new ConvexError("Mise à jour des quotas en cours. Réessayez dans quelques minutes.");
-  const { today, costs } = await monthUsage(ctx, storage.bytes);
-  const report = await currentReport(ctx);
-  const budget = budgetBasis(costs, report?.results);
+  const { today, budget } = await snapshot(ctx, storage.bytes);
   const state = availability(limits, storage.bytes, today.transfers, budget.total, bytes);
+  if (state === "emergency") throw new ConvexError(pauseMessage);
   if (state === "storage" || state === "count") {
     throw new ConvexError("La capacité d’envoi du service est atteinte. Réessayez plus tard.");
   }
