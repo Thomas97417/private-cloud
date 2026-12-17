@@ -10,7 +10,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 
-type BillingAccount =
+export type BillingAccount =
   | FunctionReturnType<typeof api.billing.getAccount>
   | undefined;
 

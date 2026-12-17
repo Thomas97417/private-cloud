@@ -15,3 +15,10 @@
   --primary-foreground: #26154a;
   --ring: #dcc6ff;
 }
+
+@media (width < 64rem) {
+  .site-header[data-hero="pricing-hero"][data-over-hero] {
+    background: rgb(31 22 36 / 85%);
+    backdrop-filter: blur(1rem);
+  }
+}
