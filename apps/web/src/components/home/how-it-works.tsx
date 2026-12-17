@@ -1,8 +1,5 @@
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-  TRANSFER_LIFETIME_MS,
-} from "@private-cloud/backend/shared/transfers";
+import { transferPlans } from "@private-cloud/backend/shared/plans";
+import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 
@@ -15,11 +12,12 @@ import { SharePreview, UploadPreview } from "./transfer-previews";
 import { ReceivePreview } from "./transfer-receive-preview";
 import "./how-it-works.css";
 
+const { maxBytes, maxFiles } = transferPlans.free.limits;
 const steps = [
   {
     anchor: "send",
     title: "Déposez vos fichiers",
-    detail: `Avec l’offre gratuite, ajoutez jusqu’à ${MAX_TRANSFER_FILES} fichiers et ${formatFileSize(MAX_TRANSFER_BYTES)} par transfert.`,
+    detail: `Avec l’offre gratuite, ajoutez jusqu’à ${maxFiles} fichiers et ${formatFileSize(maxBytes)} par transfert.`,
     Preview: UploadPreview,
   },
   {

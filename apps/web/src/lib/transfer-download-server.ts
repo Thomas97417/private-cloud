@@ -40,12 +40,12 @@ export async function readDownloadRequest(request: Request, kind: "file" | "arch
   if (kind === "archive") return { token, fileIndex: 0, archiveId: crypto.randomUUID() };
   const index = fields.get("fileIndex");
   if (index === null || !/^(0|[1-9][0-9]?)$/.test(index)) return null;
-  return { token, fileIndex: Number(index), archiveId: undefined };
+  return { token, fileIndex: Number(index), archiveId: undefined, preview: fields.get("preview") === "1" };
 }
 
 export function authorizeFile(
   convex: ConvexHttpClient,
-  input: { token: string; fileIndex: number; archiveId?: string },
+  input: { token: string; fileIndex: number; archiveId?: string; preview?: boolean },
 ) {
   const request = { ...input, issuedAt: Date.now() };
   const proof = downloadProof(process.env.TRANSFER_DOWNLOAD_SECRET, request);
@@ -63,12 +63,13 @@ export async function openObject(url: string, size: number, signal: AbortSignal)
   return response;
 }
 
-export function downloadError(kind: "unavailable" | "failed" | "limited") {
-  const status = { unavailable: 404, failed: 502, limited: 429 }[kind];
+export function downloadError(kind: "unavailable" | "failed" | "limited" | "exhausted") {
+  const status = { unavailable: 404, failed: 502, limited: 429, exhausted: 410 }[kind];
   const message = {
     unavailable: "Le lien est invalide, a expiré ou a été révoqué.",
     failed: "Le téléchargement est momentanément indisponible. Réessayez.",
     limited: "Trop de demandes. Réessayez dans quelques instants.",
+    exhausted: "Ce lien a atteint sa limite de téléchargements.",
   }[kind];
   return new Response(
     `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Téléchargement</title><p data-archive-error="${kind}">${message}</p></html>`,

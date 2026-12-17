@@ -114,12 +114,23 @@ test("prices come from the public catalog, with one canonical for both intervals
   expect(requests).toEqual(["billing:getCatalog", "billing:getCatalog"]);
 });
 
-test("a failed catalog request leaves the public plans available", async () => {
+test("the homepage, terms and offline pricing page show the public limits", async () => {
+  const home = await page("/");
+  expect(home.headTag('meta[name="description"]').content).toContain("500 Mo");
+  expect(home.document.querySelector("#faq").textContent).toContain("3 fichiers");
+  expect(home.document.querySelector("#faq").textContent).toContain("10 téléchargements");
+  const terms = await page("/terms");
+  expect(terms.document.querySelector("main").textContent).toMatch(/3\s+fichiers.*500 Mo/);
+
   globalThis.fetch = async () => {
     throw new Error("offline");
   };
   const { document } = await page("/pricing");
-  expect(document.querySelector("main").textContent).toContain("Gratuit");
+  const [free, plus, pro] = [...document.querySelectorAll(".pricing-plan")].map((card) => card.textContent);
+  expect(free).toMatch(/Gratuit.*500 Mo.*3 fichiers.*500 Mo.*3 transferts/);
+  expect(plus).toMatch(/Plus.*2 Go.*15 fichiers.*15 Go.*25 transferts/);
+  expect(pro).toMatch(/Pro.*5 Go.*20 fichiers.*50 Go.*50 transferts/);
+  for (const card of [free, plus, pro]) expect(card).toContain("10 téléchargements par lien");
   expect(document.documentElement.innerHTML).not.toContain("offline");
 });
 
@@ -151,6 +162,7 @@ test("transfers and authentication never expose public metadata", async () => {
     ).toBeNull();
   }
   expect((await request("/settings")).headers.get("location")).toBe("/sign-in?next=settings");
+  expect((await request("/admin")).headers.get("location")).toBe("/sign-in?next=admin");
   const archive = await request("/api/transfers/archive", "POST");
   expect(archive.headers.get("x-robots-tag")).toContain("noindex");
   expect(requests).toEqual([]);

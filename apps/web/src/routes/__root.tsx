@@ -33,6 +33,7 @@ const overlayScrollbarRoutes = new Set([
   "/",
   "/transfert",
   "/_authenticated/settings",
+  "/_authenticated/admin",
   "/pricing",
   "/terms",
   "/privacy",

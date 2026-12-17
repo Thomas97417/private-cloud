@@ -1,7 +1,10 @@
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError, v } from "convex/values";
+import { canPreviewTransferImage } from "../shared/transfer-preview";
+import { remainingDownloads } from "../shared/transfers";
 import { components } from "./_generated/api";
 import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
+import { authComponent } from "./authComponent";
 
 const limits = new RateLimiter(components.rateLimiter, {
   invalidCode: { kind: "token bucket", rate: 10, period: MINUTE, capacity: 10 },
@@ -43,8 +46,11 @@ async function find(ctx: MutationCtx, selector: typeof lookup.type) {
 }
 
 export const authorize = internalMutation({
-  args: { selector: lookup, fileIndex: v.optional(v.number()), archiveId: v.optional(v.string()) },
-  handler: async (ctx, { selector, fileIndex, archiveId }) => {
+  args: {
+    selector: lookup, fileIndex: v.optional(v.number()), archiveId: v.optional(v.string()),
+    preview: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { selector, fileIndex, archiveId, preview }) => {
     const bucket = "codeHash" in selector ? { key: selector.codeHash.slice(0, 2) } : null;
     if (bucket && !(await limits.check(ctx, "invalidCode", bucket)).ok) {
       throw limitError(fileIndex);
@@ -56,6 +62,12 @@ export const authorize = internalMutation({
     }
     if (fileIndex !== undefined && (!Number.isInteger(fileIndex) || !transfer.files[fileIndex])) {
       return null;
+    }
+
+    if (preview) {
+      if (archiveId || fileIndex === undefined || !canPreviewTransferImage(transfer.files[fileIndex])) return null;
+      const owner = await authComponent.safeGetAuthUser(ctx);
+      if (!owner || owner._id !== transfer.ownerId) return null;
     }
 
     const key = transfer._id;
@@ -72,6 +84,7 @@ export const authorize = internalMutation({
     }
     return {
       transferId: key,
+      remainingDownloads: remainingDownloads(transfer.downloadCount),
       files: transfer.files.map(({ name, size }) => ({ name, size })),
       expiresAt: transfer.expiresAt,
     };

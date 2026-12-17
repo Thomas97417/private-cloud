@@ -1,18 +1,18 @@
 import { useId, useState, type ReactNode } from "react";
 
 interface DownloadFormProps {
-  token: string;
-  fileIndex?: number;
   children: ReactNode;
+  token: string;
   onUnavailable: () => void;
+  onExhausted: () => void;
   onError: (message: string) => void;
 }
 
 export function DownloadForm({
-  token,
-  fileIndex,
   children,
+  token,
   onUnavailable,
+  onExhausted,
   onError,
 }: DownloadFormProps) {
   const target = useId();
@@ -20,7 +20,8 @@ export function DownloadForm({
 
   return (
     <form
-      action={fileIndex === undefined ? "/api/transfers/archive" : "/api/transfers/file"}
+      action="/api/transfers/download"
+      className="contents"
       method="post"
       target={target}
       onSubmit={(event) => {
@@ -33,7 +34,6 @@ export function DownloadForm({
       }}
     >
       <input type="hidden" name="token" value={token} />
-      {fileIndex !== undefined && <input type="hidden" name="fileIndex" value={fileIndex} />}
       {children}
       <p role="status" className="sr-only">
         {requested ? "Téléchargement demandé." : ""}
@@ -55,6 +55,8 @@ export function DownloadForm({
           setRequested(false);
           if (result.querySelector('[data-archive-error="unavailable"]')) {
             onUnavailable();
+          } else if (result.querySelector('[data-archive-error="exhausted"]')) {
+            onExhausted();
           } else {
             onError(result.querySelector('[data-archive-error="limited"]')
               ? "Trop de demandes. Réessayez dans quelques instants."

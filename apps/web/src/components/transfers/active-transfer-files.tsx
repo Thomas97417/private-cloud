@@ -1,10 +1,10 @@
+import { canPreviewTransferImage } from "@private-cloud/backend/shared/transfer-preview";
 import type { TransferFile } from "@private-cloud/backend/shared/transfers";
 import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
-import { canPreviewTransferImage } from "@/lib/transfer-preview";
 import { cn } from "@/lib/utils";
 import { TransferAttachment } from "./transfer-attachment";
 
@@ -81,7 +81,7 @@ function SentFileAttachment({
       observer.disconnect();
       void fetch("/api/transfers/file", {
         method: "POST",
-        body: new URLSearchParams({ token, fileIndex: String(index) }),
+        body: new URLSearchParams({ token, fileIndex: String(index), preview: "1" }),
         signal: controller.signal,
       }).then(async (response) => {
         if (!response.ok || Number(response.headers.get("Content-Length")) !== file.size) return;

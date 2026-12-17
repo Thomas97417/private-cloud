@@ -1,3 +1,4 @@
+import { canPreviewTransferImage } from "@private-cloud/backend/shared/transfer-preview";
 import { FileIcon } from "lucide-react";
 import {
   useEffect,
@@ -14,7 +15,6 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
-import { canPreviewTransferImage } from "@/lib/transfer-preview";
 import { cn } from "@/lib/utils";
 
 interface TransferAttachmentProps {

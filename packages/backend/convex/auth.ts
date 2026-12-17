@@ -7,6 +7,7 @@ import type { DataModel } from "./_generated/dataModel";
 
 import { internal } from "./_generated/api";
 import { query, type ActionCtx } from "./_generated/server";
+import { isAdmin } from "./guard/policy";
 import authConfig from "./auth.config";
 import { authComponent } from "./authComponent";
 import { accountBilling } from "./billing/subscriptions";
@@ -136,6 +137,6 @@ export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
     const user = await authComponent.safeGetAuthUser(ctx);
-    return user ? { _id: user._id, name: user.name, email: user.email } : null;
+    return user ? { _id: user._id, name: user.name, email: user.email, isAdmin: isAdmin(user._id) } : null;
   },
 });

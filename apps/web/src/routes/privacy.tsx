@@ -55,8 +55,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           Pour permettre le téléchargement, Fugace conserve les fichiers, leur
-          nom et leur taille, l’identifiant du compte de l’expéditeur et la date
-          d’expiration du lien.
+          nom et leur taille, l’identifiant du compte de l’expéditeur, la date
+          d’expiration du lien et le nombre de téléchargements autorisés depuis sa création.
         </p>
         <p>
           <strong>Toute personne qui possède le lien, le code de transfert ou le QR code</strong> peut

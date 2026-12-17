@@ -1,4 +1,4 @@
-import type { TransferFile } from "@private-cloud/backend/shared/transfers";
+import type { TransferFile } from "./transfers";
 
 const MAX_IMAGE_PREVIEW_BYTES = 15_000_000;
 const imageType = /^image\/(avif|gif|jpeg|png|webp)$/;

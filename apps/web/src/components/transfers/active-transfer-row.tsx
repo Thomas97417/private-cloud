@@ -10,7 +10,7 @@ import { ActiveTransferDetails } from "./active-transfer-details";
 import { TransferAttachment } from "./transfer-attachment";
 
 export function ActiveTransferRow({
-  transfer: { id, name, count, expiresAt },
+  transfer: { id, name, count, expiresAt, remainingDownloads },
   expanded,
   revoking,
   revokeDisabled,
@@ -29,6 +29,9 @@ export function ActiveTransferRow({
   const row = useRef<HTMLLIElement>(null);
   const [shouldLoadDetails, setShouldLoadDetails] = useState(false);
   const fileCount = `${count} fichier${count === 1 ? "" : "s"}`;
+  const quota = remainingDownloads === 0
+    ? "Limite de téléchargements atteinte"
+    : `${remainingDownloads} téléchargement${remainingDownloads === 1 ? " restant" : "s restants"}`;
   const expiry = formatExpiry(expiresAt);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function ActiveTransferRow({
     <li ref={row} className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <TransferAttachment
         name={name}
-        description={expanded ? fileCount : `${fileCount} · Expire à ${expiry}`}
+        description={expanded ? `${fileCount} · ${quota}` : `${quota} · Expire à ${expiry}`}
         wrapName={expanded}
         className="rounded-none border-0 [&>[data-slot=attachment-media]]:self-start [&>[data-slot=attachment-actions]]:pointer-events-none"
         trigger={

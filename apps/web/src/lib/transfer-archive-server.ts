@@ -22,6 +22,12 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
     const input = await readDownloadRequest(request, kind);
     if (!input) return downloadError("unavailable");
     const convex = new ConvexHttpClient(env.VITE_CONVEX_URL, { logger: false });
+    if (input.preview) {
+      const { getToken } = await import("./auth-server");
+      const auth = await getToken();
+      if (!auth) return downloadError("unavailable");
+      convex.setAuth(auth);
+    }
     const first = await authorizeFile(convex, input);
     if (!first) return downloadError("unavailable");
 
@@ -78,6 +84,9 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
   } catch (error) {
     storage.abort();
     await release?.();
+    if (error instanceof ConvexError && error.data === "TRANSFER_DOWNLOAD_EXHAUSTED") {
+      return downloadError("exhausted");
+    }
     const limited = error instanceof ConvexError && error.data === "TRANSFER_READ_LIMIT";
     return downloadError(limited ? "limited" : "failed");
   }

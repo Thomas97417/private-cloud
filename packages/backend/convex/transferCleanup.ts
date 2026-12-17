@@ -41,10 +41,14 @@ export const purgeOne = internalAction({
 export const purgeExpired = internalAction({
   args: {},
   handler: async (ctx) => {
+    await ctx.runMutation(internal.guard.bootstrap.initialize, {});
     const due = await ctx.runQuery(internal.transferCleanupDb.due, { now: Date.now() });
     // Wait for each group so a backlog cannot fan out to hundreds of R2 requests.
+    let progressed = false;
     for (let index = 0; index < due.length; index += 4) {
-      await Promise.allSettled(due.slice(index, index + 4).map((transfer) => purge(ctx, transfer)));
+      const batch = await Promise.allSettled(due.slice(index, index + 4).map((transfer) => purge(ctx, transfer)));
+      progressed ||= batch.some(result => result.status === "fulfilled");
     }
+    if (progressed && due.length === 32) await ctx.scheduler.runAfter(0, internal.transferCleanup.purgeExpired, {});
   },
 });

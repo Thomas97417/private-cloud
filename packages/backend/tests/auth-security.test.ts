@@ -1,14 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleOAuthUserInfo } from "better-auth/oauth2";
-import { api, components } from "../convex/_generated/api";
+import { api, components, internal } from "../convex/_generated/api";
 import { securityFixture } from "./security-fixture";
 import { account, email, origin } from "./account-fixture";
 
-test("the account menu and settings only receive the id, name and email", async () => {
+test("the account menu and settings only receive the id, name, email and admin flag", async () => {
   const { t, id, sessions } = await account();
   const user = t.withIdentity({ subject: id, sessionId: sessions[0] });
-  assert.deepEqual(await user.query(api.auth.getCurrentUser), { _id: id, name: "Test", email });
+  assert.deepEqual(await user.query(api.auth.getCurrentUser), { _id: id, name: "Test", email, isAdmin: false });
+});
+
+test("only the owner can preview eligible images without using a download", async () => {
+  const { t, id, sessions } = await account();
+  const owner = t.withIdentity({ subject: id, sessionId: sessions[0] });
+  const expiresAt = Date.now() + 60_000;
+  const transferId = await t.run(ctx => ctx.db.insert("transfers", {
+    ownerId: id, state: "ready", shareHash: "a".repeat(64), expiresAt, purgeAt: expiresAt,
+    files: [{ name: "photo.png", size: 25 }, { name: "notes.txt", size: 10 }],
+  }));
+  const preview = (fileIndex: number) => owner.mutation(internal.transferReads.authorize, {
+    selector: { transferId }, fileIndex, preview: true,
+  });
+  assert.equal((await preview(0))?.remainingDownloads, 10);
+  assert.equal(await preview(1), null);
+  await t.run(ctx => ctx.db.patch(transferId, { ownerId: "other" }));
+  assert.equal(await preview(0), null);
 });
 
 test("OAuth linking requires a verified local mailbox and preserves existing links", async () => {

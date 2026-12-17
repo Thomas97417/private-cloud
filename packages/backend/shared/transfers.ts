@@ -1,11 +1,14 @@
 import { normalizeShareCode } from "./share-code";
 
-export const MAX_TRANSFER_BYTES = 1_000_000_000;
-export const MAX_TRANSFER_FILES = 10;
 export const SINGLE_UPLOAD_LIMIT = 64 * 1024 * 1024;
 export const UPLOAD_PART_BYTES = 16 * 1024 * 1024;
 export const PARALLEL_UPLOAD_PARTS = 3;
 export const TRANSFER_LIFETIME_MS = 2 * 60 * 60 * 1000;
+export const MAX_TRANSFER_DOWNLOADS = 10;
+
+export function remainingDownloads(count = 0) {
+  return Math.max(0, MAX_TRANSFER_DOWNLOADS - count);
+}
 
 export const LEGACY_SHARE_TOKEN_PATTERN = /^[0-9a-f]{48}$/;
 export const SIGNED_SHARE_TOKEN_PATTERN = /^v1\.([a-zA-Z0-9_-]{1,64})\.([0-9a-f]{64})$/;
@@ -32,6 +35,7 @@ export type UploadAuthorization =
 
 export interface SharedTransfer {
   files: TransferFile[];
+  remainingDownloads: number;
   expiresAt: number;
   serverTime: number;
 }

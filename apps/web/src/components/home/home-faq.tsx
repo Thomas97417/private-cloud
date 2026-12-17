@@ -1,14 +1,12 @@
 import { Accordion } from "@base-ui/react/accordion";
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-  TRANSFER_LIFETIME_MS,
-} from "@private-cloud/backend/shared/transfers";
+import { transferPlans } from "@private-cloud/backend/shared/plans";
+import { MAX_TRANSFER_DOWNLOADS, TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 
 import { formatFileSize } from "@/lib/transfer-format";
 
+const free = transferPlans.free.limits;
 const questions = [
   {
     id: "pourquoi",
@@ -46,8 +44,10 @@ const questions = [
     question: "Quelles sont les limites d’un transfert ?",
     answer: (
       <>
-        L’offre gratuite permet d’envoyer jusqu’à {MAX_TRANSFER_FILES} fichiers
-        par transfert, pour un total de {formatFileSize(MAX_TRANSFER_BYTES)}. Les{" "}
+        L’offre gratuite permet d’envoyer jusqu’à {free.maxFiles} fichiers
+        par transfert, pour un total de {formatFileSize(free.maxBytes)}.
+        Sur 24 heures glissantes, vous disposez de {free.dailyTransfers} transferts
+        et de {formatFileSize(free.dailyBytes)} au total. Les{" "}
         <Link
           to="/pricing"
           className="rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-current"
@@ -61,8 +61,7 @@ const questions = [
   {
     id: "acces",
     question: "Qui peut télécharger mes fichiers ?",
-    answer:
-      "Toute personne qui dispose du lien, du code de transfert ou du QR code peut télécharger les fichiers tant que le transfert est actif. Partagez l’accès uniquement avec les destinataires de votre choix.",
+    answer: `Toute personne qui dispose du lien, du code ou du QR code peut télécharger les fichiers. Les destinataires se partagent ${MAX_TRANSFER_DOWNLOADS} téléchargements par transfert. Ouvrir le lien ne compte pas. Télécharger un fichier ou l’archive ZIP complète compte pour un téléchargement.`,
   },
   {
     id: "revocation",

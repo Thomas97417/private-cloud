@@ -1,15 +1,16 @@
 import { ConvexError, v } from "convex/values";
 
-import { transferPlans } from "../shared/plans";
-import { TRANSFER_LIFETIME_MS } from "../shared/transfers";
+import { remainingDownloads, TRANSFER_LIFETIME_MS } from "../shared/transfers";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { limitsForPlan } from "./billing/catalog";
+import { admit } from "./guard/admission";
 import { accountBilling } from "./billing/subscriptions";
 import {
   SHARE_HASH_PATTERN,
   TRANSFER_QUOTA_WINDOW_MS,
+  checkDailyQuota,
   transferFileValidator,
   validateManifest,
 } from "./transfers/rules";
@@ -27,9 +28,8 @@ export const create = mutation({
       .query("transfers")
       .withIndex("by_share_hash", (q) => q.eq("shareHash", shareHash))
       .unique();
-    const limits = existing
-      ? transferPlans.pro.limits
-      : limitsForPlan((await accountBilling(ctx, user._id)).plan);
+    const plan = existing ? "pro" : (await accountBilling(ctx, user._id)).plan;
+    const limits = limitsForPlan(plan);
     const { manifest, bytes } = validateManifest(files, limits);
     if (existing) {
       const matches = existing.files.length === manifest.length &&
@@ -49,17 +49,16 @@ export const create = mutation({
         q.eq("ownerId", user._id).gt("_creationTime", now - TRANSFER_QUOTA_WINDOW_MS),
       )
       .take(limits.dailyTransfers);
-    const reservedBytes = reservations.reduce((total, entry) => total + entry.bytes, 0);
-    if (reservations.length >= limits.dailyTransfers || reservedBytes + bytes > limits.dailyBytes) {
-      throw new ConvexError("Votre quota de transfert sur 24 heures est atteint.");
-    }
+    checkDailyQuota(reservations, bytes, limits);
 
-    await ctx.db.insert("transferReservations", { ownerId: user._id, bytes });
+    await admit(ctx, plan, manifest, bytes);
+    await ctx.db.insert("transferReservations", { ownerId: user._id, bytes, counted: true });
     const expiresAt = now + TRANSFER_LIFETIME_MS;
     return ctx.db.insert("transfers", {
       ownerId: user._id,
       shareHash,
       files: manifest,
+      reservedBytes: bytes,
       state: "draft",
       expiresAt,
       purgeAt: expiresAt,
@@ -78,11 +77,13 @@ export const listActive = query({
         q.eq("ownerId", user._id).eq("state", "ready").gt("expiresAt", Date.now()),
       )
       .order("desc")
-      .take(transferPlans.pro.limits.dailyTransfers);
-    return transfers.map(({ _id, files, expiresAt }) => ({
+      // Keep links created under the previous Pro quota visible and revocable.
+      .take(200);
+    return transfers.map(({ _id, files, expiresAt, downloadCount }) => ({
       id: _id,
       name: files[0].name,
       count: files.length,
+      remainingDownloads: remainingDownloads(downloadCount),
       expiresAt,
     }));
   },

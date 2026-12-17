@@ -71,6 +71,7 @@ export const open = action({
     if (!transfer || transfer.expiresAt <= serverTime) return null;
     return {
       files: transfer.files,
+      remainingDownloads: transfer.remainingDownloads,
       expiresAt: transfer.expiresAt,
       serverTime,
     };
@@ -80,12 +81,12 @@ export const open = action({
 export const download = action({
   args: {
     token: v.string(), fileIndex: v.number(), archiveId: v.optional(v.string()),
-    issuedAt: v.number(), proof: v.string(),
+    issuedAt: v.number(), proof: v.string(), preview: v.optional(v.boolean()),
   },
   handler: async (ctx, request): Promise<{
     url: string; transferId: Id<"transfers">; files: SharedTransfer["files"];
   } | null> => {
-    const { token, fileIndex, archiveId, issuedAt, proof } = request;
+    const { token, fileIndex, archiveId, issuedAt, proof, preview } = request;
     if (!Number.isSafeInteger(issuedAt) || Math.abs(Date.now() - issuedAt) > 30_000 ||
       !/^[a-f0-9]{64}$/.test(proof) ||
       !timingSafeEqual(Buffer.from(proof), Buffer.from(downloadProof(process.env.TRANSFER_DOWNLOAD_SECRET, request)))) {
@@ -93,25 +94,36 @@ export const download = action({
     }
     const selector = selectorFor(token);
     if (!selector) return null;
-    const transfer = await ctx.runMutation(internal.transferReads.authorize, { selector, fileIndex, archiveId });
+    const transfer = await ctx.runMutation(internal.transferReads.authorize, { selector, fileIndex, archiveId, preview });
     if (!transfer) return null;
 
     const signingDate = new Date();
     const expiresIn = secondsUntil(transfer.expiresAt, MAX_DOWNLOAD_URL_SECONDS, signingDate.getTime());
-    if (expiresIn < 1) return null;
-
+    let authorized = false;
     try {
+      if (expiresIn < 1) return null;
       const { client, bucket } = transferStorage();
       const url = await getSignedUrl(client, new GetObjectCommand({
         Bucket: bucket,
         Key: transferObjectKey(transfer.transferId, fileIndex),
       }), { signingDate, expiresIn });
+      // Only a new download consumes a slot. Later ZIP entries still require authorization.
+      if (!preview && (!archiveId || fileIndex === 0)) {
+        const claimed = await ctx.runMutation(internal.transferState.claimDownload, {
+          transferId: transfer.transferId, archive: Boolean(archiveId),
+        });
+        if (claimed === null) return null;
+        if (!claimed) throw new ConvexError("TRANSFER_DOWNLOAD_EXHAUSTED");
+      }
+      authorized = true;
       return { url, transferId: transfer.transferId, files: transfer.files };
     } catch (error) {
-      if (archiveId) {
+      if (error instanceof ConvexError) throw error;
+      throw storageError(error, "Le téléchargement est momentanément indisponible.");
+    } finally {
+      if (archiveId && !authorized) {
         await ctx.runMutation(api.transferReads.releaseArchive, { transferId: transfer.transferId, archiveId });
       }
-      throw storageError(error, "Le téléchargement est momentanément indisponible.");
     }
   },
 });

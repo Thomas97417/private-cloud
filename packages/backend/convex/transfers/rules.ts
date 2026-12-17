@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 
+import { formatFileSize } from "../../shared/file-size";
 import type { TransferLimits } from "../../shared/plans";
 import type { TransferFile } from "../../shared/transfers";
 
@@ -26,9 +27,23 @@ export function validateManifest(files: TransferFile[], { maxBytes, maxFiles }: 
     return { name: Array.from(cleanName).slice(0, 255).join("") || "fichier", size };
   });
   if (bytes > maxBytes) {
-    throw new ConvexError(`Le transfert dépasse la limite totale de ${maxBytes / 1_000_000_000} Go.`);
+    throw new ConvexError(`Le transfert dépasse la limite totale de ${formatFileSize(maxBytes)}.`);
   }
   return { manifest, bytes };
+}
+
+export function checkDailyQuota(
+  reservations: { bytes: number }[],
+  bytes: number,
+  { dailyTransfers, dailyBytes }: TransferLimits,
+) {
+  if (reservations.length >= dailyTransfers) {
+    throw new ConvexError(`Vous avez atteint la limite de ${dailyTransfers} transferts sur 24 heures glissantes.`);
+  }
+  const reservedBytes = reservations.reduce((total, entry) => total + entry.bytes, 0);
+  if (reservedBytes + bytes > dailyBytes) {
+    throw new ConvexError(`Cet envoi dépasserait votre quota de ${formatFileSize(dailyBytes)} sur 24 heures glissantes.`);
+  }
 }
 
 export function secondsUntil(deadline: number, maxSeconds: number, now = Date.now()) {

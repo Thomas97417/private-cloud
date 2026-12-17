@@ -39,10 +39,10 @@ async function fixture() {
 test("only the Worker can request file URLs, scoped to one file and a short time", async () => {
   const { t, download } = await fixture();
   const manifest = await t.action(api.transferDownloads.open, { token });
-  assert.deepEqual(Object.keys(manifest!).sort(), ["expiresAt", "files", "serverTime"]);
+  assert.deepEqual(Object.keys(manifest!).sort(), ["expiresAt", "files", "remainingDownloads", "serverTime"]);
   const input = { token, fileIndex: 0, issuedAt: Date.now() };
   const proof = downloadProof(secret, input);
-  for (const changes of [{ fileIndex: 1 }, { archiveId: "other" }, { proof: "0".repeat(64) }]) {
+  for (const changes of [{ fileIndex: 1 }, { preview: true }, { archiveId: "other" }, { proof: "0".repeat(64) }]) {
     await assert.rejects(t.action(api.transferDownloads.download, { ...input, proof, ...changes }));
   }
   const stale = { ...input, issuedAt: Date.now() - 60_000 };
