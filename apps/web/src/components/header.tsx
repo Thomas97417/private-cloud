@@ -90,7 +90,7 @@ export default function Header({
       />
       <div className="site-container flex h-(--site-header-height) items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5">
         <Brand />
-        <div className="hidden min-[400px]:block">
+        <div className="hidden min-[480px]:block">
           {!receiving && (
             <nav
               aria-label="Navigation principale"
@@ -117,7 +117,7 @@ export default function Header({
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button size="icon" variant="ghost" aria-label="Navigation principale" className="min-[400px]:hidden">
+                  <Button size="icon" variant="ghost" aria-label="Navigation principale" className="min-[480px]:hidden">
                     <Menu aria-hidden="true" className="size-5" />
                   </Button>
                 }
