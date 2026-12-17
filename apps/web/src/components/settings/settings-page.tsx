@@ -9,7 +9,6 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
 import ChangePasswordCard from "./change-password-card";
 import DeleteAccountCard from "./delete-account-card";
-import ProfileImageCard from "./profile-image-card";
 import SessionsCard from "./sessions-card";
 import { SettingRow, SettingsCard } from "./settings-card";
 import UpdateEmailCard from "./update-email-card";
@@ -20,7 +19,7 @@ export type SettingsSection = "profile" | "security";
 const sections = {
   profile: {
     label: "Profil",
-    description: "Gérez votre photo, votre nom et votre adresse e-mail.",
+    description: "Gérez votre nom et votre adresse e-mail.",
     icon: UserRound,
   },
   security: {
@@ -114,7 +113,6 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
           ) : section === "profile" ? (
             <>
               <SettingsCard>
-                <ProfileImageCard image={user.image ?? undefined} />
                 <UpdateNameCard name={user.name} />
                 <UpdateEmailCard email={user.email} hasPassword={hasPassword} />
               </SettingsCard>

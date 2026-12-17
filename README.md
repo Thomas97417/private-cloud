@@ -70,14 +70,14 @@ Les limites de requêtes d’authentification sont partagées dans Convex. Véri
 
 Créer un bucket R2 privé de classe **Standard**, dédié aux transferts. Dans **R2 → Overview → API Tokens → Manage**, choisir **Create Account API token**. Donner au jeton un nom reconnaissable comme `private-cloud-r2-transferts-dev`, sélectionner **Object Read & Write**, puis limiter l’accès à ce bucket. Copier l’**Access Key ID**, la **Secret Access Key** et l’URL **S3 API**. La clé secrète s’affiche une seule fois. [Créer des clés S3 pour R2](https://developers.cloudflare.com/r2/get-started/s3/#2-generate-api-credentials)
 
-Renseigner les quatre variables du bucket de transfert dans Convex. Pour utiliser les avatars, configurer un bucket séparé et remplir aussi la colonne **Avatars**.
+Renseigner les quatre variables du bucket de transfert dans Convex.
 
-| Valeur Cloudflare | Transferts | Avatars |
-| --- | --- | --- |
-| Nom exact du bucket, par exemple `private-cloud` | `R2_TRANSFERS_BUCKET` | `R2_BUCKET` |
-| Endpoint S3 en HTTPS, sans le suffixe `/nom-du-bucket` | `R2_TRANSFERS_ENDPOINT` | `R2_ENDPOINT` |
-| Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` | `R2_ACCESS_KEY_ID` |
-| Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` | `R2_SECRET_ACCESS_KEY` |
+| Valeur Cloudflare | Variable Convex |
+| --- | --- |
+| Nom exact du bucket, par exemple `private-cloud` | `R2_TRANSFERS_BUCKET` |
+| Endpoint S3 en HTTPS, sans le suffixe `/nom-du-bucket` | `R2_TRANSFERS_ENDPOINT` |
+| Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` |
+| Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` |
 
 `TRANSFER_DAILY_BYTES` règle le volume du forfait gratuit sur 24 heures glissantes. Sa valeur par défaut est `5000000000` octets. Le forfait gratuit permet 50 transferts sur cette période.
 
@@ -100,8 +100,6 @@ Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-d
 ```
 
 Dans **Object Lifecycle Rules**, ajouter une règle de secours pour le préfixe `transfers/`. Configurer la suppression des objets et l’abandon des envois multipart incomplets après un jour. Convex lance sa propre purge des transferts après leur expiration et des brouillons après deux heures. [Cycle de vie des objets R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
-
-Le bucket privé des avatars ne nécessite plus de `PUT` du navigateur. Le navigateur recadre les photos de 5 Mio maximum et Convex encode les pixels en JPEG de 384 × 384. Convex nettoie les nouveaux envois abandonnés après 15 minutes et demande la suppression des photos remplacées ou liées aux comptes supprimés. Pour les anciens objets orphelins, vérifier les références des comptes avant toute suppression.
 
 #### Configurer le secret de téléchargement
 
@@ -205,10 +203,6 @@ cd packages/backend
 bunx --bun convex env get SITE_URL
 bunx --bun convex env get BETTER_AUTH_URL
 ```
-
-### `r2:listMetadata` échoue avec `accessKeyId` manquant
-
-Cet appel vient de l’ancienne galerie, qui utilise les variables `R2_*`. Pour travailler sur les transferts, arrêter la session de développement précédente et lancer `bun run dev` depuis le checkout qui contient la route `/t` et les fonctions de transfert. L’écran `/transfert` doit afficher les onglets « Envoyer » et « Recevoir ».
 
 ### Cloudflare R2 renvoie un 403 à la prérequête d’envoi
 

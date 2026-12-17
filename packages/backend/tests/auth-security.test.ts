@@ -5,15 +5,20 @@ import { api, components } from "../convex/_generated/api";
 import { securityFixture } from "./security-fixture";
 import { account, email, origin } from "./account-fixture";
 
+test("the account menu and settings only receive the id, name and email", async () => {
+  const { t, id, sessions } = await account();
+  const user = t.withIdentity({ subject: id, sessionId: sessions[0] });
+  assert.deepEqual(await user.query(api.auth.getCurrentUser), { _id: id, name: "Test", email });
+});
+
 test("OAuth linking requires a verified local mailbox and preserves existing links", async () => {
   const { t, mail } = await securityFixture();
   const { createAuth } = await import("../convex/auth");
   await t.action(async (ctx) => {
     const auth = createAuth(ctx);
     const { user } = await auth.api.signUpEmail({ body: {
-      email, password: crypto.randomUUID(), name: "Test", image: "avatars/other/test",
+      email, password: crypto.randomUUID(), name: "Test",
     } });
-    assert.ok(!user.image);
     const context = await auth.$context;
     const login = (providerId: string) => handleOAuthUserInfo(
       { context } as Parameters<typeof handleOAuthUserInfo>[0],

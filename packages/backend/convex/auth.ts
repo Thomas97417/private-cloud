@@ -68,19 +68,6 @@ function createAuth(ctx: GenericCtx<DataModel>) {
           },
         },
       },
-      user: {
-        create: {
-          async before(user) {
-            if (user.image?.startsWith("avatars/")) return { data: { ...user, image: null } };
-          },
-        },
-        update: {
-          async before(update) {
-            // Only our internal avatar mutation may attach an R2 key.
-            if (update.image !== undefined) return { data: { ...update, image: undefined } };
-          },
-        },
-      },
     },
     emailAndPassword: {
       enabled: true,
@@ -99,6 +86,13 @@ function createAuth(ctx: GenericCtx<DataModel>) {
       sendVerificationEmail: ({ user, url }) => sendVerification(user.email, url),
     },
     user: {
+      additionalFields: {
+        // Discard the optional field supplied by Better Auth and OAuth providers.
+        image: {
+          type: "string", required: false, input: false, returned: false,
+          transform: { input: () => null },
+        },
+      },
       changeEmail: {
         enabled: true,
         sendChangeEmailConfirmation: ({ user, url, newEmail }) =>
@@ -141,6 +135,7 @@ export { createAuth };
 export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
-    return await authComponent.safeGetAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
+    return user ? { _id: user._id, name: user.name, email: user.email } : null;
   },
 });

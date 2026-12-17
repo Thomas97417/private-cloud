@@ -11,8 +11,6 @@
 import type * as auth from "../auth.js";
 import type * as authComponent from "../authComponent.js";
 import type * as authSecurity from "../authSecurity.js";
-import type * as avatarStorage from "../avatarStorage.js";
-import type * as avatarUpload from "../avatarUpload.js";
 import type * as billing from "../billing.js";
 import type * as billing_catalog from "../billing/catalog.js";
 import type * as billing_customer from "../billing/customer.js";
@@ -23,7 +21,6 @@ import type * as env from "../env.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as privateData from "../privateData.js";
-import type * as r2 from "../r2.js";
 import type * as sendEmails from "../sendEmails.js";
 import type * as transferCleanup from "../transferCleanup.js";
 import type * as transferCleanupDb from "../transferCleanupDb.js";
@@ -47,8 +44,6 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   authComponent: typeof authComponent;
   authSecurity: typeof authSecurity;
-  avatarStorage: typeof avatarStorage;
-  avatarUpload: typeof avatarUpload;
   billing: typeof billing;
   "billing/catalog": typeof billing_catalog;
   "billing/customer": typeof billing_customer;
@@ -59,7 +54,6 @@ declare const fullApi: ApiFromModules<{
   healthCheck: typeof healthCheck;
   http: typeof http;
   privateData: typeof privateData;
-  r2: typeof r2;
   sendEmails: typeof sendEmails;
   transferCleanup: typeof transferCleanup;
   transferCleanupDb: typeof transferCleanupDb;
@@ -104,6 +98,5 @@ export declare const components: {
   betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
   polar: import("@convex-dev/polar/_generated/component.js").ComponentApi<"polar">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
-  r2: import("@convex-dev/r2/_generated/component.js").ComponentApi<"r2">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

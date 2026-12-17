@@ -3,7 +3,6 @@ import { createClient, type AuthFunctions } from "@convex-dev/better-auth";
 import { components, internal } from "./_generated/api";
 import type { DataModel } from "./_generated/dataModel";
 import { revokeRecovery } from "./authSecurity";
-import { deleteAvatar } from "./avatarStorage";
 
 const authFunctions: AuthFunctions = internal.authComponent;
 
@@ -32,7 +31,6 @@ export const authComponent = createClient<DataModel>(components.betterAuth, {
       },
       async onDelete(ctx, user) {
         await revokeRecovery(ctx, user._id);
-        await deleteAvatar(ctx, user._id, user.image);
       },
     },
   },

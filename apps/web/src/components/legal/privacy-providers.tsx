@@ -1,8 +1,7 @@
 const providers = {
   Convex:
     "Héberge les données de compte, de session et d’abonnement ainsi que les informations sur les transferts.",
-  "Cloudflare R2":
-    "Stocke les fichiers envoyés et les photos de profil que vous ajoutez.",
+  "Cloudflare R2": "Stocke les fichiers envoyés.",
   Resend:
     "Envoie les e-mails de vérification et de réinitialisation du mot de passe.",
   "Google et GitHub":
