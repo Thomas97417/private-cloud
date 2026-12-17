@@ -1,3 +1,5 @@
+import { MAX_TRANSFER_DOWNLOADS } from "@private-cloud/backend/shared/transfers";
+
 import { transferUrl } from "@/lib/transfer-format";
 import { TransferCode, TransferQrCode, TransferShareControls } from "./transfer-share-controls";
 
@@ -9,7 +11,7 @@ export function TransferSharePanel({ token }: { token: string }) {
       <div className="grid items-center gap-2 min-[360px]:grid-cols-[minmax(0,1fr)_auto] min-[360px]:gap-3 sm:gap-4">
         <div className="min-w-0 space-y-3">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Téléchargement sans compte.
+            {MAX_TRANSFER_DOWNLOADS} téléchargements au total, sans compte.
           </p>
           <TransferShareControls key={url} url={url} buttonSize="sm" />
         </div>

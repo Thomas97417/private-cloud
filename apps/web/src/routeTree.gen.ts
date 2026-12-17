@@ -27,6 +27,7 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as ApiTransfersDownloadRouteImport } from './routes/api/transfers/download'
 import { Route as ApiTransfersArchiveRouteImport } from './routes/api/transfers/archive'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -118,6 +119,11 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => AuthRoute,
 } as any)
+const ApiTransfersDownloadRoute = ApiTransfersDownloadRouteImport.update({
+  id: '/api/transfers/download',
+  path: '/api/transfers/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTransfersArchiveRoute = ApiTransfersArchiveRouteImport.update({
   id: '/api/transfers/archive',
   path: '/api/transfers/archive',
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
+  '/api/transfers/download': typeof ApiTransfersDownloadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
+  '/api/transfers/download': typeof ApiTransfersDownloadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
+  '/api/transfers/download': typeof ApiTransfersDownloadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/auth/$'
     | '/api/transfers/archive'
+    | '/api/transfers/download'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/auth/$'
     | '/api/transfers/archive'
+    | '/api/transfers/download'
   id:
     | '__root__'
     | '/'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/api/auth/$'
     | '/api/transfers/archive'
+    | '/api/transfers/download'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   UploadRoute: typeof UploadRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTransfersArchiveRoute: typeof ApiTransfersArchiveRoute
+  ApiTransfersDownloadRoute: typeof ApiTransfersDownloadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/api/transfers/download': {
+      id: '/api/transfers/download'
+      path: '/api/transfers/download'
+      fullPath: '/api/transfers/download'
+      preLoaderRoute: typeof ApiTransfersDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/transfers/archive': {
       id: '/api/transfers/archive'
       path: '/api/transfers/archive'
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadRoute: UploadRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTransfersArchiveRoute: ApiTransfersArchiveRoute,
+  ApiTransfersDownloadRoute: ApiTransfersDownloadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

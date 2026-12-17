@@ -1,5 +1,3 @@
-import { MAX_TRANSFER_BYTES, MAX_TRANSFER_FILES } from "./transfers";
-
 export interface TransferLimits {
   maxBytes: number;
   maxFiles: number;
@@ -11,10 +9,10 @@ export const transferPlans = {
   free: {
     name: "Gratuit",
     limits: {
-      maxBytes: MAX_TRANSFER_BYTES,
-      maxFiles: MAX_TRANSFER_FILES,
-      dailyBytes: 5_000_000_000,
-      dailyTransfers: 50,
+      maxBytes: 500_000_000,
+      maxFiles: 5,
+      dailyBytes: 1_000_000_000,
+      dailyTransfers: 5,
     },
   },
   plus: {
@@ -23,7 +21,7 @@ export const transferPlans = {
       maxBytes: 2_000_000_000,
       maxFiles: 15,
       dailyBytes: 15_000_000_000,
-      dailyTransfers: 100,
+      dailyTransfers: 25,
     },
   },
   pro: {
@@ -32,7 +30,7 @@ export const transferPlans = {
       maxBytes: 5_000_000_000,
       maxFiles: 20,
       dailyBytes: 50_000_000_000,
-      dailyTransfers: 200,
+      dailyTransfers: 50,
     },
   },
 } satisfies Record<string, { name: string; limits: TransferLimits }>;

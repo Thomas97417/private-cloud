@@ -1,7 +1,7 @@
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError, v } from "convex/values";
 
-import { SINGLE_UPLOAD_LIMIT, TRANSFER_LIFETIME_MS } from "../shared/transfers";
+import { remainingDownloads, SINGLE_UPLOAD_LIMIT, TRANSFER_LIFETIME_MS } from "../shared/transfers";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
@@ -24,6 +24,24 @@ function isDraft(transfer: Doc<"transfers">) {
 function shareable(transfer: Doc<"transfers"> | null) {
   return transfer?.state === "ready" && transfer.expiresAt > Date.now() ? transfer : null;
 }
+
+export const claimDownload = internalMutation({
+  args: { transferId: v.id("transfers") },
+  handler: async (ctx, { transferId }) => {
+    // Recheck after signing. Concurrent claims contend on this same document.
+    const transfer = shareable(await ctx.db.get(transferId));
+    if (!transfer) return null;
+    const count = transfer.downloadCount ?? 0;
+    if (!remainingDownloads(count)) return false;
+    await ctx.db.patch(transferId, { downloadCount: count + 1 });
+    return true;
+  },
+});
+
+export const getForPreview = internalQuery({
+  args: { transferId: v.id("transfers") },
+  handler: async (ctx, { transferId }) => shareable(await ownedTransfer(ctx, transferId)),
+});
 
 export const getForFinalization = internalQuery({
   args: { transferId: v.id("transfers") },

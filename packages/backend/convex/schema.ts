@@ -16,6 +16,7 @@ export default defineSchema({
     expiresAt: v.number(),
     purgeAt: v.number(),
     lastPutExpiresAt: v.optional(v.number()),
+    downloadCount: v.optional(v.number()),
   })
     .index("by_share_hash", ["shareHash"])
     .index("by_code_hash", ["codeHash"])

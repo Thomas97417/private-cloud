@@ -4,6 +4,7 @@ import {
   type TransferLimits,
   type TransferPlan,
 } from "@private-cloud/backend/shared/plans";
+import { MAX_TRANSFER_DOWNLOADS } from "@private-cloud/backend/shared/transfers";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -50,6 +51,7 @@ export function PlanCard({
     [`${limits.maxFiles} fichiers`, "par transfert"],
     [formatFileSize(limits.dailyBytes), "d’envois sur 24\u00a0h"],
     [`${limits.dailyTransfers} transferts`, "sur 24\u00a0h"],
+    [`${MAX_TRANSFER_DOWNLOADS} téléchargements`, "par lien"],
   ];
 
   return (

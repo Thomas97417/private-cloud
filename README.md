@@ -1,6 +1,6 @@
 # Private Cloud
 
-Private Cloud permet de transférer jusqu’à 10 fichiers, pour un total de 1 Go, entre deux appareils. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Le destinataire télécharge les fichiers sans compte pendant les deux heures qui suivent la fin de l’envoi.
+Private Cloud permet de transférer gratuitement jusqu’à 5 fichiers, pour un total de 500 Mo par envoi, entre deux appareils. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Les destinataires ont deux heures après l’envoi et se partagent 10 téléchargements sans compte.
 
 L’application utilise React, TanStack Start, Convex, Better Auth et Cloudflare R2. Les fichiers sont envoyés directement du navigateur vers R2. Convex vérifie les fichiers reçus, gère les liens et lance la purge des transferts expirés toutes les cinq minutes.
 
@@ -75,7 +75,15 @@ Renseigner les quatre variables du bucket de transfert dans Convex. Pour utilise
 | Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` | `R2_ACCESS_KEY_ID` |
 | Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` | `R2_SECRET_ACCESS_KEY` |
 
-`TRANSFER_DAILY_BYTES` règle le volume du forfait gratuit sur 24 heures glissantes. Sa valeur par défaut est `5000000000` octets. Le forfait gratuit permet 50 transferts sur cette période.
+Les [plafonds des offres](packages/backend/shared/plans.ts) s’appliquent à chaque nouvel envoi. Un brouillon réserve le nombre d’octets annoncé et un transfert pendant 24 heures glissantes, même après annulation. Une reprise du même brouillon ne consomme rien de plus.
+
+| Offre | Volume par envoi | Fichiers par envoi | Volume sur 24 h | Envois sur 24 h |
+| --- | ---: | ---: | ---: | ---: |
+| Gratuit | 500 Mo | 5 | 1 Go | 5 |
+| Plus | 2 Go | 15 | 15 Go | 25 |
+| Pro | 5 Go | 20 | 50 Go | 50 |
+
+`TRANSFER_DAILY_BYTES` permet de réduire le volume gratuit sur un déploiement de test. Laisser cette variable absente pour utiliser les plafonds publics. Une ancienne valeur de `5000000000` ne relève plus le plafond de `1000000000` octets. Une valeur inférieure à 500 Mo réduit aussi le plafond par envoi dans le catalogue et l’espace de transfert. Les pages statiques présentent la grille publique. Les offres payantes ignorent cette variable.
 
 Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-dessous à la liste existante. Pour une liste vide, coller le tableau complet. En production, autoriser l’origine HTTPS du frontend. Pour les avatars, autoriser la même origine sur leur bucket, avec `PUT` et `Content-Type`. [Configuration CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/)
 
@@ -97,6 +105,14 @@ Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-d
 
 Dans **Object Lifecycle Rules**, ajouter une règle de secours pour le préfixe `transfers/`. Configurer la suppression des objets et l’abandon des envois multipart incomplets après un jour. Convex lance sa propre purge des transferts après leur expiration et des brouillons après deux heures. [Cycle de vie des objets R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 
+#### Configurer le téléchargement
+
+Générer une valeur aléatoire avec `openssl rand -hex 32` par environnement. Définir la **même valeur** de `TRANSFER_DOWNLOAD_SECRET` dans les variables du déploiement Convex et dans les secrets du Worker. En local, le Worker lit cette variable dans `apps/web/.env` ou dans `.dev.vars` si ce fichier existe. Garder la clé côté serveur, sans préfixe `VITE_`. [Secrets des Workers](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+Configurer les deux côtés avant de déployer ensemble Convex et le Worker. Une clé absente ou différente empêche les téléchargements. Le navigateur envoie le code au Worker dans le corps d’une requête POST. Le Worker authentifie chaque demande auprès de Convex et transmet les octets au destinataire en continu. Les URL R2 signées pour ces téléchargements restent côté serveur.
+
+Pour toutes les offres, le lien, le code, le QR code et les anciens liens d’un même transfert partagent un compteur. Chaque fichier individuel ou ZIP complet consomme une place dès l’autorisation, même si le téléchargement est interrompu. Les entrées suivantes du ZIP restent soumises à l’expiration et à la révocation. Ouvrir le lien et afficher les aperçus privés de l’expéditeur ne consomme rien. Les transferts antérieurs à la mise à jour démarrent à zéro et les anciennes URL R2 déjà signées expirent sous cinq minutes.
+
 ### 5. Démarrer et vérifier un transfert
 
 ```bash
@@ -105,9 +121,12 @@ bun run dev
 
 1. Ouvrir [Private Cloud en local](http://localhost:3001) et se connecter.
 2. Sur `/transfert`, choisir « Envoyer », envoyer un petit fichier et copier le lien généré. L’ancienne adresse `/upload` redirige vers cette page.
-3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Toute personne ayant le lien peut télécharger pendant sa période de validité.
+3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Vérifier qu’il reste neuf téléchargements dans la liste des transferts actifs de l’expéditeur.
 4. Sans se connecter, cliquer sur « Accéder aux transferts » depuis l’accueil, puis choisir « Recevoir ». Coller le lien ou saisir la partie après le `#`. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
 5. Révoquer le lien depuis l’écran d’envoi et vérifier que le lien et le code ne permettent plus de télécharger les fichiers.
+6. Sur un autre transfert de plusieurs fichiers, alterner téléchargements individuels et archives ZIP. Le dixième doit fonctionner et le suivant doit afficher la limite atteinte, y compris depuis un autre navigateur.
+
+Les tests locaux du compteur et du Worker se lancent avec `bun test ./packages/backend/tests/download-quota.test.ts` et `bun run --cwd apps/web test:downloads`. Ils simulent Convex et le stockage.
 
 Convex utilise `BETTER_AUTH_SECRET` pour retrouver le même code dans les transferts actifs. Changer ce secret invalide les codes déjà émis. L’index `by_code_hash` contient uniquement les empreintes des codes. L’index `by_share_hash` reste dédié aux reprises d’envoi et aux anciens liens.
 
@@ -130,6 +149,8 @@ La page `/pricing` présente le forfait gratuit et les offres Plus et Pro. Le [c
 | Pro annuel | Tous les ans | À définir | `POLAR_PRO_YEARLY_PRODUCT_ID` |
 
 Pour chaque offre, fixer le prix du produit annuel à un montant inférieur à douze mensualités. Le montant saisi dans Polar est celui facturé à l’année. `/pricing` propose l’annuel pour les offres qui respectent cette condition et affiche le montant annuel divisé par douze. Avec deux mensualités offertes, les tarifs mensuels du tableau correspondent à 59,00 €/an pour Plus et à 129,00 €/an pour Pro.
+
+Pour estimer la marge de ces offres, consulter [les scénarios de rentabilité](docs/rentabilite.md) et lancer `bun run scripts/pricing/estimate.ts`. Cette simulation locale ne modifie aucun produit Polar.
 
 Passer en production avec une organisation, des produits, un jeton et un webhook Polar de production après validation de l’éligibilité du service par Polar. Régler `POLAR_SERVER` sur `production` et utiliser l’URL publique du site pour `SITE_URL`. Le webhook et la synchronisation doivent cibler le même déploiement Convex que le frontend. [Documentation du composant](https://github.com/convex/polar#usage)
 

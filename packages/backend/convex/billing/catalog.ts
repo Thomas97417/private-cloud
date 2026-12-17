@@ -10,17 +10,18 @@ import type { ActionCtx, QueryCtx } from "../_generated/server";
 import { polar, polarProductId } from "./polar";
 
 export function limitsForPlan(plan: TransferPlan) {
-  const freeLimit = Number(
-    process.env.TRANSFER_DAILY_BYTES ?? transferPlans.free.limits.dailyBytes,
-  );
+  const limits = transferPlans[plan].limits;
+  if (plan !== "free") return limits;
+
+  const freeLimit = Number(process.env.TRANSFER_DAILY_BYTES ?? limits.dailyBytes);
   if (!Number.isSafeInteger(freeLimit) || freeLimit < 1) {
     throw new ConvexError("Le quota de transfert est indisponible.");
   }
-  const limits = transferPlans[plan].limits;
+  // An old deployment setting must not raise the public free allowance.
   return {
     ...limits,
-    dailyBytes:
-      plan === "free" ? freeLimit : Math.max(freeLimit, limits.dailyBytes),
+    maxBytes: Math.min(freeLimit, limits.maxBytes),
+    dailyBytes: Math.min(freeLimit, limits.dailyBytes),
   };
 }
 

@@ -113,7 +113,7 @@ export function ActiveTransferDetails({ id, expanded }: { id: Id<"transfers">; e
         </div>
         <TransferQrCode url={url} className="size-28 border-transparent p-1.5 [&>svg]:size-full" />
       </div>
-      <ActiveTransferFiles key={state.token} token={state.token} files={files} onRetry={retryFiles} />
+      <ActiveTransferFiles key={state.token} transferId={id} files={files} onRetry={retryFiles} />
     </div>
   );
 }

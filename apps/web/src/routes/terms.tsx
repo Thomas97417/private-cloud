@@ -1,8 +1,5 @@
-import {
-  MAX_TRANSFER_BYTES,
-  MAX_TRANSFER_FILES,
-  TRANSFER_LIFETIME_MS,
-} from "@private-cloud/backend/shared/transfers";
+import { transferPlans } from "@private-cloud/backend/shared/plans";
+import { MAX_TRANSFER_DOWNLOADS, TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
@@ -24,6 +21,7 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
 });
 
+const { maxBytes, maxFiles } = transferPlans.free.limits;
 const sections: LegalSection[] = [
   {
     id: "envoi",
@@ -57,6 +55,13 @@ const sections: LegalSection[] = [
           cette personne aura le même accès.
         </p>
         <p>
+          Chaque transfert autorise <strong>{MAX_TRANSFER_DOWNLOADS} téléchargements au total</strong>,
+          tous destinataires et modes d’accès confondus. L’ouverture du lien est libre.
+          Chaque fichier demandé séparément compte pour un téléchargement, tout comme
+          l’archive ZIP complète. Un téléchargement autorisé reste décompté même
+          en cas d’interruption.
+        </p>
+        <p>
           Pour arrêter le partage, ouvrez les transferts actifs sur la page{" "}
           <TransferLink>Transfert</TransferLink> et choisissez «&nbsp;Révoquer
           le lien&nbsp;». Le lien, le code de transfert et le QR code cessent de fonctionner. Les
@@ -73,9 +78,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           Avec l’offre gratuite, chaque transfert peut contenir jusqu’à{" "}
-          <strong>{MAX_TRANSFER_FILES}&nbsp;fichiers</strong> pour un total de{" "}
+          <strong>{maxFiles}&nbsp;fichiers</strong> pour un total de{" "}
           <strong className="whitespace-nowrap">
-            {formatFileSize(MAX_TRANSFER_BYTES)}
+            {formatFileSize(maxBytes)}
           </strong>
           . La page <Link to="/pricing">Tarifs</Link> détaille les plafonds de
           chaque offre.

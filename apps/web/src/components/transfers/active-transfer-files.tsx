@@ -1,4 +1,6 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
+import type { Id } from "@private-cloud/backend/convex/_generated/dataModel";
+import { canPreviewTransferImage } from "@private-cloud/backend/shared/transfer-preview";
 import type { TransferFile } from "@private-cloud/backend/shared/transfers";
 import { useAction } from "convex/react";
 import { Loader2 } from "lucide-react";
@@ -6,16 +8,15 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/transfer-format";
-import { canPreviewTransferImage } from "@/lib/transfer-preview";
 import { cn } from "@/lib/utils";
 import { TransferAttachment } from "./transfer-attachment";
 
 export function ActiveTransferFiles({
-  token,
+  transferId,
   files,
   onRetry,
 }: {
-  token: string;
+  transferId: Id<"transfers">;
   files: TransferFile[] | null | undefined;
   onRetry: () => void;
 }) {
@@ -53,7 +54,7 @@ export function ActiveTransferFiles({
       ) : (
         <ul ref={list} aria-labelledby={heading} className="grid gap-1.5">
           {files.map((file, index) => (
-            <SentFileAttachment key={index} file={file} index={index} token={token} />
+            <SentFileAttachment key={index} file={file} index={index} transferId={transferId} />
           ))}
         </ul>
       )}
@@ -64,13 +65,13 @@ export function ActiveTransferFiles({
 function SentFileAttachment({
   file,
   index,
-  token,
+  transferId,
 }: {
   file: TransferFile;
   index: number;
-  token: string;
+  transferId: Id<"transfers">;
 }) {
-  const download = useAction(api.transferDownloads.download);
+  const preview = useAction(api.transferDownloads.preview);
   const item = useRef<HTMLLIElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string>();
 
@@ -81,7 +82,7 @@ function SentFileAttachment({
     const observer = new IntersectionObserver(([entry]) => {
       if (!active || !entry.isIntersecting) return;
       observer.disconnect();
-      void download({ token, fileIndex: index }).then(
+      void preview({ transferId, fileIndex: index }).then(
         (url) => {
           if (active && url) setPreviewUrl(url);
         },
@@ -93,7 +94,7 @@ function SentFileAttachment({
       active = false;
       observer.disconnect();
     };
-  }, [download, file, index, token]);
+  }, [preview, file, index, transferId]);
 
   return (
     <li ref={item} className="min-w-0">

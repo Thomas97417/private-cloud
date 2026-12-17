@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "test:downloads": "bun run build && bun test ./tests/downloads.mjs",
     "test:seo": "bun run build && bun test ./tests/seo.mjs",
     "deploy": "wrangler deploy --config dist/server/wrangler.json",
     "serve": "vite preview",

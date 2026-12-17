@@ -1,7 +1,7 @@
 import type { TransferLimits } from "@private-cloud/backend/shared/plans";
 import { TRANSFER_LIFETIME_MS } from "@private-cloud/backend/shared/transfers";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock3, Files } from "lucide-react";
+import { ArrowUpRight, Clock3, Files, Gauge } from "lucide-react";
 
 import { formatFileSize } from "@/lib/transfer-format";
 import { UploadCardFooter } from "./upload-card-layout";
@@ -16,7 +16,7 @@ export function UploadPlanSummary({
   limitsUnavailable: boolean;
 }) {
   const limitLabel = limits
-    ? `${limits.maxFiles} fichiers max. · ${formatFileSize(limits.maxBytes)} au total`
+    ? `${limits.maxFiles} fichiers et ${formatFileSize(limits.maxBytes)} par envoi`
     : limitsUnavailable ? "Limites d’envoi indisponibles" : "Chargement des limites…";
 
   return (
@@ -43,6 +43,12 @@ export function UploadPlanSummary({
           <Files aria-hidden="true" className="size-4 shrink-0 text-primary" />
           {limitLabel}
         </li>
+        {limits && (
+          <li className="flex items-center gap-2 tabular-nums">
+            <Gauge aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            {limits.dailyTransfers} envois et {formatFileSize(limits.dailyBytes)} sur 24 h
+          </li>
+        )}
         <li className="flex items-center gap-2">
           <Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
           Lien valable {TRANSFER_LIFETIME_MS / 3_600_000} heures
