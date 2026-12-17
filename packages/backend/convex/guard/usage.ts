@@ -4,12 +4,10 @@ import {
 } from "../../shared/transfers";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { dayKey, daysBetween, monthlyCycle, type Cycle } from "../finance/cycle";
 
-type Day = Omit<Doc<"transferUsage">, "_id" | "_creationTime">;
-
-export function dayKey(now: number) {
-  return new Date(now).toISOString().slice(0, 10);
-}
+export { dayKey };
+export type Day = Omit<Doc<"transferUsage">, "_id" | "_creationTime">;
 
 function emptyDay(day: string): Day {
   return {
@@ -56,7 +54,7 @@ export function addUpload(day: Day, files: TransferFile[], free: boolean, bytes:
 }
 
 // Réservations et autorisations, même si le client interrompt le transfert.
-export function estimate(days: Day[], daysInMonth: number) {
+export function estimate(days: Day[], daysInMonth: number, factor = 1) {
   let transfers = 0, peakBytes = 0, writes = 0, reads = 0, calls = 0, units = 0;
   let downloads = 0, archives = 0;
   for (const day of days) {
@@ -70,25 +68,39 @@ export function estimate(days: Day[], daysInMonth: number) {
     downloads += day.downloads;
     archives += day.archives;
   }
+  writes *= factor;
+  reads *= factor;
+  calls *= factor;
+  units *= factor;
+  peakBytes *= factor;
   const { r2, convex } = infrastructure({
     dailyTransfers: transfers, peakGB: peakBytes / daysInMonth / 1e9, writes, reads, calls,
     gbHours: units * 100 * 0.5 / 3_600_000,
   }, true);
   // Provision de 1 seconde CPU par ZIP, hors abonnement fixe Workers.
-  const workers = (Math.max(0, downloads / 1e6 - 10) * 0.30 +
-    Math.max(0, archives / 1e3 - 30) * 0.02) / usdPerEuro;
-  return { r2, convex, workers, total: r2 + convex + workers, transfers, downloads };
+  const workers = (Math.max(0, downloads * factor / 1e6 - 10) * 0.30 +
+    Math.max(0, archives * factor / 1e3 - 30) * 0.02) / usdPerEuro;
+  return { writes, reads, r2, convex, workers, total: r2 + convex + workers, transfers, downloads };
 }
 
-export async function monthUsage(ctx: QueryCtx, bytes: number) {
-  const now = new Date(Date.now());
-  const day = dayKey(now.getTime());
-  const first = day.slice(0, 8) + "01";
+export function cycleCosts(rows: Day[], cloud: Cycle, month: Cycle, forecastDay?: string) {
+  function cost(period: Cycle) {
+    const length = daysBetween(period.start, period.end);
+    const elapsed = forecastDay ? daysBetween(period.start, forecastDay) + 1 : length;
+    return estimate(rows.filter(row => row.day >= period.start), length, length / elapsed);
+  }
+  const cf = cost(cloud);
+  const { convex } = cloud.start === month.start && cloud.end === month.end ? cf : cost(month);
+  return { ...cf, convex, total: cf.r2 + cf.workers + convex };
+}
+
+export async function cycleUsage(ctx: QueryCtx, bytes: number, day: string, cloud: Cycle) {
+  const month = monthlyCycle(day);
+  const first = cloud.start < month.start ? cloud.start : month.start;
   const rows: Day[] = await ctx.db.query("transferUsage")
-    .withIndex("by_day", q => q.gte("day", first)).take(32);
+    .withIndex("by_day", q => q.gte("day", first).lte("day", day)).take(31);
   if (rows[rows.length - 1]?.day !== day) rows.push(emptyDay(day));
   const today = rows[rows.length - 1]!;
   today.peakBytes = Math.max(today.peakBytes, bytes);
-  const length = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
-  return { today, costs: estimate(rows, length), rows, length };
+  return { today, costs: cycleCosts(rows, cloud, month), rows, month, cloud };
 }

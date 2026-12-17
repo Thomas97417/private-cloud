@@ -5,6 +5,7 @@ export const limitFields = {
   dailyTransfers: v.number(),
   freePercent: v.number(),
   budgetEUR: v.number(),
+  emergencyPercent: v.optional(v.number()),
 };
 
 export const defaults = {
@@ -12,14 +13,16 @@ export const defaults = {
   dailyTransfers: 3_000,
   freePercent: 80,
   budgetEUR: 25,
+  emergencyPercent: 150,
   paused: false,
   revision: 0,
 };
 
-export function validateLimits(limits: Pick<typeof defaults, keyof typeof limitFields>) {
+export function validateLimits(limits: Omit<typeof defaults, "paused" | "revision">) {
   for (const [field, value] of Object.entries(limits)) {
-    const max = field === "freePercent" ? 100 : 1_000_000;
-    if (!Number.isSafeInteger(value) || value < 1 || value > max) {
+    const min = field === "emergencyPercent" ? 100 : 1;
+    const max = field === "freePercent" ? 100 : field === "emergencyPercent" ? 1000 : 1_000_000;
+    if (!Number.isSafeInteger(value) || value < min || value > max) {
       throw new ConvexError("Choisissez des entiers positifs dans les limites indiquées.");
     }
   }
@@ -40,6 +43,7 @@ export function availability(
   const full = (used: number, max: number, extra: number) =>
     used >= max || (incoming !== undefined && used + extra > max);
   if (limits.paused) return "paused";
+  if (cost >= limits.budgetEUR * limits.emergencyPercent / 100) return "emergency";
   if (full(bytes, capacity, incoming ?? 0)) return "storage";
   if (full(count, limits.dailyTransfers, 1)) return "count";
   if (cost >= limits.budgetEUR) return "budget";

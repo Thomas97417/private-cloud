@@ -6,6 +6,7 @@ import Loader from "@/components/loader";
 import { PageHeading } from "@/components/page-heading";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize } from "@/lib/transfer-format";
+import { BudgetOverview } from "./budget-overview";
 import { ProviderReadings } from "./provider-readings";
 import { UsageHistory } from "./usage-history";
 import { LimitsForm } from "./limits-form";
@@ -19,7 +20,8 @@ const status = {
   paused: "Nouveaux envois suspendus manuellement pour toutes les offres",
   storage: "Stockage saturé. Reprise automatique après la suppression des fichiers.",
   count: "Plafond quotidien atteint pour toutes les offres. Reprise à minuit UTC.",
-  budget: "Gratuit suspendu pour le reste du mois. Budget estimé atteint.",
+  budget: "Gratuit suspendu. Budget estimé atteint.",
+  emergency: "Seuil d’urgence atteint. Tous les nouveaux envois sont suspendus.",
   reserve: "Gratuit suspendu. La capacité restante est réservée à Plus et Pro.",
 };
 
@@ -50,9 +52,6 @@ export function AdminDashboard() {
   const data = useQuery(api.admin.dashboard);
   if (!data) return <Loader />;
   const { bytes, settings, state, costs, today, budget } = data;
-  const month = new Date(today.day).toLocaleDateString("fr-FR", {
-    month: "long", year: "numeric", timeZone: "UTC",
-  });
   const breakdown = [
     ["Cloudflare R2", budget.r2], ["Cloudflare Workers", budget.workers], ["Convex", budget.convex],
   ] as const;
@@ -68,7 +67,7 @@ export function AdminDashboard() {
       <div className="grid gap-4 md:grid-cols-3">
         <Metric title="Dépenses variables estimées" icon={Wallet} value={eur.format(budget.total)}
           limit={eur.format(settings.budgetEUR)} ratio={budget.total / settings.budgetEUR}
-          hint={"Cumul de " + month + " · UTC"} />
+          hint={"Seuil d’urgence à " + eur.format(settings.budgetEUR * settings.emergencyPercent / 100)} />
         <Metric title="Stockage réservé" icon={HardDrive} value={formatFileSize(bytes)}
           limit={number.format(settings.storageGB) + " Go"} ratio={bytes / (settings.storageGB * 1e9)}
           hint={"Pic du jour de " + formatFileSize(today.peakBytes)} />
@@ -76,6 +75,7 @@ export function AdminDashboard() {
           limit={number.format(settings.dailyTransfers)} ratio={today.transfers / settings.dailyTransfers}
           hint={number.format(today.freeTransfers) + " sur le gratuit · remise à zéro à 00 h UTC"} />
       </div>
+      <BudgetOverview data={data} />
       <ProviderReadings data={data} />
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.2fr]">
         <Card>
@@ -97,7 +97,7 @@ export function AdminDashboard() {
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
               Pour chaque service, le montant le plus élevé entre estimation locale et relevé comparable est retenu.
-              {!budget.dedicated && " Le coût du compte Cloudflare reste séparé."}
+              {!budget.dedicated && " Compte partagé, seuls les volumes du bucket Fugace peuvent relever l’estimation R2."}
               {" "}Hors abonnements fixes. Taux indicatif de {budget.usdPerEuro.toLocaleString("fr-FR", { maximumFractionDigits: 4 })} $ pour 1 €.
               Les factures peuvent dépasser ce montant.
             </p>

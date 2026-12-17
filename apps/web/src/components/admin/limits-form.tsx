@@ -16,7 +16,8 @@ const fields = [
   ["storageGB", "Stockage simultané", "Go"],
   ["dailyTransfers", "Transferts par jour", "envois"],
   ["freePercent", "Seuil du gratuit", "%"],
-  ["budgetEUR", "Budget mensuel estimé", "€"],
+  ["budgetEUR", "Budget variable", "€"],
+  ["emergencyPercent", "Seuil d’urgence", "%"],
 ] as const;
 
 export function LimitsForm({ settings }: { settings: Settings }) {
@@ -35,6 +36,7 @@ export function LimitsForm({ settings }: { settings: Settings }) {
         dailyTransfers: Number(data.get("dailyTransfers")),
         freePercent: Number(data.get("freePercent")),
         budgetEUR: Number(data.get("budgetEUR")),
+        emergencyPercent: Number(data.get("emergencyPercent")),
         revision: settings.revision,
       });
       notify.success("Limites mises à jour");
@@ -60,8 +62,8 @@ export function LimitsForm({ settings }: { settings: Settings }) {
               <div key={name} className="space-y-2">
                 <Label htmlFor={name}>{label}</Label>
                 <div className="relative">
-                  <Input id={name} name={name} type="number" min={1} required
-                    max={name === "freePercent" ? 100 : 1_000_000} step={1}
+                  <Input id={name} name={name} type="number" min={name === "emergencyPercent" ? 100 : 1} required
+                    max={name === "freePercent" ? 100 : name === "emergencyPercent" ? 1000 : 1_000_000} step={1}
                     defaultValue={settings[name]} className="pr-16 tabular-nums" />
                   <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
                     {unit}
@@ -72,7 +74,8 @@ export function LimitsForm({ settings }: { settings: Settings }) {
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Le gratuit est suspendu dès que le stockage ou les envois atteignent le pourcentage choisi,
-            ou que le budget est atteint. Plus et Pro restent disponibles jusqu’aux plafonds de stockage et d’envois.
+            ou que le budget est atteint. Le seuil d’urgence (100 à 1 000 % du budget) suspend aussi
+            les nouveaux envois Plus et Pro. Les liens existants restent accessibles.
           </p>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex flex-wrap justify-end gap-2">

@@ -9,8 +9,13 @@ import { getFunctionName } from "convex/server";
 const snapshot = {
   bytes: 100_000_000,
   today: { day: "2026-12-17", transfers: 2, freeTransfers: 1, peakBytes: 150_000_000 },
-  settings: { paused: false, dailyTransfers: 3000, storageGB: 1000, freePercent: 80, budgetEUR: 25, revision: 1 },
+  settings: { paused: false, dailyTransfers: 3000, storageGB: 1000, freePercent: 80, budgetEUR: 25, emergencyPercent: 150, revision: 1 },
   state: "open",
+  month: { start: "2026-12-01", end: "2027-01-01" },
+  cloud: { start: "2026-12-15", end: "2027-01-15" },
+  measured: { account: { a: 1_000_001, b: 200 }, bucket: { a: 12, b: 25 } },
+  alertsEnabled: true, threshold: 0, forecast: 27,
+  deviations: [{ service: "Convex", observed: 5, local: 2, through: "2026-12-17" }],
   budget: { r2: 2, workers: 0, convex: 5, total: 7, dedicated: false, usdPerEuro: 1.0704 },
   costs: { r2: 2, convex: 5, workers: 0, total: 7, transfers: 10, downloads: 30 },
   history: [{ day: "2026-12-17", transfers: 2, downloads: 4, peakBytes: 150_000_000, cumulative: 7 }],
@@ -42,6 +47,10 @@ test("the dashboard submits numeric limits and confirms a manual pause separatel
     const { AdminDashboard } = await import("@/components/admin/dashboard");
     await act(async () => root.render(React.createElement(AdminDashboard)));
     expect(document.body.textContent).toContain("100 Mo");
+    expect(document.body.textContent).toContain("au-dessus du budget");
+    expect(document.body.textContent).toContain("Écart Convex");
+    expect(document.body.textContent).toContain("dont Fugace · 12");
+    expect(document.querySelector('[aria-label="Franchise R2 classe A"]').getAttribute("aria-valuenow")).toBe("1000000");
     const providers = document.querySelector('[aria-labelledby="sync-title"]');
     expect(providers.textContent).toContain("En attente de collecte");
     expect(providers.textContent).not.toContain("0,00");

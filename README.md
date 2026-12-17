@@ -193,14 +193,17 @@ Les réglages sont propres à chaque déploiement. Ils persistent dans Convex. A
 | 1 000 Go de stockage simultané | Toutes offres confondues. Le volume annoncé est réservé dès la création, jusqu’à confirmation de suppression, même après annulation. |
 | 3 000 envois par jour | Tous les brouillons créés entre deux minuits UTC. Reprendre le même brouillon ne consomme rien de plus. Les quotas personnels restent sur 24 heures glissantes. |
 | Seuil gratuit de 80 % | Suspend le gratuit à 800 Go réservés ou 2 400 envois. Le nombre d’envois est arrondi à l’entier supérieur. Une baisse du stockage ou le changement de jour peut rouvrir le gratuit. |
-| Budget de 25 € par mois | Suspend le gratuit si le cumul estimé des dépenses variables atteint le seuil. Remise à zéro le premier jour du mois UTC. Plus et Pro restent soumis aux deux plafonds globaux. |
+| Budget de 25 € | Suspend les nouveaux envois gratuits dès que le cumul des dépenses variables des cycles actifs atteint ce seuil. Chaque fournisseur se renouvelle séparément. |
+| Seuil d’urgence de 150 % | À 37,50 € par défaut, suspend aussi les nouveaux envois Plus et Pro. Réglable de 100 à 1 000 %. Les réservations et téléchargements en cours sont préservés. |
 | Suspension manuelle, désactivée | Bloque les nouveaux envois pour toutes les offres jusqu’à la levée de la suspension. Les brouillons déjà réservés et les téléchargements restent disponibles. |
 
-Le tableau affiche le détail par fournisseur et un historique quotidien du mois. Les [hypothèses de coûts](docs/rentabilite.md) reposent sur les réservations, les pics journaliers de volume réservé et les autorisations de téléchargement. Les envois interrompus peuvent être surévalués. Les reprises, refus, ouvertures répétées et usages externes peuvent coûter davantage. Les franchises sont supposées disponibles pour Fugace. Le modèle provisionne 1 seconde CPU par ZIP et 100 ms par action Convex. Les abonnements fixes sont exclus. Les cycles réels des fournisseurs peuvent différer du mois UTC.
+Le tableau affiche le détail par fournisseur et un historique quotidien des cycles actifs. Les [hypothèses de coûts](docs/rentabilite.md) reposent sur les réservations, les pics journaliers de volume réservé et les autorisations de téléchargement. Les envois interrompus peuvent être surévalués. Les reprises, refus, ouvertures répétées et usages externes peuvent coûter davantage. Les franchises sont supposées disponibles pour Fugace. Le modèle provisionne 1 seconde CPU par ZIP et 100 ms par action Convex. Les abonnements fixes sont exclus. Cloudflare suit son cycle de facturation et Convex le mois UTC. La projection est indicative.
 
 ### Synchronisation des fournisseurs
 
 Les [instructions de connexion](docs/synchronisation.md) détaillent les accès, les périodes et le calcul du budget. Les relevés sont collectés côté serveur chaque heure et à la demande dans **Administration → Synchroniser**. Les clés restent dans les variables du déploiement Convex. Le tableau distingue le stockage R2 finalisé, les relevés des fournisseurs et les estimations locales.
+
+Configurer `FUGACE_BUDGET_EMAIL` sur Convex avec l’adresse de réception des alertes. Le composant Resend utilise les mêmes `EMAIL_FROM` et `RESEND_API_KEY` que l’authentification. Un contrôle toutes les cinq minutes couvre les seuils de 50, 75, 90 et 100 % ainsi que le seuil d’urgence.
 
 **Le budget ne plafonne pas la facture.** Conserver les alertes Cloudflare et surveiller les factures Convex. Le tableau ne modifie aucun paramètre de facturation chez les fournisseurs.
 

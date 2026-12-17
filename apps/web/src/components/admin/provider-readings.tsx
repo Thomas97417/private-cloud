@@ -32,14 +32,14 @@ export function ProviderReadings({ data }: { data: Dashboard }) {
   const usage = results?.convex.value;
   const polar = results?.polar.value;
   const net = polar?.currency === "EUR" ? polar.net : (polar?.net ?? 0) / budget.usdPerEuro;
-  const margin = polar && !polar.sandbox && polar.filtered && !results?.polar.error &&
+  const margin = data.cloud.start === data.month.start && polar && !polar.sandbox && polar.filtered && !results?.polar.error &&
     results?.polar.at && now - results.polar.at < 2 * 3600_000;
   return (
     <section aria-labelledby="sync-title" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="sync-title" className="text-xl font-semibold tracking-tight">Relevés des fournisseurs</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Collecte chaque heure · mois en cours, heures UTC</p>
+          <p className="mt-1 text-sm text-muted-foreground">Collecte chaque heure · cycles en cours, heures UTC</p>
         </div>
         <SyncButton report={report} now={now} />
       </div>
@@ -108,7 +108,7 @@ export function ProviderReadings({ data }: { data: Dashboard }) {
               <Stat label="Marge variable estimée">{margin ? amount(net - budget.total, "EUR") : "—"}</Stat>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {margin ? "Revenus nets moins les dépenses retenues pour le budget. Hors frais fixes." :
-                  "Calcul disponible avec un relevé de production récent limité aux produits Fugace."}
+                  "Calcul disponible lorsque les périodes coïncident et que le relevé de production est récent et limité à Fugace."}
               </p>
             </div>
           </CardContent>

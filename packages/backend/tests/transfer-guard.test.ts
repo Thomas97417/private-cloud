@@ -25,6 +25,7 @@ function fixture() {
     "./transfers.ts": () => import("../convex/transfers"),
     "./transferState.ts": () => import("../convex/transferState"),
     "./transferCleanupDb.ts": () => import("../convex/transferCleanupDb"),
+    "./finance/alerts.ts": () => import("../convex/finance/alerts"),
     "./finance/store.ts": () => import("../convex/finance/store"),
     "./guard/bootstrap.ts": () => import("../convex/guard/bootstrap"),
   });
@@ -125,7 +126,7 @@ test("storage is reserved up front and released only once after successful clean
 
 test("budget suspends free accounts for the current UTC month only", async () => {
   const { t, admin, send, dashboard } = fixture();
-  await admin.mutation(api.admin.setLimits, { ...limits, budgetEUR: 1 });
+  await admin.mutation(api.admin.setLimits, { ...limits, budgetEUR: 1, emergencyPercent: 500 });
   await t.run(ctx => updateDay(ctx, row => { row.writes = 1_000_001; }));
   assert.equal((await dashboard()).state, "budget");
   await assert.rejects(send(1), /gratuits/);
@@ -205,4 +206,70 @@ test("dashboard and admission use the same reported cost and ignore stale or ove
   assert.equal((await dashboard()).state, "open");
   assert.equal((await dashboard()).report, null);
   await send(2);
+});
+
+test("emergency suspends every plan and an admin can adjust it without losing reservations", async () => {
+  const { t, admin, dashboard, send } = fixture();
+  const id = await send(1);
+  await assert.rejects(admin.mutation(api.admin.setLimits, { ...limits, emergencyPercent: 99 }), /entiers/);
+  await admin.mutation(api.admin.setLimits, { ...limits, budgetEUR: 3, emergencyPercent: 135 });
+  await t.run(ctx => updateDay(ctx, row => { row.writes = 1_000_001; }));
+  assert.equal((await dashboard()).state, "emergency");
+  assert.equal(await send(1), id);
+  for (const plan of ["free", "plus", "pro"] as const) {
+    await assert.rejects(t.run(ctx => admit(ctx, plan, [], 1)), /suspendus/);
+  }
+  await admin.mutation(api.admin.setLimits, { ...limits, budgetEUR: 3, emergencyPercent: 150, revision: 1 });
+  assert.equal((await dashboard()).state, "budget");
+  await t.run(ctx => admit(ctx, "plus", [], 1));
+  assert.equal((await dashboard()).today.transfers, 2);
+});
+
+test("shared account operations never block Fugace, measured bucket operations can", async () => {
+  const { t, admin, dashboard, send } = fixture();
+  await admin.mutation(api.admin.setLimits, { ...limits, budgetEUR: 2 });
+  const startedAt = Date.now();
+  const day = dayKey(startedAt);
+  const start = day.slice(0, 8) + "01";
+  const missing = { error: "missing" };
+  const results = {
+    inventory: missing, polar: missing, worker: missing, convex: missing,
+    cloudflare: { at: startedAt, value: { r2: 100, workers: 30, total: 130, through: day } },
+    operations: { at: startedAt, value: { start, account: { a: 10_000_000, b: 0 }, bucket: { a: 8, b: 0 } } },
+  };
+  const id = await t.run(ctx => ctx.db.insert("financeReports", { month: day.slice(0, 7), startedAt, results }));
+  assert.equal((await dashboard()).budget.total, 0);
+  assert.deepEqual((await dashboard()).deviations, []);
+  results.operations.value.bucket.a = 1_000_001;
+  await t.run(ctx => ctx.db.patch(id, { results }));
+  assert.equal((await dashboard()).state, "emergency");
+  await assert.rejects(send(1), /suspendus/);
+  results.operations.value.start = "2001-01-01";
+  await t.run(ctx => ctx.db.patch(id, { results }));
+  assert.equal((await dashboard()).state, "open");
+});
+
+test("alerts queue once at the highest crossed threshold, including concurrent checks", async () => {
+  const { t } = fixture();
+  const env = process.env;
+  const subjects: string[] = [];
+  t.registerComponent("resend", defineSchema({}), {
+    "./_generated/api.js": async () => ({}),
+    "./lib.ts": async () => ({ sendEmail: mutationGeneric((_ctx, args) => {
+      subjects.push(args.subject);
+      return "mock";
+    }) }),
+  });
+  try {
+    process.env = { ...env, FUGACE_BUDGET_EMAIL: "operator@example.com", EMAIL_FROM: "test@example.com", RESEND_API_KEY: "mock" };
+    const check = () => t.mutation(internal.finance.alerts.check, {});
+    for (const writes of [3_100_000, 4_100_000, 5_100_000, 6_100_000, 9_100_000]) {
+      await t.run(ctx => updateDay(ctx, row => { row.writes = writes; row.peakBytes = 4_200_000_000_000; }));
+      await Promise.all([check(), check()]);
+    }
+    assert.deepEqual(subjects.map(s => Number(s.match(/(\d+) %/)![1])), [50, 75, 90, 100, 150]);
+    assert.equal((await t.run(ctx => ctx.db.query("budgetAlerts").collect())).length, 1);
+  } finally {
+    process.env = env;
+  }
 });

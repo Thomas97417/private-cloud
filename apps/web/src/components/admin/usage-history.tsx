@@ -13,12 +13,12 @@ export function UsageHistory({ rows }: { rows: History }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Activité Fugace du mois</CardTitle>
+        <CardTitle>Activité Fugace des cycles en cours</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="max-h-72 overflow-auto">
           <table className="w-full whitespace-nowrap text-right text-sm tabular-nums">
-            <caption className="sr-only">Activité quotidienne et dépenses variables cumulées depuis le début du mois</caption>
+            <caption className="sr-only">Activité quotidienne et dépenses variables cumulées sur les cycles en cours</caption>
             <thead className="sticky top-0 bg-card text-muted-foreground">
               <tr className="[&>th]:pb-3 [&>th]:font-medium [&>th:not(:first-child)]:pl-6">
                 <th scope="col" className="text-left">Date UTC</th>
