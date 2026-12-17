@@ -103,7 +103,7 @@ export function HomeFaq() {
                   </span>
                 </Accordion.Trigger>
               </Accordion.Header>
-              <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden motion-safe:transition-[height,opacity] motion-safe:duration-200 data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0">
+              <Accordion.Panel keepMounted className="h-(--accordion-panel-height) overflow-hidden motion-safe:transition-[height,opacity] motion-safe:duration-200 data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0">
                 <div className="pt-3">
                   <p className="ml-auto w-[92%] rounded-[1.4rem] rounded-br-md bg-primary px-4 py-3.5 text-sm leading-relaxed text-pretty text-primary-foreground sm:w-[80%] sm:px-5 sm:py-4 sm:text-base">
                     {answer}

@@ -18,6 +18,7 @@ import { PageScrollbar } from "@/components/page-scrollbar";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { noIndex } from "@/lib/seo/robots";
 
 import Header from "../components/header";
 import NotFound from "../components/not-found";
@@ -38,7 +39,7 @@ const overlayScrollbarRoutes = new Set([
 ]);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       {
         charSet: "utf-8",
@@ -52,8 +53,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Fugace",
+        title: match.globalNotFound ? "Page introuvable — Fugace" : "Fugace",
       },
+      { name: "robots", content: noIndex },
     ],
     links: [
       {

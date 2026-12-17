@@ -12,17 +12,11 @@ import {
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { PrivacyProviders } from "@/components/legal/privacy-providers";
 import { TransferLink } from "@/components/transfers/transfer-link";
-
-const description =
-  "Comment Fugace utilise vos données, qui peut accéder à vos fichiers et comment exercer vos droits.";
+import { publicPageHead } from "@/lib/seo/head";
+import { publicPages } from "@/lib/seo/pages";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
-    meta: [
-      { title: "Politique de confidentialité — Fugace" },
-      { name: "description", content: description },
-    ],
-  }),
+  head: publicPageHead,
   component: PrivacyPage,
 });
 
@@ -157,7 +151,7 @@ function PrivacyPage() {
     <LegalPage
       title="Politique de"
       accent="confidentialité"
-      description={description}
+      description={publicPages["/privacy"].description}
       sections={sections}
       relatedTo="/terms"
     />
