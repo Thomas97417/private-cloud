@@ -4,6 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAction } from "convex/react";
 import { useCallback } from "react";
 
+import { reportBrowserError } from "@/lib/sentry/browser";
+
 // Keep a successful lookup just long enough to navigate from the home form to /t.
 const navigationWindowMs = 3_000;
 
@@ -28,6 +30,9 @@ export function useOpenTransfer() {
         const localDeadline = Date.now() + transfer.expiresAt - transfer.serverTime;
         return { transfer, localDeadline };
       },
+    }).catch((error) => {
+      reportBrowserError("transfer.open", error);
+      throw error;
     });
   }, [client, open]);
 }

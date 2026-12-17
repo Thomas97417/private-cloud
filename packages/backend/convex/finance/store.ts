@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { reportFailure } from "../sentry";
 import { cloudflareCycle, dayKey } from "./cycle";
 import { parseUsage } from "./convexUsage";
 import { reports, syncTimeout, type Reports } from "./records";
@@ -81,6 +82,12 @@ export const finish = internalMutation({
     if (!current || current.startedAt !== startedAt || current.finishedAt) return;
     const previous = await currentReport(ctx);
     await ctx.db.patch(current._id, { finishedAt: Date.now(), results: merge(results, previous?.results) });
+    // Report only new failures. An unconfigured provider is not an incident.
+    for (const source of ["inventory", "cloudflare", "worker", "workersPlan", "convex", "polar", "operations"] as const) {
+      const error = results[source]?.error;
+      if (!error || error === "missing" || error === current.results?.[source]?.error) continue;
+      await reportFailure(ctx, `finance/store:finish.${source}`, error);
+    }
   },
 });
 

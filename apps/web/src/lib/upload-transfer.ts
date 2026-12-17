@@ -17,6 +17,13 @@ export interface UploadEntry {
 type GetUrls = (fileIndex: number, parts: number[]) => Promise<UploadAuthorization>;
 type Report = (fileIndex: number, bytes: number) => void;
 
+export class UploadFailure extends Error {
+  constructor(readonly status?: number) {
+    super(status ? `Upload failed (${status})` : "Upload connection lost");
+    this.name = status ? "UploadFailure" : "NetworkError";
+  }
+}
+
 // The reservation key is reused on upload retries. Only Convex issues share codes.
 export function makeDraftKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -44,9 +51,9 @@ function put(
     request.upload.onprogress = (event) => progress(Math.min(event.loaded, blob.size));
     request.onload = () => {
       if (request.status >= 200 && request.status < 300) resolve();
-      else reject(new Error(`Upload failed (${request.status})`));
+      else reject(new UploadFailure(request.status));
     };
-    request.onerror = () => reject(new Error("Upload connection lost"));
+    request.onerror = () => reject(new UploadFailure());
     request.onabort = () => reject(signal.reason);
     request.onloadend = () => signal.removeEventListener("abort", abort);
     signal.addEventListener("abort", abort, { once: true });

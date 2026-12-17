@@ -5,11 +5,13 @@ import { ConvexError } from "convex/values";
 import { useEffect, useRef, useState } from "react";
 
 import { useExpired } from "@/hooks/use-expired";
+import { reportBrowserError } from "@/lib/sentry/browser";
 import { transferError } from "@/lib/transfer-format";
 import {
   makeDraftKey,
   uploadFiles,
   uploadedBytes,
+  UploadFailure,
   type UploadEntry,
 } from "@/lib/upload-transfer";
 
@@ -112,6 +114,7 @@ export function useTransferUpload() {
       setPhase("ready");
     } catch (failure) {
       if (signal.aborted) return;
+      reportBrowserError("transfer.upload", failure, failure instanceof UploadFailure ? failure.status : undefined);
       if (draft.current) setProgress(draft.current.entries.map(readProgress));
       // A rejected reservation can be retried with a fresh draft.
       if (!draft.current?.id && failure instanceof ConvexError) {
@@ -178,6 +181,7 @@ export function useTransferUpload() {
       if (draft.current?.id) await revoke({ transferId: draft.current.id });
       reset();
     } catch (failure) {
+      reportBrowserError("transfer.revoke", failure);
       setError(
         transferError(
           failure,

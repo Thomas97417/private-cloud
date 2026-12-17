@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_*"],
+      "env": ["VITE_*", "SENTRY_ORG", "SENTRY_PROJECT", "SENTRY_RELEASE", "SENTRY_AUTH_TOKEN"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
     },

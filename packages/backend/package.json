@@ -20,6 +20,7 @@
     "@react-email/render": "^2.0.4",
     "better-auth": "catalog:",
     "convex": "catalog:",
+    "convex-sentry": "0.0.0",
     "dotenv": "catalog:",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

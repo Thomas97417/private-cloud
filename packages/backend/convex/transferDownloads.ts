@@ -14,6 +14,7 @@ import {
 } from "../shared/transfers";
 import { api, internal } from "./_generated/api";
 import { action } from "./_generated/server";
+import { monitored, reportFailure } from "./sentry";
 import type { Id } from "./_generated/dataModel";
 import { MAX_DOWNLOAD_URL_SECONDS, secondsUntil } from "./transfers/rules";
 import { shareCode, shareCodeHash } from "./transfers/shareCodes";
@@ -51,19 +52,19 @@ function selectorFor(token: string) {
 
 export const share = action({
   args: { transferId: v.id("transfers") },
-  handler: async (ctx, { transferId }): Promise<{ token: string; expiresAt: number }> => {
+  handler: (ctx, { transferId }): Promise<{ token: string; expiresAt: number }> => monitored(ctx, "transferDownloads:share", async () => {
     const codes = [0, 1, 2].map((attempt) => shareCode(transferId, attempt));
     const { index, expiresAt } = await ctx.runMutation(internal.transferState.reserveCode, {
       transferId,
       hashes: codes.map(shareCodeHash),
     });
     return { token: codes[index], expiresAt };
-  },
+  }),
 });
 
 export const open = action({
   args: { token: v.string() },
-  handler: async (ctx, { token }): Promise<SharedTransfer | null> => {
+  handler: (ctx, { token }): Promise<SharedTransfer | null> => monitored(ctx, "transferDownloads:open", async () => {
     const selector = selectorFor(token);
     if (!selector) return null;
     const transfer = await ctx.runMutation(internal.transferReads.authorize, { selector });
@@ -75,7 +76,7 @@ export const open = action({
       expiresAt: transfer.expiresAt,
       serverTime,
     };
-  },
+  }),
 });
 
 export const download = action({
@@ -83,9 +84,9 @@ export const download = action({
     token: v.string(), fileIndex: v.number(), archiveId: v.optional(v.string()),
     issuedAt: v.number(), proof: v.string(), preview: v.optional(v.boolean()),
   },
-  handler: async (ctx, request): Promise<{
+  handler: (ctx, request): Promise<{
     url: string; transferId: Id<"transfers">; files: SharedTransfer["files"];
-  } | null> => {
+  } | null> => monitored(ctx, "transferDownloads:download", async () => {
     const { token, fileIndex, archiveId, issuedAt, proof, preview } = request;
     if (!Number.isSafeInteger(issuedAt) || Math.abs(Date.now() - issuedAt) > 30_000 ||
       !/^[a-f0-9]{64}$/.test(proof) ||
@@ -119,11 +120,12 @@ export const download = action({
       return { url, transferId: transfer.transferId, files: transfer.files };
     } catch (error) {
       if (error instanceof ConvexError) throw error;
+      await reportFailure(ctx, "transferDownloads:download", error);
       throw storageError(error, "Le téléchargement est momentanément indisponible.");
     } finally {
       if (archiveId && !authorized) {
         await ctx.runMutation(api.transferReads.releaseArchive, { transferId: transfer.transferId, archiveId });
       }
     }
-  },
+  }),
 });
