@@ -1,6 +1,4 @@
-import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { TransferFile } from "@private-cloud/backend/shared/transfers";
-import { useAction } from "convex/react";
 import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -70,30 +68,36 @@ function SentFileAttachment({
   index: number;
   token: string;
 }) {
-  const download = useAction(api.transferDownloads.download);
   const item = useRef<HTMLLIElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string>();
 
   useEffect(() => {
     const element = item.current;
     if (!element || !canPreviewTransferImage(file)) return;
-    let active = true;
+    const controller = new AbortController();
+    let url: string | undefined;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!active || !entry.isIntersecting) return;
+      if (controller.signal.aborted || !entry.isIntersecting) return;
       observer.disconnect();
-      void download({ token, fileIndex: index }).then(
-        (url) => {
-          if (active && url) setPreviewUrl(url);
-        },
-        () => {},
-      );
+      void fetch("/api/transfers/file", {
+        method: "POST",
+        body: new URLSearchParams({ token, fileIndex: String(index) }),
+        signal: controller.signal,
+      }).then(async (response) => {
+        if (!response.ok || Number(response.headers.get("Content-Length")) !== file.size) return;
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+      }).catch(() => { /* An unavailable preview keeps the file icon. */ });
     });
     observer.observe(element);
     return () => {
-      active = false;
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
       observer.disconnect();
     };
-  }, [download, file, index, token]);
+  }, [file, index, token]);
 
   return (
     <li ref={item} className="min-w-0">

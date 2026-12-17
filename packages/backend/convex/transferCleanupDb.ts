@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
 import { internalMutation, internalQuery } from "./_generated/server";
+import { clearReadLimits } from "./transferReads";
 import { PURGE_INTERVAL_MS, TRANSFER_QUOTA_WINDOW_MS } from "./transfers/rules";
 
 export const due = internalQuery({
@@ -35,6 +36,7 @@ export const recordPurge = internalMutation({
       await ctx.db.patch(transferId, { purgeAt: recheckAt });
       return;
     }
+    await clearReadLimits(ctx, transferId);
     await ctx.db.delete(transferId);
   },
 });

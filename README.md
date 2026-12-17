@@ -62,22 +62,26 @@ Pour utiliser les boutons de connexion sociale, créer les applications OAuth et
 | Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `http://localhost:3001/api/auth/callback/google` |
 | GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `http://localhost:3001/api/auth/callback/github` |
 
+Better Auth exige la vérification de l’adresse locale avant une liaison OAuth automatique. Un changement d’adresse demande une confirmation sur l’ancienne adresse puis une vérification de la nouvelle. Seul le dernier lien de récupération émis est utilisable, pendant 15 minutes. Une réinitialisation réussie ferme toutes les sessions. Les liens de récupération antérieurs à cette mise à jour nécessitent une nouvelle demande.
+
+Les limites de requêtes d’authentification sont partagées dans Convex. Vérifier en préproduction que le proxy transmet une adresse client fiable dans `CF-Connecting-IP` et que deux clients distincts ne partagent pas le même compteur. Les envois d’e-mails ont aussi une limite par compte ou par adresse.
+
 ### 4. Configurer le bucket de transfert R2
 
 Créer un bucket R2 privé de classe **Standard**, dédié aux transferts. Dans **R2 → Overview → API Tokens → Manage**, choisir **Create Account API token**. Donner au jeton un nom reconnaissable comme `private-cloud-r2-transferts-dev`, sélectionner **Object Read & Write**, puis limiter l’accès à ce bucket. Copier l’**Access Key ID**, la **Secret Access Key** et l’URL **S3 API**. La clé secrète s’affiche une seule fois. [Créer des clés S3 pour R2](https://developers.cloudflare.com/r2/get-started/s3/#2-generate-api-credentials)
 
-Renseigner les quatre variables du bucket de transfert dans Convex. Pour utiliser les avatars, configurer un bucket séparé et remplir aussi la colonne **Avatars**.
+Renseigner les quatre variables du bucket de transfert dans Convex.
 
-| Valeur Cloudflare | Transferts | Avatars |
-| --- | --- | --- |
-| Nom exact du bucket, par exemple `private-cloud` | `R2_TRANSFERS_BUCKET` | `R2_BUCKET` |
-| Endpoint S3 en HTTPS, sans le suffixe `/nom-du-bucket` | `R2_TRANSFERS_ENDPOINT` | `R2_ENDPOINT` |
-| Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` | `R2_ACCESS_KEY_ID` |
-| Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` | `R2_SECRET_ACCESS_KEY` |
+| Valeur Cloudflare | Variable Convex |
+| --- | --- |
+| Nom exact du bucket, par exemple `private-cloud` | `R2_TRANSFERS_BUCKET` |
+| Endpoint S3 en HTTPS, sans le suffixe `/nom-du-bucket` | `R2_TRANSFERS_ENDPOINT` |
+| Access Key ID | `R2_TRANSFERS_ACCESS_KEY_ID` |
+| Secret Access Key | `R2_TRANSFERS_SECRET_ACCESS_KEY` |
 
 `TRANSFER_DAILY_BYTES` règle le volume du forfait gratuit sur 24 heures glissantes. Sa valeur par défaut est `5000000000` octets. Le forfait gratuit permet 50 transferts sur cette période.
 
-Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-dessous à la liste existante. Pour une liste vide, coller le tableau complet. En production, autoriser l’origine HTTPS du frontend. Pour les avatars, autoriser la même origine sur leur bucket, avec `PUT` et `Content-Type`. [Configuration CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/)
+Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-dessous à la liste existante. Pour une liste vide, coller le tableau complet. En production, autoriser l’origine HTTPS du frontend. [Configuration CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/)
 
 ```json
 [
@@ -97,6 +101,16 @@ Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-d
 
 Dans **Object Lifecycle Rules**, ajouter une règle de secours pour le préfixe `transfers/`. Configurer la suppression des objets et l’abandon des envois multipart incomplets après un jour. Convex lance sa propre purge des transferts après leur expiration et des brouillons après deux heures. [Cycle de vie des objets R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 
+#### Configurer le secret de téléchargement
+
+Générer une valeur dédiée avec `openssl rand -base64 32`, différente pour chaque environnement. Utiliser **la même valeur** pour `TRANSFER_DOWNLOAD_SECRET` côté Convex et côté Worker.
+
+1. Dans Convex, ajouter la variable dans **Settings → Environment Variables** du déploiement ciblé.
+2. En local, créer `apps/web/.dev.vars` (ignoré par Git) avec une ligne `TRANSFER_DOWNLOAD_SECRET=<valeur générée>`, puis redémarrer Vite.
+3. En production, ajouter la variable comme [secret d’exécution du Worker](https://developers.cloudflare.com/workers/configuration/secrets/) dans **Settings → Variables and Secrets**. Ne jamais utiliser un préfixe `VITE_` ni réutiliser `BETTER_AUTH_SECRET`.
+
+Le Worker signe chaque demande de fichier à destination de Convex. En cas de secret absent, trop court (moins de 32 caractères) ou différent, les téléchargements et les aperçus échouent sans exposer de lien de lecture R2 au navigateur.
+
 ### 5. Démarrer et vérifier un transfert
 
 ```bash
@@ -108,6 +122,8 @@ bun run dev
 3. Ouvrir ce lien dans une fenêtre de navigation privée et télécharger le fichier. Toute personne ayant le lien peut télécharger pendant sa période de validité.
 4. Sans se connecter, cliquer sur « Accéder aux transferts » depuis l’accueil, puis choisir « Recevoir ». Coller le lien ou saisir la partie après le `#`. Les quatre groupes de quatre caractères sont acceptés avec ou sans tirets, en majuscules ou en minuscules.
 5. Révoquer le lien depuis l’écran d’envoi et vérifier que le lien et le code ne permettent plus de télécharger les fichiers.
+
+Chaque transfert dispose de budgets distincts de 60 ouvertures et de 60 lectures individuelles par minute, aperçus compris. Les ZIP sont limités à deux générations simultanées et à un débit de quatre démarrages par minute. Les réservations sont renouvelées à chaque fichier et expirent après dix minutes sans renouvellement. La révocation empêche toute nouvelle autorisation, y compris pour le fichier suivant d’un ZIP. Un fichier dont la lecture est déjà autorisée peut finir de se télécharger.
 
 Convex utilise `BETTER_AUTH_SECRET` pour retrouver le même code dans les transferts actifs. Changer ce secret invalide les codes déjà émis. L’index `by_code_hash` contient uniquement les empreintes des codes. L’index `by_share_hash` reste dédié aux reprises d’envoi et aux anciens liens.
 
@@ -153,7 +169,7 @@ bunx --bun convex run --prod billing:getCatalog
 
 ## Déployer en production
 
-Dans Convex **Production**, configurer les variables d’authentification et de stockage des étapes 3 et 4. Utiliser l’origine HTTPS du Worker dans `SITE_URL`, `BETTER_AUTH_URL` et `AllowedOrigins` du bucket R2. Déployer le backend depuis `packages/backend` avec `bunx --bun convex deploy`.
+Dans Convex **Production**, configurer les variables d’authentification et de stockage des étapes 3 et 4. Utiliser l’origine HTTPS du Worker dans `SITE_URL`, `BETTER_AUTH_URL` et `AllowedOrigins` du bucket R2. Configurer `TRANSFER_DOWNLOAD_SECRET` des deux côtés avant de déployer le backend depuis `packages/backend` avec `bunx --bun convex deploy`, puis le Worker dans la même fenêtre. Les anciennes pages ouvertes doivent être rechargées. Les URL de lecture R2 déjà émises par la version précédente peuvent rester valides jusqu’à cinq minutes.
 
 Pour Cloudflare Workers Builds, choisir la racine du dépôt comme **Root directory**. Renseigner `VITE_CONVEX_URL` et `VITE_CONVEX_SITE_URL` dans les variables de build avec les URL du déploiement Convex **Production**. Exécuter les mêmes commandes depuis la racine pour un déploiement manuel, avec ces variables exportées dans le terminal. [Configuration Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
@@ -187,10 +203,6 @@ cd packages/backend
 bunx --bun convex env get SITE_URL
 bunx --bun convex env get BETTER_AUTH_URL
 ```
-
-### `r2:listMetadata` échoue avec `accessKeyId` manquant
-
-Cet appel vient de l’ancienne galerie, qui utilise les variables `R2_*`. Pour travailler sur les transferts, arrêter la session de développement précédente et lancer `bun run dev` depuis le checkout qui contient la route `/t` et les fonctions de transfert. L’écran `/transfert` doit afficher les onglets « Envoyer » et « Recevoir ».
 
 ### Cloudflare R2 renvoie un 403 à la prérequête d’envoi
 
@@ -241,6 +253,8 @@ private-cloud/
 | `bun run dev:web` | Lancer uniquement le frontend |
 | `bun run dev:server` | Lancer uniquement le backend Convex en développement |
 | `bun run build` | Construire l’application pour la production |
+| `bun test ./packages/backend/tests` | Tester les règles de sécurité et les fonctions Convex avec des données fictives |
+| `bun run --cwd apps/web test:security` | Compiler le Worker et tester les en-têtes et téléchargements avec Convex et R2 simulés |
 
 ## TODO
 

@@ -38,7 +38,7 @@ export default function UpdateEmailCard({
       }
       setPendingEmail(value.newEmail);
       form.reset({ newEmail: email });
-      notify.success("Lien de confirmation envoyé");
+      notify.success("Demande de changement enregistrée");
     },
   });
 
@@ -95,7 +95,8 @@ export default function UpdateEmailCard({
               role="status"
               className="text-sm break-words text-accent-foreground"
             >
-              Un lien de confirmation a été envoyé à {pendingEmail}.
+              Si cette adresse est disponible, confirmez le changement depuis {email},
+              puis vérifiez {pendingEmail}.
             </p>
           )}
           <form.Subscribe>

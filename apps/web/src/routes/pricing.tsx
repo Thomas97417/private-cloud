@@ -18,7 +18,7 @@ export const Route = createFileRoute("/pricing")({
         : undefined,
   }),
   loader: async ({ context, parentMatchPromise }) => {
-    if (!import.meta.env.SSR || (await parentMatchPromise).globalNotFound)
+    if (!import.meta.env.SSR || (await parentMatchPromise)._notFound)
       return;
     await preloadCatalog(context.queryClient);
   },

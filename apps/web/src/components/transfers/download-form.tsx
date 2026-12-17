@@ -1,25 +1,26 @@
-import { Archive } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
-
-interface ArchiveDownloadProps {
+interface DownloadFormProps {
   token: string;
+  fileIndex?: number;
+  children: ReactNode;
   onUnavailable: () => void;
   onError: (message: string) => void;
 }
 
-export function ArchiveDownload({
+export function DownloadForm({
   token,
+  fileIndex,
+  children,
   onUnavailable,
   onError,
-}: ArchiveDownloadProps) {
+}: DownloadFormProps) {
   const target = useId();
   const [requested, setRequested] = useState(false);
 
   return (
     <form
-      action="/api/transfers/archive"
+      action={fileIndex === undefined ? "/api/transfers/archive" : "/api/transfers/file"}
       method="post"
       target={target}
       onSubmit={(event) => {
@@ -32,25 +33,14 @@ export function ArchiveDownload({
       }}
     >
       <input type="hidden" name="token" value={token} />
-      <Button
-        type="submit"
-        size="lg"
-        className="w-full justify-between rounded-xl sm:w-auto"
-      >
-        <span className="flex items-center gap-2">
-          <Archive aria-hidden="true" />
-          Tout télécharger
-        </span>
-        <span className="rounded-md bg-primary-foreground/10 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide">
-          ZIP
-        </span>
-      </Button>
+      {fileIndex !== undefined && <input type="hidden" name="fileIndex" value={fileIndex} />}
+      {children}
       <p role="status" className="sr-only">
-        {requested ? "Téléchargement de l’archive demandé." : ""}
+        {requested ? "Téléchargement demandé." : ""}
       </p>
       <iframe
         name={target}
-        title="Téléchargement du lot"
+        title="Téléchargement"
         sandbox="allow-same-origin allow-downloads"
         hidden
         onLoad={(event) => {
@@ -66,7 +56,9 @@ export function ArchiveDownload({
           if (result.querySelector('[data-archive-error="unavailable"]')) {
             onUnavailable();
           } else {
-            onError("Impossible de télécharger le lot. Réessayez.");
+            onError(result.querySelector('[data-archive-error="limited"]')
+              ? "Trop de demandes. Réessayez dans quelques instants."
+              : "Le téléchargement est momentanément indisponible. Réessayez.");
           }
         }}
       />

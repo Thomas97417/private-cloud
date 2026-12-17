@@ -90,7 +90,7 @@ export const sendResetPasswordEmail = internalAction({
   },
 });
 
-function VerificationEmail({ url }: { url: string }) {
+function VerificationEmail({ url, newEmail }: { url: string; newEmail?: string }) {
   return (
     <Html>
       <Head />
@@ -111,13 +111,14 @@ function VerificationEmail({ url }: { url: string }) {
               marginBottom: "16px",
             }}
           >
-            Verify your email
+            {newEmail ? "Confirm your email change" : "Verify your email"}
           </Text>
           <Text
             style={{ fontSize: "14px", color: "#555", marginBottom: "24px" }}
           >
-            Click the button below to verify your email address. This link will
-            expire shortly.
+            {newEmail
+              ? `Approve the change to ${newEmail}. We will then send a verification link to that address.`
+              : "Click the button below to verify your email address. This link will expire shortly."}
           </Text>
           <Section style={{ textAlign: "center" as const }}>
             <Button
@@ -131,11 +132,11 @@ function VerificationEmail({ url }: { url: string }) {
                 textDecoration: "none",
               }}
             >
-              Verify email
+              {newEmail ? "Approve email change" : "Verify email"}
             </Button>
           </Section>
           <Text style={{ fontSize: "12px", color: "#999", marginTop: "24px" }}>
-            If you didn't create an account, you can safely ignore this email.
+            If you did not request this, do not click the button.
           </Text>
         </Container>
       </Body>
@@ -148,15 +149,15 @@ export const sendVerificationEmail = internalAction({
     from: v.string(),
     to: v.string(),
     url: v.string(),
-    token: v.string(),
+    newEmail: v.optional(v.string()),
   },
-  handler: async (ctx, { from, to, url }) => {
-    const html = await render(<VerificationEmail url={url} />);
+  handler: async (ctx, { from, to, url, newEmail }) => {
+    const html = await render(<VerificationEmail url={url} newEmail={newEmail} />);
 
     await resend.sendEmail(ctx, {
       from,
       to,
-      subject: "Verify your email",
+      subject: newEmail ? "Confirm your email change" : "Verify your email",
       html,
     });
   },

@@ -1,13 +1,14 @@
-import { createClient, type GenericCtx } from "@convex-dev/better-auth";
+import type { GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 
 import type { DataModel } from "./_generated/dataModel";
 
-import { components, internal } from "./_generated/api";
+import { internal } from "./_generated/api";
 import { query, type ActionCtx } from "./_generated/server";
 import authConfig from "./auth.config";
+import { authComponent } from "./authComponent";
 import { accountBilling } from "./billing/subscriptions";
 import {
   SITE_URL,
@@ -19,19 +20,62 @@ import {
   BETTER_AUTH_URL,
 } from "./env";
 
-export const authComponent = createClient<DataModel>(components.betterAuth);
+export { authComponent };
 
 function createAuth(ctx: GenericCtx<DataModel>) {
+  const action = ctx as ActionCtx;
+  const allowMail = (kind: "reset" | "verify", recipient: string): Promise<boolean> =>
+    action.runMutation(internal.authSecurity.allowMail, { kind, recipient });
+  async function sendVerification(to: string, url: string, newEmail?: string) {
+    if (!(await allowMail("verify", to))) return;
+    await action.runAction(internal.sendEmails.sendVerificationEmail, {
+      from: EMAIL_FROM, to, url, newEmail,
+    });
+  }
+
   return betterAuth({
     baseURL: BETTER_AUTH_URL,
     trustedOrigins: [SITE_URL],
     database: authComponent.adapter(ctx),
+    account: { accountLinking: { requireLocalEmailVerified: true } },
+    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      customRules: {
+        "/request-password-reset": { window: 60, max: 5 },
+        "/send-verification-email": { window: 60, max: 5 },
+        "/change-email": { window: 60, max: 3 },
+      },
+    },
+    databaseHooks: {
+      verification: {
+        create: {
+          async before(record) {
+            // Refuse excess requests before replacing an outstanding recovery link.
+            if (record.identifier.startsWith("reset-password:") &&
+              !(await allowMail("reset", record.value))) return false;
+          },
+        },
+        delete: {
+          async before(record): Promise<boolean | void> {
+            // Better Auth calls this before consuming a link and when purging expired rows.
+            if (!record.identifier.startsWith("reset-password:")) return;
+            if (new Date(record.expiresAt).getTime() <= Date.now()) return;
+            return await action.runQuery(internal.authSecurity.isCurrentRecovery, {
+              userId: record.value, verificationId: record.id,
+            });
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+      resetPasswordTokenExpiresIn: 15 * 60,
       sendResetPassword: async ({ user, url }) => {
-        const actionCtx = ctx as unknown as ActionCtx;
-        await actionCtx.runAction(internal.sendEmails.sendResetPasswordEmail, {
+        await action.runAction(internal.sendEmails.sendResetPasswordEmail, {
           from: EMAIL_FROM,
           to: user.email,
           url,
@@ -39,20 +83,20 @@ function createAuth(ctx: GenericCtx<DataModel>) {
       },
     },
     emailVerification: {
-      sendVerificationEmail: async ({ user, url, token }) => {
-        const actionCtx = ctx as unknown as ActionCtx;
-        await actionCtx.runAction(internal.sendEmails.sendVerificationEmail, {
-          from: EMAIL_FROM,
-          to: user.email,
-          url,
-          token,
-        });
-      },
+      sendVerificationEmail: ({ user, url }) => sendVerification(user.email, url),
     },
     user: {
+      additionalFields: {
+        // Discard the optional field supplied by Better Auth and OAuth providers.
+        image: {
+          type: "string", required: false, input: false, returned: false,
+          transform: { input: () => null },
+        },
+      },
       changeEmail: {
         enabled: true,
-        updateEmailWithoutVerification: true,
+        sendChangeEmailConfirmation: ({ user, url, newEmail }) =>
+          sendVerification(user.email, url, newEmail),
       },
       deleteUser: {
         enabled: true,
@@ -91,6 +135,7 @@ export { createAuth };
 export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
-    return await authComponent.safeGetAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
+    return user ? { _id: user._id, name: user.name, email: user.email } : null;
   },
 });
