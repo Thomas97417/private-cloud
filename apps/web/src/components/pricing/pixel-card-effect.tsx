@@ -96,6 +96,10 @@ export function PixelCardEffect() {
     };
 
     const frame = (now: number) => {
+      if (!width || !height) {
+        frameId = 0;
+        return;
+      }
       const delta = Math.min(32, Math.max(0, now - previousFrame));
       const settling = draw(now, delta);
       previousFrame = now;
@@ -161,7 +165,7 @@ export function PixelCardEffect() {
   return (
     <canvas
       aria-hidden="true"
-      className="pricing-pixels pointer-events-none absolute top-0 right-0 h-48 w-[min(100%,16rem)]"
+      className="pricing-pixels pointer-events-none absolute hidden lg:block top-0 right-0 h-48 w-[min(100%,16rem)]"
       ref={ref}
     />
   );

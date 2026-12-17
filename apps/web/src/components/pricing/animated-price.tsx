@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
 const durationMs = 500;
-const euro = new Intl.NumberFormat("fr-FR", {
+export const euro = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",
 });

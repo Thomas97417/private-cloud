@@ -110,6 +110,12 @@ test("prices come from the public catalog, with one canonical for both intervals
   const yearly = await page("/pricing?interval=year");
   expect(monthly.document.querySelector("main").textContent).toMatch(/12,90\s*€/);
   expect(yearly.document.querySelector("main").textContent).toMatch(/10,75\s*€/);
+  const options = yearly.document.querySelectorAll('button[data-plan][aria-controls]');
+  expect(options).toHaveLength(3);
+  expect(yearly.document.querySelector('button[data-plan="plus"]').getAttribute("aria-pressed")).toBe("true");
+  const pro = yearly.document.querySelector('button[data-plan="pro"]');
+  expect(pro.textContent).toMatch(/10,75\s*€/);
+  expect(yearly.document.getElementById(pro.getAttribute("aria-controls")).textContent).toMatch(/129,00\s*€\/an/);
   expect(yearly.document.querySelector('link[rel="canonical"]').href).toBe(origin + "/pricing");
   expect(requests).toEqual(["billing:getCatalog", "billing:getCatalog"]);
 });
