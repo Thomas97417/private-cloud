@@ -4,7 +4,7 @@ import { dayKey } from "../guard/usage";
 import type { Reading } from "./records";
 import { fetchJson, required, SyncError } from "./request";
 
-function accountId() {
+export function accountId() {
   const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ||
     process.env.R2_TRANSFERS_ENDPOINT?.match(/^https:\/\/([a-f0-9]{32})\./i)?.[1];
   if (!account || !/^[a-f0-9]{32}$/i.test(account)) throw new SyncError("account");
@@ -74,34 +74,4 @@ export async function readBill(day: string) {
   const from = dayKey(previous.setUTCMonth(previous.getUTCMonth() - 1));
   const response = await fetchJson(base + "/billable-usage?from=" + from + "&to=" + day, auth);
   return parseBill(response, day, "v1");
-}
-
-const analytics = z.object({
-  errors: z.array(z.unknown()).max(0).nullish(),
-  data: z.object({ viewer: z.object({ accounts: z.array(z.object({
-    workersInvocationsAdaptive: z.array(z.object({
-      sum: z.object({ requests: z.number().nonnegative(), errors: z.number().nonnegative() }),
-    })).max(1),
-  })).length(1) }) }),
-});
-
-export async function readWorker(now: number): Promise<Reading<"worker">> {
-  const token = required(process.env.CLOUDFLARE_ANALYTICS_TOKEN);
-  const name = process.env.CLOUDFLARE_WORKER_NAME?.trim() || "private-cloud";
-  const result = await fetchJson("https://api.cloudflare.com/client/v4/graphql", "Bearer " + token, {
-    query: `query Usage($account: string!, $name: string!, $start: Time!, $end: Time!) {
-      viewer { accounts(filter: { accountTag: $account }) {
-        workersInvocationsAdaptive(limit: 1, filter: {
-          scriptName: $name, datetime_geq: $start, datetime_lt: $end
-        }) { sum { requests errors } }
-      } }
-    }`,
-    variables: { account: accountId(), name, start: new Date(now - 86_400_000).toISOString(),
-      end: new Date(now).toISOString() },
-  });
-  const parsed = analytics.safeParse(result);
-  if (!parsed.success) throw new SyncError("analytics");
-  const stats = parsed.data.data.viewer.accounts[0]?.workersInvocationsAdaptive[0]?.sum;
-  if (!stats) throw new SyncError("empty");
-  return { name, ...stats };
 }

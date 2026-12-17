@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { budgetBasis } from "../convex/finance/budget";
-import { parseBill, readBill, readWorker } from "../convex/finance/cloudflare";
+import { parseBill, readBill } from "../convex/finance/cloudflare";
 import { parseUsage, readConvex } from "../convex/finance/convexUsage";
 import { inventory } from "../convex/finance/inventory";
 import { readPolar } from "../convex/finance/polarMetrics";
 import type { Reports } from "../convex/finance/records";
 import { capture } from "../convex/finance/request";
 import { merge } from "../convex/finance/store";
+import { readWorker, readWorkersPlan } from "../convex/finance/workers";
 import { usdPerEuro } from "../shared/infrastructure";
 
 const day = "2026-12-17";
@@ -171,7 +172,13 @@ test("connectors use the expected period, token type and sandbox, retaining nega
       assert.equal(target.host, "api.cloudflare.com");
       if (target.pathname.endsWith("/graphql")) {
         assert.equal(auth, "Bearer stats-test");
+        const { query, variables } = JSON.parse(String(init.body));
+        assert.equal(variables.midnight, day + "T00:00:00Z");
+        assert.equal(variables.start, "2026-12-16T15:22:18.000Z");
+        assert.equal(variables.end, day + "T15:22:18.000Z");
+        assert.doesNotMatch(query.split("today:")[1].split("})")[0], /scriptName/);
         return Response.json({ data: { viewer: { accounts: [{
+          today: [{ sum: { requests: 93 } }],
           workersInvocationsAdaptive: [{ sum: { requests: 27, errors: 2 } }],
         }] } } });
       }
@@ -182,7 +189,10 @@ test("connectors use the expected period, token type and sandbox, retaining nega
       return Response.json(bill);
     }) as typeof fetch;
     assert.equal((await readConvex()).calls, 2_000_000);
-    assert.equal((await readWorker(Date.now())).errors, 2);
+    const worker = await readWorker(Date.parse(day + "T15:22:18Z"));
+    assert.equal(worker.errors, 2);
+    assert.equal(worker.requests, 27);
+    assert.deepEqual(worker.daily, { day, requests: 93 });
     assert.equal((await readBill(day)).workers, 1);
     const polar = await readPolar(day);
     assert.equal(polar.sandbox, true);
@@ -196,5 +206,33 @@ test("connectors use the expected period, token type and sandbox, retaining nega
       if (value === undefined) delete process.env[k];
       else process.env[k] = value;
     }
+  }
+});
+
+test("Workers Free requires a complete account subscription list without a paid Workers plan", async () => {
+  const original = globalThis.fetch;
+  const prior = process.env;
+  const account = "a".repeat(32);
+  const plan = (id: string) => ({ rate_plan: { id, public_name: id } });
+  const result = [plan("free"), plan("r2_paid")];
+  try {
+    process.env = { ...prior, CLOUDFLARE_BILLING_TOKEN: "test", CLOUDFLARE_ACCOUNT_ID: account };
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      assert.equal(url, "https://api.cloudflare.com/client/v4/accounts/" + account + "/subscriptions");
+      assert.equal(new Headers(init.headers).get("authorization"), "Bearer test");
+      return Response.json({ success: true, result });
+    }) as typeof fetch;
+    assert.equal(await readWorkersPlan(), "free");
+    result.push(plan("workers_paid"));
+    assert.equal(await readWorkersPlan(), "subscribed");
+    result.splice(0, result.length, plan("enterprise"));
+    assert.equal(await readWorkersPlan(), "unknown");
+    globalThis.fetch = (async () => Response.json({
+      success: true, result: [plan("free")], result_info: { total_count: 2 },
+    })) as typeof fetch;
+    await assert.rejects(readWorkersPlan(), /partial/);
+  } finally {
+    globalThis.fetch = original;
+    process.env = prior;
   }
 });

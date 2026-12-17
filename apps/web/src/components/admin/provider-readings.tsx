@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize } from "@/lib/transfer-format";
 import { ReadingStatus, SyncButton, useSyncTime, type Dashboard } from "./sync-status";
+import { WorkersQuota } from "./workers-quota";
 
 function amount(value: number | null, currency = "USD") {
   return value === null ? "—" : value.toLocaleString("fr-FR", { style: "currency", currency });
@@ -25,6 +26,9 @@ export function ProviderReadings({ data }: { data: Dashboard }) {
   const cf = results?.cloudflare.value;
   const inventory = results?.inventory.value;
   const worker = results?.worker.value;
+  const plan = results?.workersPlan;
+  const freeWorkers = plan?.value === "free" && !plan.error && plan.at !== undefined &&
+    now - plan.at < 2 * 3600_000 && (cf?.workers ?? 0) === 0;
   const usage = results?.convex.value;
   const polar = results?.polar.value;
   const net = polar?.currency === "EUR" ? polar.net : (polar?.net ?? 0) / budget.usdPerEuro;
@@ -56,13 +60,17 @@ export function ProviderReadings({ data }: { data: Dashboard }) {
             <ReadingStatus reading={results?.worker} setup="Accès Analytics en lecture requis." />
             <div className="space-y-2 border-t pt-3">
               <Stat label="Coût variable du compte">{amount(cf?.total ?? null)}</Stat>
+              {cf && <Stat label="Dont R2">{amount(cf.r2)}</Stat>}
+              {(cf || freeWorkers) && (
+                <Stat label="Dont Workers">{freeWorkers ? "Forfait gratuit · 0 $" : amount(cf?.workers ?? null)}</Stat>
+              )}
+              {freeWorkers && results && <WorkersQuota worker={results.worker} now={now} />}
+              {plan?.error && <ReadingStatus reading={plan} setup="Impossible de vérifier le forfait Workers." />}
               {cf && <>
-                <Stat label="Dont R2">{amount(cf.r2)}</Stat>
-                <Stat label="Dont Workers">{amount(cf.workers)}</Stat>
                 <p className="text-xs text-muted-foreground">
                   {cf.apiVersion && `API ${cf.apiVersion} · `}Données jusqu’au {cf.through.split("-").reverse().join("/")}.
                 </p>
-                {(cf.workers === null || cf.r2 === null) && (
+                {((cf.workers === null && !freeWorkers) || cf.r2 === null) && (
                   <p className="text-xs text-muted-foreground">— indique que Cloudflare n’a fourni aucune ligne pour ce service.</p>
                 )}
               </>}

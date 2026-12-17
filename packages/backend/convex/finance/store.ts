@@ -36,6 +36,7 @@ export function merge(next: Reports, previous?: Reports): Reports {
   return {
     inventory: keepLast(next.inventory, previous?.inventory),
     worker: keepLast(next.worker, previous?.worker),
+    workersPlan: next.workersPlan,
     cloudflare: keepLast(next.cloudflare, previous?.cloudflare),
     convex: keepLast(next.convex, previous?.convex),
     polar: keepLast(next.polar, previous?.polar),

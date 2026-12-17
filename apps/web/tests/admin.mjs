@@ -65,6 +65,38 @@ test("the dashboard submits numeric limits and confirms a manual pause separatel
     expect(providers.textContent).toContain("Dont R20,00");
     expect(providers.textContent).toContain("Dont Workers—");
     expect(providers.textContent).not.toContain("Accès refusé");
+    const results = snapshot.report.results;
+    const today = new Date().toISOString().slice(0, 10);
+    results.worker = { at: Date.now(), value: {
+      name: "private-cloud", requests: 219, errors: 0, daily: { day: today, requests: 949 },
+    } };
+    results.workersPlan = { at: Date.now(), value: "free" };
+    const refresh = async () => act(async () => root.render(React.createElement(AdminDashboard)));
+    await refresh();
+    expect(providers.textContent).toContain("Forfait gratuit · 0 $");
+    expect(providers.textContent).toContain("requêtes sur 24 h219");
+    expect(providers.textContent).toContain("0,949");
+    expect(providers.textContent).not.toContain("aucune ligne");
+    expect(providers.querySelector('[role="meter"]').getAttribute("aria-valuenow")).toBe("949");
+    expect(providers.querySelector('[role="meter"]').getAttribute("aria-valuemax")).toBe("100000");
+    results.worker.value.daily.requests = 100_010;
+    await refresh();
+    expect(providers.textContent).toContain("Quota atteint");
+    expect(providers.querySelector('[role="meter"]').getAttribute("aria-valuenow")).toBe("100000");
+    results.worker.value.daily.day = "2001-01-01";
+    await refresh();
+    expect(providers.querySelector('[role="meter"]')).toBeNull();
+    expect(providers.textContent).toContain("En attente du relevé du jour");
+    results.worker.value.daily.day = today;
+    results.cloudflare.value.workers = 3.25;
+    await refresh();
+    expect(providers.textContent).toContain("Dont Workers3,25");
+    expect(providers.textContent).not.toContain("Forfait gratuit");
+    results.cloudflare.value.workers = null;
+    results.workersPlan.value = "subscribed";
+    await refresh();
+    expect(providers.querySelector('[role="meter"]')).toBeNull();
+    expect(providers.textContent).not.toContain("Forfait gratuit");
     await act(async () => providers.querySelector("button").click());
     expect(calls.pop()).toEqual(["admin:syncNow", {}]);
     expect(document.querySelector("tbody").textContent).toContain("7,00");

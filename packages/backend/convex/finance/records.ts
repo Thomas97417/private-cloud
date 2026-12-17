@@ -15,7 +15,11 @@ export const reports = v.object({
     r2: v.union(v.number(), v.null()), workers: v.union(v.number(), v.null()),
     total: v.number(), through: v.string(),
   })),
-  worker: reading(v.object({ requests: v.number(), errors: v.number(), name: v.string() })),
+  worker: reading(v.object({
+    requests: v.number(), errors: v.number(), name: v.string(),
+    daily: v.optional(v.object({ day: v.string(), requests: v.number() })),
+  })),
+  workersPlan: v.optional(reading(v.union(v.literal("free"), v.literal("subscribed"), v.literal("unknown")))),
   convex: reading(v.object({
     calls: v.number(), dbGB: v.number(), egressGB: v.number(), gbHours: v.number(),
     estimatedUSD: v.number(),
@@ -27,5 +31,5 @@ export const reports = v.object({
 });
 
 export type Reports = Infer<typeof reports>;
-export type Reading<K extends keyof Reports> = NonNullable<Reports[K]["value"]>;
+export type Reading<K extends keyof Reports> = NonNullable<NonNullable<Reports[K]>["value"]>;
 export const syncTimeout = 150_000;

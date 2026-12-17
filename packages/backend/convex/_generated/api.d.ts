@@ -26,6 +26,7 @@ import type * as finance_records from "../finance/records.js";
 import type * as finance_request from "../finance/request.js";
 import type * as finance_store from "../finance/store.js";
 import type * as finance_sync from "../finance/sync.js";
+import type * as finance_workers from "../finance/workers.js";
 import type * as guard_admission from "../guard/admission.js";
 import type * as guard_bootstrap from "../guard/bootstrap.js";
 import type * as guard_policy from "../guard/policy.js";
@@ -71,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   "finance/request": typeof finance_request;
   "finance/store": typeof finance_store;
   "finance/sync": typeof finance_sync;
+  "finance/workers": typeof finance_workers;
   "guard/admission": typeof guard_admission;
   "guard/bootstrap": typeof guard_bootstrap;
   "guard/policy": typeof guard_policy;
