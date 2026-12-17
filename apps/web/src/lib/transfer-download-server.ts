@@ -1,75 +1,21 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
 import { downloadProof } from "@private-cloud/backend/shared/download-proof";
-import { isShareToken, MAX_TRANSFER_DOWNLOADS } from "@private-cloud/backend/shared/transfers";
-import { env } from "@private-cloud/env/web";
-import { ConvexHttpClient } from "convex/browser";
+import { isShareToken } from "@private-cloud/backend/shared/transfers";
+import type { ConvexHttpClient } from "convex/browser";
 
 import { privatePageHeaders } from "./seo/robots";
-import { streamArchive } from "./transfer-archive-server";
 
-const privateHeaders = {
+export const privateHeaders = {
   ...privatePageHeaders(),
   "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Cross-Origin-Resource-Policy": "same-origin",
 };
 
-export async function downloadTransfer(request: Request, mode: "archive" | "file") {
-  const storage = new AbortController();
-  const signal = AbortSignal.any([request.signal, storage.signal]);
-
-  try {
-    const form = await readForm(request);
-    const token = form?.get("token");
-    if (!token || !isShareToken(token)) return downloadError("unavailable");
-    const archive = mode === "archive";
-    const index = archive ? "0" : form?.get("fileIndex");
-    if (!index || !/^(0|[1-9]\d?)$/.test(index)) return downloadError("unavailable");
-
-    const secret = process.env.TRANSFER_DOWNLOAD_SECRET;
-    if (!secret) return downloadError("failed");
-    const convex = new ConvexHttpClient(env.VITE_CONVEX_URL, { logger: false });
-
-    // Never redirect to R2. Only the Worker sees the reusable signed URL.
-    const authorize = (fileIndex: number) => {
-      const args = { token, fileIndex, archive, timestamp: Date.now() };
-      return convex.action(api.transferDownloads.download, { ...args, proof: downloadProof(secret, args) });
-    };
-    const getObject = async (url: string) => {
-      const response = await fetch(url, { signal, redirect: "manual" });
-      if (response.status !== 200) throw new Error("Cannot read transfer object.");
-      return response;
-    };
-
-    const first = await authorize(Number(index));
-    if (!first) return downloadError("unavailable");
-    if ("exhausted" in first) return downloadError("exhausted");
-    const response = await getObject(first.url);
-    if (archive) {
-      if (!first.files?.length) throw new Error("Missing archive manifest.");
-      return streamArchive(first.files, response, async (fileIndex) => {
-        const next = await authorize(fileIndex);
-        if (!next || !("url" in next)) throw new Error("Transfer no longer available.");
-        return getObject(next.url);
-      }, storage, signal, privateHeaders);
-    }
-
-    return new Response(response.body, {
-      headers: {
-        ...privateHeaders,
-        "Content-Type": "application/octet-stream",
-        "Content-Disposition": response.headers.get("Content-Disposition") || "attachment",
-      },
-    });
-  } catch {
-    storage.abort();
-    return downloadError("failed");
-  }
-}
-
-async function readForm(request: Request) {
+export async function readDownloadRequest(request: Request, kind: "file" | "archive") {
   const contentType = request.headers.get("Content-Type")?.split(";", 1)[0];
-  if (contentType !== "application/x-www-form-urlencoded" || !request.body) {
-    return null;
-  }
+  if (contentType !== "application/x-www-form-urlencoded" || !request.body) return null;
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
   let form = "";
@@ -88,24 +34,45 @@ async function readForm(request: Request) {
   } finally {
     reader.releaseLock();
   }
-  return new URLSearchParams(form + decoder.decode());
+  const fields = new URLSearchParams(form + decoder.decode());
+  const token = fields.get("token");
+  if (!token || !isShareToken(token)) return null;
+  if (kind === "archive") return { token, fileIndex: 0, archiveId: crypto.randomUUID() };
+  const index = fields.get("fileIndex");
+  if (index === null || !/^(0|[1-9][0-9]?)$/.test(index)) return null;
+  return { token, fileIndex: Number(index), archiveId: undefined, preview: fields.get("preview") === "1" };
 }
 
-function downloadError(kind: "unavailable" | "exhausted" | "failed") {
-  const [status, message] = ({
-    unavailable: [404, "Le lien est invalide, a expiré ou a été révoqué."],
-    exhausted: [410, `La limite de ${MAX_TRANSFER_DOWNLOADS} téléchargements est atteinte.`],
-    failed: [502, "Le téléchargement est momentanément indisponible. Réessayez."],
-  } as const)[kind];
+export function authorizeFile(
+  convex: ConvexHttpClient,
+  input: { token: string; fileIndex: number; archiveId?: string; preview?: boolean },
+) {
+  const request = { ...input, issuedAt: Date.now() };
+  const proof = downloadProof(process.env.TRANSFER_DOWNLOAD_SECRET, request);
+  return convex.action(api.transferDownloads.download, { ...request, proof });
+}
+
+export async function openObject(url: string, size: number, signal: AbortSignal) {
+  const response = await fetch(url, { signal, redirect: "manual" });
+  const length = response.headers.get("Content-Length");
+  if (response.status !== 200 || (!response.body && size !== 0) ||
+    (length !== null && Number(length) !== size)) {
+    await response.body?.cancel();
+    throw new Error("Cannot read transfer object.");
+  }
+  return response;
+}
+
+export function downloadError(kind: "unavailable" | "failed" | "limited" | "exhausted") {
+  const status = { unavailable: 404, failed: 502, limited: 429, exhausted: 410 }[kind];
+  const message = {
+    unavailable: "Le lien est invalide, a expiré ou a été révoqué.",
+    failed: "Le téléchargement est momentanément indisponible. Réessayez.",
+    limited: "Trop de demandes. Réessayez dans quelques instants.",
+    exhausted: "Ce lien a atteint sa limite de téléchargements.",
+  }[kind];
   return new Response(
     `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Téléchargement</title><p data-archive-error="${kind}">${message}</p></html>`,
-    {
-      status,
-      headers: {
-        ...privateHeaders,
-        "Content-Type": "text/html; charset=utf-8",
-        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
-      },
-    },
+    { status, headers: { ...privateHeaders, "Content-Type": "text/html; charset=utf-8" } },
   );
 }

@@ -30,6 +30,10 @@ export default defineSchema({
     downloadFiles: v.number(),
     archives: v.number(),
   }).index("by_day", ["day"]),
+  passwordRecovery: defineTable({
+    userId: v.string(),
+    verificationId: v.string(),
+  }).index("by_user", ["userId"]),
   transfers: defineTable({
     reservedBytes: v.optional(v.number()),
     ownerId: v.string(),
@@ -44,6 +48,7 @@ export default defineSchema({
     purgeAt: v.number(),
     lastPutExpiresAt: v.optional(v.number()),
     downloadCount: v.optional(v.number()),
+    archives: v.optional(v.array(v.object({ id: v.string(), until: v.number() }))),
   })
     .index("by_reserved_bytes", ["reservedBytes"])
     .index("by_share_hash", ["shareHash"])

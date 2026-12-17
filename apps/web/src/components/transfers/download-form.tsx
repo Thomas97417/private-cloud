@@ -58,7 +58,9 @@ export function DownloadForm({
           } else if (result.querySelector('[data-archive-error="exhausted"]')) {
             onExhausted();
           } else {
-            onError("Téléchargement impossible. Réessayez.");
+            onError(result.querySelector('[data-archive-error="limited"]')
+              ? "Trop de demandes. Réessayez dans quelques instants."
+              : "Le téléchargement est momentanément indisponible. Réessayez.");
           }
         }}
       />

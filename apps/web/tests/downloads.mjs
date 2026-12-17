@@ -4,7 +4,7 @@ import { downloadProof } from "@private-cloud/backend/shared/download-proof";
 import worker from "../dist/server/index.js";
 
 const token = "k7mp-4x9r-8w3n-6b2d";
-const secret = "test-worker-only";
+const secret = crypto.randomUUID();
 const originalSecret = process.env.TRANSFER_DOWNLOAD_SECRET;
 const originalFetch = globalThis.fetch;
 const originalStream = globalThis.FixedLengthStream;
@@ -27,10 +27,14 @@ beforeEach(() => {
       });
     }
     const { path, args: [args] } = JSON.parse(init.body);
+    if (path === "transferReads:releaseArchive") return Response.json({ status: "success", value: null });
     requests.push({ path, ...args });
-    const value = exhausted ? { exhausted: true } : {
+    if (exhausted) return Response.json({
+      status: "error", errorMessage: "exhausted", errorData: "TRANSFER_DOWNLOAD_EXHAUSTED",
+    }, { status: 560 });
+    const value = {
       url: "https://objects.invalid/" + args.fileIndex,
-      ...(args.archive && !args.fileIndex ? { files } : {}),
+      files, transferId: "test-id",
     };
     return Response.json({ status: "success", value });
   };
@@ -59,7 +63,8 @@ test("single files stream privately without exposing the R2 URL", async () => {
   expect(response.headers.get("cache-control")).toContain("no-store");
   expect(response.headers.get("content-disposition")).toContain("test.txt");
   expect(requests).toHaveLength(1);
-  expect(requests[0]).toMatchObject({ path: "transferDownloads:download", token, archive: false, fileIndex: 1 });
+  expect(requests[0]).toMatchObject({ path: "transferDownloads:download", token, preview: false, fileIndex: 1 });
+  expect(requests[0].archiveId).toBeUndefined();
   expect(requests[0].proof).toBe(downloadProof(secret, requests[0]));
 });
 
@@ -72,14 +77,15 @@ test("the archive always starts with the counted first file and streams all entr
   expect(zip).toContain("two.txt");
   expect(requests.map(({ fileIndex }) => fileIndex)).toEqual([0, 1]);
   for (const request of requests) {
-    expect(request.archive).toBe(true);
+    expect(request.archiveId).toBeTruthy();
+    expect(request.archiveId).toBe(requests[0].archiveId);
     expect(request.proof).toBe(downloadProof(secret, request));
   }
 });
 
 test("both endpoints return a specific error once the link is exhausted", async () => {
   exhausted = true;
-  for (const route of ["download", "archive"]) {
+  for (const route of ["download", "file", "archive"]) {
     const response = await submit(route, { fileIndex: "0" });
     expect(response.status).toBe(410);
     expect(await response.text()).toContain('data-archive-error="exhausted"');

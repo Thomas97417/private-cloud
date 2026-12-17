@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { defineSchema, queryGeneric } from "convex/server";
+import { defineSchema, mutationGeneric, queryGeneric } from "convex/server";
 import { convexTest } from "convex-test";
 
 import { api, internal } from "../convex/_generated/api";
@@ -37,6 +37,10 @@ function fixture() {
   t.registerComponent("polar", defineSchema({}), {
     "./_generated/api.js": async () => ({}),
     "./lib.ts": async () => ({ getCustomerByUserId: queryGeneric(() => null) }),
+  });
+  t.registerComponent("rateLimiter", defineSchema({}), {
+    "./_generated/api.js": async () => ({}),
+    "./lib.ts": async () => ({ resetRateLimit: mutationGeneric(() => null) }),
   });
   const admin = t.withIdentity({ subject: "operator", sessionId: "op" });
   const user = t.withIdentity({ subject: "member", sessionId: "m" });

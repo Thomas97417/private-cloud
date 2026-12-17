@@ -1,23 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { defineSchema, queryGeneric } from "convex/server";
-import { convexTest } from "convex-test";
-
+import { securityFixture } from "./security-fixture";
 import { api, internal } from "../convex/_generated/api";
-import schema from "../convex/schema";
 import { shareCodeHash } from "../convex/transfers/shareCodes";
 import { downloadProof } from "../shared/download-proof";
 
-const modules = {
-  "./_generated/api.js": () => import("../convex/_generated/api"),
-  "./transferState.ts": () => import("../convex/transferState"),
-  "./transferDownloads.ts": () => import("../convex/transferDownloads"),
-};
 const token = "b".repeat(48);
 
 async function fixture() {
-  const t = convexTest(schema, modules);
+  const { t } = await securityFixture();
   const expiresAt = Date.now() + 60_000;
   const transferId = await t.run((ctx) => ctx.db.insert("transfers", {
     state: "ready",
@@ -50,7 +42,7 @@ test("expiry and revocation are checked again at the time of the claim", async (
 
 test("file and ZIP share a quota across link formats, with no public bypass", async () => {
   const settings = {
-    TRANSFER_DOWNLOAD_SECRET: "worker-test",
+    TRANSFER_DOWNLOAD_SECRET: crypto.randomUUID(),
     BETTER_AUTH_SECRET: "share-test",
     R2_TRANSFERS_ENDPOINT: "https://objects.invalid",
     R2_TRANSFERS_BUCKET: "test",
@@ -61,21 +53,20 @@ test("file and ZIP share a quota across link formats, with no public bypass", as
   Object.assign(process.env, settings);
   try {
     const { t, transferId, claim } = await fixture();
-    t.registerComponent("rateLimiter", defineSchema({}), {
-      "./_generated/api.js": async () => ({}),
-      "./lib.ts": async () => ({ checkRateLimit: queryGeneric(() => ({ ok: true })) }),
-    });
     const otherLink = "k7mp-4x9r-8w3n-6b2d";
     await t.run((ctx) => ctx.db.patch(transferId, { codeHash: shareCodeHash(otherLink) }));
     function request(fileIndex: number, archive: boolean, link = token) {
-      const args = { token: link, archive, fileIndex, timestamp: Date.now() };
+      const args = { token: link, archiveId: archive ? "test-zip" : undefined, fileIndex, issuedAt: Date.now() };
       return { ...args, proof: downloadProof(settings.TRANSFER_DOWNLOAD_SECRET, args) };
     }
-    const { download, open, preview } = api.transferDownloads;
+    const { download, open } = api.transferDownloads;
     assert.equal((await t.action(open, { token }))?.remainingDownloads, 10);
     assert.equal(await t.action(download, request(20, false)), null);
-    assert.equal(await t.action(download, { ...request(1, false), archive: true }), null);
-    await assert.rejects(t.action(preview, { transferId, fileIndex: 0 }));
+    await assert.rejects(t.action(download, { ...request(1, false), archiveId: "test-zip" }));
+    const preview = { token, fileIndex: 0, preview: true, issuedAt: Date.now() };
+    assert.equal(await t.action(download, {
+      ...preview, proof: downloadProof(settings.TRANSFER_DOWNLOAD_SECRET, preview),
+    }), null);
     assert.equal((await t.action(open, { token }))?.remainingDownloads, 10);
 
     const single = await t.action(download, request(1, false));
@@ -85,10 +76,10 @@ test("file and ZIP share a quota across link formats, with no public bypass", as
     for (let i = 0; i < 20; i++) {
       const result = await t.action(download, request(i, true, otherLink));
       assert.ok(result && "url" in result);
-      assert.equal(result.files?.length, i === 0 ? 20 : undefined);
+      assert.equal(result.files?.length, 20);
     }
-    assert.deepEqual(await t.action(download, request(0, true)), { exhausted: true });
-    assert.deepEqual(await t.action(download, request(1, false)), { exhausted: true });
+    await assert.rejects(t.action(download, request(0, true)), /TRANSFER_DOWNLOAD_EXHAUSTED/);
+    await assert.rejects(t.action(download, request(1, false)), /TRANSFER_DOWNLOAD_EXHAUSTED/);
   } finally {
     for (const [key, value] of previous) {
       if (value === undefined) delete process.env[key];

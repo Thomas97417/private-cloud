@@ -1,8 +1,5 @@
-import { api } from "@private-cloud/backend/convex/_generated/api";
-import type { Id } from "@private-cloud/backend/convex/_generated/dataModel";
 import { canPreviewTransferImage } from "@private-cloud/backend/shared/transfer-preview";
 import type { TransferFile } from "@private-cloud/backend/shared/transfers";
-import { useAction } from "convex/react";
 import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -12,11 +9,11 @@ import { cn } from "@/lib/utils";
 import { TransferAttachment } from "./transfer-attachment";
 
 export function ActiveTransferFiles({
-  transferId,
+  token,
   files,
   onRetry,
 }: {
-  transferId: Id<"transfers">;
+  token: string;
   files: TransferFile[] | null | undefined;
   onRetry: () => void;
 }) {
@@ -54,7 +51,7 @@ export function ActiveTransferFiles({
       ) : (
         <ul ref={list} aria-labelledby={heading} className="grid gap-1.5">
           {files.map((file, index) => (
-            <SentFileAttachment key={index} file={file} index={index} transferId={transferId} />
+            <SentFileAttachment key={index} file={file} index={index} token={token} />
           ))}
         </ul>
       )}
@@ -65,36 +62,42 @@ export function ActiveTransferFiles({
 function SentFileAttachment({
   file,
   index,
-  transferId,
+  token,
 }: {
   file: TransferFile;
   index: number;
-  transferId: Id<"transfers">;
+  token: string;
 }) {
-  const preview = useAction(api.transferDownloads.preview);
   const item = useRef<HTMLLIElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string>();
 
   useEffect(() => {
     const element = item.current;
     if (!element || !canPreviewTransferImage(file)) return;
-    let active = true;
+    const controller = new AbortController();
+    let url: string | undefined;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!active || !entry.isIntersecting) return;
+      if (controller.signal.aborted || !entry.isIntersecting) return;
       observer.disconnect();
-      void preview({ transferId, fileIndex: index }).then(
-        (url) => {
-          if (active && url) setPreviewUrl(url);
-        },
-        () => {},
-      );
+      void fetch("/api/transfers/file", {
+        method: "POST",
+        body: new URLSearchParams({ token, fileIndex: String(index), preview: "1" }),
+        signal: controller.signal,
+      }).then(async (response) => {
+        if (!response.ok || Number(response.headers.get("Content-Length")) !== file.size) return;
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+      }).catch(() => { /* An unavailable preview keeps the file icon. */ });
     });
     observer.observe(element);
     return () => {
-      active = false;
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
       observer.disconnect();
     };
-  }, [preview, file, index, transferId]);
+  }, [file, index, token]);
 
   return (
     <li ref={item} className="min-w-0">

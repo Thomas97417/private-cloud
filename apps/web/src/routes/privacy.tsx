@@ -31,9 +31,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           Votre nom et votre adresse e-mail sont nécessaires pour créer un
-          compte. La photo de profil est facultative. Si vous choisissez un mot
-          de passe, Fugace en conserve une empreinte pour vérifier vos
-          connexions.
+          compte. Si vous choisissez un mot de passe, Fugace en conserve une
+          empreinte pour vérifier vos connexions.
         </p>
         <p>
           Pour gérer vos sessions, Fugace enregistre le navigateur utilisé, la

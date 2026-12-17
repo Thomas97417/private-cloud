@@ -28,6 +28,7 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as ApiTransfersFileRouteImport } from './routes/api/transfers/file'
 import { Route as ApiTransfersDownloadRouteImport } from './routes/api/transfers/download'
 import { Route as ApiTransfersArchiveRouteImport } from './routes/api/transfers/archive'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -125,6 +126,11 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => AuthRoute,
 } as any)
+const ApiTransfersFileRoute = ApiTransfersFileRouteImport.update({
+  id: '/api/transfers/file',
+  path: '/api/transfers/file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTransfersDownloadRoute = ApiTransfersDownloadRouteImport.update({
   id: '/api/transfers/download',
   path: '/api/transfers/download',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
   '/api/transfers/download': typeof ApiTransfersDownloadRoute
+  '/api/transfers/file': typeof ApiTransfersFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
   '/api/transfers/download': typeof ApiTransfersDownloadRoute
+  '/api/transfers/file': typeof ApiTransfersFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/transfers/archive': typeof ApiTransfersArchiveRoute
   '/api/transfers/download': typeof ApiTransfersDownloadRoute
+  '/api/transfers/file': typeof ApiTransfersFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/transfers/archive'
     | '/api/transfers/download'
+    | '/api/transfers/file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/transfers/archive'
     | '/api/transfers/download'
+    | '/api/transfers/file'
   id:
     | '__root__'
     | '/'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/transfers/archive'
     | '/api/transfers/download'
+    | '/api/transfers/file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -297,6 +309,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTransfersArchiveRoute: typeof ApiTransfersArchiveRoute
   ApiTransfersDownloadRoute: typeof ApiTransfersDownloadRoute
+  ApiTransfersFileRoute: typeof ApiTransfersFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/api/transfers/file': {
+      id: '/api/transfers/file'
+      path: '/api/transfers/file'
+      fullPath: '/api/transfers/file'
+      preLoaderRoute: typeof ApiTransfersFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/transfers/download': {
       id: '/api/transfers/download'
       path: '/api/transfers/download'
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTransfersArchiveRoute: ApiTransfersArchiveRoute,
   ApiTransfersDownloadRoute: ApiTransfersDownloadRoute,
+  ApiTransfersFileRoute: ApiTransfersFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

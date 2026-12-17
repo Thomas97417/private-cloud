@@ -1,48 +1,93 @@
-import type { TransferFile } from "@private-cloud/backend/shared/transfers";
+import { api } from "@private-cloud/backend/convex/_generated/api";
+import { env } from "@private-cloud/env/web";
 import { makeZip, predictLength } from "client-zip";
+import { ConvexHttpClient } from "convex/browser";
+import { ConvexError } from "convex/values";
 
 import { archiveManifest } from "./transfer-archive-names";
+import {
+  authorizeFile, downloadError, openObject, privateHeaders, readDownloadRequest,
+} from "./transfer-download-server";
 
 declare const FixedLengthStream: new (
   length: number,
 ) => TransformStream<Uint8Array, Uint8Array>;
 
-export function streamArchive(
-  files: TransferFile[],
-  first: Response,
-  openNext: (index: number) => Promise<Response>,
-  storage: AbortController,
-  signal: AbortSignal,
-  privateHeaders: Record<string, string>,
-) {
-  const metadata = archiveManifest(files);
-  function entry(response: Response, index: number) {
-    const file = metadata[index];
-    const length = response.headers.get("Content-Length");
-    if ((!response.body && file.size !== 0) || (length !== null && Number(length) !== file.size)) {
-      throw new Error("Cannot read transfer object.");
-    }
-    return { ...file, input: response.body ?? new Uint8Array(0) };
-  }
+export async function downloadTransfer(request: Request, kind: "file" | "archive") {
+  const storage = new AbortController();
+  const signal = AbortSignal.any([request.signal, storage.signal]);
+  let release: (() => Promise<unknown>) | undefined;
 
-  const firstFile = entry(first, 0);
-  // Only index zero reserves a download. Later entries still check revocation and expiry.
-  async function* inputs() {
-    yield firstFile;
-    for (let index = 1; index < metadata.length; index++) {
-      yield entry(await openNext(index), index);
+  try {
+    const input = await readDownloadRequest(request, kind);
+    if (!input) return downloadError("unavailable");
+    const convex = new ConvexHttpClient(env.VITE_CONVEX_URL, { logger: false });
+    if (input.preview) {
+      const { getToken } = await import("./auth-server");
+      const auth = await getToken();
+      if (!auth) return downloadError("unavailable");
+      convex.setAuth(auth);
     }
-  }
+    const first = await authorizeFile(convex, input);
+    if (!first) return downloadError("unavailable");
 
-  const archive = new FixedLengthStream(Number(predictLength(metadata)));
-  void makeZip(inputs())
-    .pipeTo(archive.writable, { signal })
-    .catch(() => storage.abort());
-  return new Response(archive.readable, {
-    headers: {
-      ...privateHeaders,
-      "Content-Type": "application/zip",
-      "Content-Disposition": 'attachment; filename="fugace.zip"',
-    },
-  });
+    const { archiveId, fileIndex, token } = input;
+    if (!archiveId) {
+      const file = first.files[fileIndex];
+      const object = await openObject(first.url, file.size, signal);
+      const disposition = object.headers.get("Content-Disposition");
+      // Never forward the signed storage URL or untrusted content type to the browser.
+      return new Response(object.body, {
+        headers: {
+          ...privateHeaders,
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(file.size),
+          "Content-Disposition": disposition?.startsWith("attachment;") ? disposition : "attachment",
+        },
+      });
+    }
+
+    const { transferId, files } = first;
+    const releaseSlot = () => convex.mutation(api.transferReads.releaseArchive, { transferId, archiveId })
+      .catch(() => undefined);
+    release = releaseSlot;
+    const metadata = archiveManifest(files);
+    const object = await openObject(first.url, metadata[0].size, signal);
+    // Recheck access for each object so revocation also stops the rest of the ZIP.
+    async function* inputs() {
+      yield { ...metadata[0], input: object.body ?? new Uint8Array(0) };
+      for (let index = 1; index < metadata.length; index += 1) {
+        signal.throwIfAborted();
+        const next = await authorizeFile(convex, { token, archiveId, fileIndex: index });
+        if (next?.transferId !== transferId) throw new Error("Transfer no longer available.");
+        const part = await openObject(next.url, metadata[index].size, signal);
+        yield { ...metadata[index], input: part.body ?? new Uint8Array(0) };
+      }
+      // Wait before emitting the ZIP footer. Workers may stop work once the response closes.
+      await releaseSlot();
+    }
+
+    const archive = new FixedLengthStream(Number(predictLength(metadata)));
+    void makeZip(inputs())
+      .pipeTo(archive.writable, { signal })
+      .catch(async () => {
+        storage.abort();
+        await releaseSlot();
+      });
+    return new Response(archive.readable, {
+      headers: {
+        ...privateHeaders,
+        "Content-Type": "application/zip",
+        "Content-Disposition": 'attachment; filename="fugace.zip"',
+      },
+    });
+  } catch (error) {
+    storage.abort();
+    await release?.();
+    if (error instanceof ConvexError && error.data === "TRANSFER_DOWNLOAD_EXHAUSTED") {
+      return downloadError("exhausted");
+    }
+    const limited = error instanceof ConvexError && error.data === "TRANSFER_READ_LIMIT";
+    return downloadError(limited ? "limited" : "failed");
+  }
 }

@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { release } from "./guard/admission";
 import { internalMutation, internalQuery } from "./_generated/server";
+import { clearReadLimits } from "./transferReads";
 import { PURGE_INTERVAL_MS, TRANSFER_QUOTA_WINDOW_MS } from "./transfers/rules";
 
 export const due = internalQuery({
@@ -38,6 +39,7 @@ export const recordPurge = internalMutation({
       return;
     }
     await release(ctx, transfer.reservedBytes);
+    await clearReadLimits(ctx, transferId);
     await ctx.db.delete(transferId);
   },
 });

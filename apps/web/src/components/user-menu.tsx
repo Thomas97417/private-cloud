@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDownUp, ChevronDown, LogOut, Settings2, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowDownUp, ChevronDown, LogOut, Settings2, ShieldCheck } from "lucide-react";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
@@ -19,9 +19,6 @@ import {
 
 export default function UserMenu() {
   const user = useCurrentUser();
-  const initial = Array.from(user?.name.trim() ?? "")[0]?.toLocaleUpperCase(
-    "fr",
-  );
 
   async function signOut() {
     const { error } = await authClient.signOut();
@@ -39,21 +36,14 @@ export default function UserMenu() {
           <Button
             variant="outline"
             aria-label="Menu du compte"
-            className="gap-2 rounded-full pr-2.5 pl-1"
+            className="gap-2 rounded-full px-3"
           />
         }
       >
-        <span
-          aria-hidden="true"
-          className="grid size-7 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
-        >
-          {initial ?? <UserRound className="size-4" />}
+        <span className="lg:hidden">Compte</span>
+        <span className="hidden max-w-24 truncate lg:inline-block">
+          {user?.name || "Compte"}
         </span>
-        {user?.name && (
-          <span className="hidden max-w-24 truncate lg:inline-block">
-            {user.name}
-          </span>
-        )}
         <ChevronDown
           aria-hidden="true"
           className="size-3.5 text-muted-foreground"
