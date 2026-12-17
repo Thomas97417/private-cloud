@@ -19,18 +19,26 @@ export function BillingIntervalPicker({
   const savings = monthsSaved && `${monthsSaved} mois offert${monthsSaved === 1 ? "" : "s"}`;
 
   return (
-    <div className="relative mx-auto mb-6 max-w-[23rem] has-disabled:opacity-65 lg:mb-7 lg:w-fit">
+    <div className="relative mx-auto mb-6 has-disabled:opacity-65 lg:mb-7 lg:w-fit">
       <div
         role="group"
         aria-label="Fréquence de facturation"
-        className="relative isolate grid grid-cols-2 rounded-full border border-white/15 bg-white/5 p-1 shadow-sm [--ring:var(--pricing-accent)]"
+        className={cn(
+          "relative isolate grid [--ring:var(--pricing-accent)]",
+          "max-lg:grid-cols-[var(--month-width)_1fr] max-lg:shadow-[inset_0_-1px_#ffffff21]",
+          savings ? "[--month-width:39%]" : "[--month-width:50%]",
+          "lg:grid-cols-2 lg:rounded-full lg:border lg:border-white/15 lg:bg-white/5 lg:p-1 lg:shadow-sm",
+        )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-y-1 left-1 -z-10 w-[calc(50%-0.25rem)] rounded-full bg-linear-to-br from-white to-hero-action shadow-md shadow-black/25",
-            "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out",
-            interval === "year" && "translate-x-full",
+            "pointer-events-none absolute -z-10 rounded-full motion-safe:duration-200 motion-safe:ease-out",
+            "max-lg:bottom-0 max-lg:h-0.5 max-lg:bg-(--pricing-accent) motion-safe:max-lg:transition-[left,width]",
+            "lg:inset-y-1 lg:left-1 lg:w-[calc(50%-0.25rem)] lg:bg-linear-to-br lg:from-white lg:to-hero-action lg:shadow-md lg:shadow-black/25 motion-safe:lg:transition-transform motion-safe:lg:duration-300",
+            interval === "year"
+              ? "max-lg:left-(--month-width) max-lg:w-[calc(100%-var(--month-width))] lg:translate-x-full"
+              : "max-lg:left-0 max-lg:w-(--month-width)",
           )}
         />
         {billingIntervals.map((option) => (
@@ -40,7 +48,12 @@ export function BillingIntervalPicker({
             variant="ghost"
             aria-pressed={interval === option}
             aria-describedby={option === "year" && monthsSaved ? hintId : undefined}
-            className="group min-w-0 rounded-full text-hero-muted max-lg:h-11 max-lg:gap-1.5 max-lg:px-1 max-[360px]:flex-col max-[360px]:gap-0 max-[360px]:leading-tight lg:min-w-28 hover:bg-white/6 focus-visible:ring-ring/75 disabled:opacity-100 aria-pressed:text-hero-action-foreground aria-pressed:hover:bg-transparent"
+            className={cn(
+              "min-w-0 text-hero-muted hover:bg-white/6 focus-visible:ring-ring/75 disabled:opacity-100 aria-pressed:hover:bg-transparent",
+              "max-lg:h-13 max-lg:gap-2.5 max-lg:rounded-none max-lg:px-1 max-lg:pb-1 max-lg:text-[0.9375rem] max-lg:font-[550] max-lg:tracking-tight",
+              "max-lg:aria-pressed:font-[650] max-lg:aria-pressed:text-hero-foreground max-[350px]:gap-1.5",
+              "lg:min-w-28 lg:rounded-full lg:aria-pressed:text-hero-action-foreground",
+            )}
             disabled={disabled}
             onClick={() => {
               if (interval !== option) onChange(option);
@@ -50,7 +63,7 @@ export function BillingIntervalPicker({
             {option === "year" && savings && (
               <span
                 aria-hidden="true"
-                className="text-[0.6875rem] font-semibold tracking-tight text-(--pricing-accent) group-aria-pressed:text-[#8b224a] min-[360px]:rounded-full min-[360px]:bg-rose-300/12 min-[360px]:px-2 min-[360px]:py-0.5 min-[360px]:group-aria-pressed:bg-rose-500/10 lg:hidden"
+                className="border-l border-(--pricing-accent)/35 pl-2.5 text-xs leading-tight font-medium text-(--pricing-accent) max-[350px]:pl-1.5 max-[350px]:text-[0.6875rem] lg:hidden"
               >
                 {savings}
               </span>
@@ -61,7 +74,7 @@ export function BillingIntervalPicker({
       {savings && (
         <span
           id={hintId}
-          className="absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 items-center justify-center gap-2 font-serif text-[1.4rem] whitespace-nowrap text-(--pricing-accent) italic lg:flex"
+          className="absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 items-center gap-2 font-serif text-[1.4rem] whitespace-nowrap text-(--pricing-accent) italic lg:flex"
         >
           <svg
             aria-hidden="true"
