@@ -8,21 +8,22 @@ import { transferPlans } from "../shared/plans";
 const free = transferPlans.free.limits;
 
 test("the free limit applies to the whole selection", () => {
-  const files = Array.from({ length: 5 }, () => ({ name: "photo", size: 100_000_000 }));
+  const files = [200_000_000, 200_000_000, 100_000_000].map((size) => ({ name: "photo", size }));
   assert.equal(validateManifest(files, free).bytes, 500_000_000);
-  assert.throws(() => validateManifest([...files, { name: "extra", size: 0 }], free), /5 fichiers/);
+  assert.throws(() => validateManifest([...files, { name: "extra", size: 0 }], free), /3 fichiers/);
   files[0]!.size++;
   assert.throws(() => validateManifest(files, free), /500 Mo/);
 });
 
 test("a free account can reach either rolling limit independently", () => {
-  const half = { bytes: 500_000_000 };
-  checkDailyQuota([half], half.bytes, free);
-  assert.throws(() => checkDailyQuota([half, half], 1, free), /1 Go/);
+  checkDailyQuota([], 500_000_000, free);
+  assert.throws(() => checkDailyQuota([{ bytes: 500_000_000 }], 1, free), /500 Mo/);
+  const previous = [{ bytes: 200_000_000 }, { bytes: 200_000_000 }];
+  checkDailyQuota(previous, 100_000_000, free);
+  assert.throws(() => checkDailyQuota(previous, 100_000_001, free), /500 Mo/);
 
   const small = { bytes: 1 };
-  checkDailyQuota(Array(4).fill(small), 1, free);
-  assert.throws(() => checkDailyQuota(Array(5).fill(small), 1, free), /5 transferts/);
+  assert.throws(() => checkDailyQuota(Array(3).fill(small), 1, free), /3 transferts/);
 });
 
 for (const [plan, count, dailyGB, maxGB, maxFiles] of [

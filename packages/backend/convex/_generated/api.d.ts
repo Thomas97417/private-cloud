@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as billing from "../billing.js";
 import type * as billing_catalog from "../billing/catalog.js";
@@ -16,6 +17,19 @@ import type * as billing_polar from "../billing/polar.js";
 import type * as billing_subscriptions from "../billing/subscriptions.js";
 import type * as crons from "../crons.js";
 import type * as env from "../env.js";
+import type * as finance_budget from "../finance/budget.js";
+import type * as finance_cloudflare from "../finance/cloudflare.js";
+import type * as finance_convexUsage from "../finance/convexUsage.js";
+import type * as finance_inventory from "../finance/inventory.js";
+import type * as finance_polarMetrics from "../finance/polarMetrics.js";
+import type * as finance_records from "../finance/records.js";
+import type * as finance_request from "../finance/request.js";
+import type * as finance_store from "../finance/store.js";
+import type * as finance_sync from "../finance/sync.js";
+import type * as guard_admission from "../guard/admission.js";
+import type * as guard_bootstrap from "../guard/bootstrap.js";
+import type * as guard_policy from "../guard/policy.js";
+import type * as guard_usage from "../guard/usage.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as privateData from "../privateData.js";
@@ -39,6 +53,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   auth: typeof auth;
   billing: typeof billing;
   "billing/catalog": typeof billing_catalog;
@@ -47,6 +62,19 @@ declare const fullApi: ApiFromModules<{
   "billing/subscriptions": typeof billing_subscriptions;
   crons: typeof crons;
   env: typeof env;
+  "finance/budget": typeof finance_budget;
+  "finance/cloudflare": typeof finance_cloudflare;
+  "finance/convexUsage": typeof finance_convexUsage;
+  "finance/inventory": typeof finance_inventory;
+  "finance/polarMetrics": typeof finance_polarMetrics;
+  "finance/records": typeof finance_records;
+  "finance/request": typeof finance_request;
+  "finance/store": typeof finance_store;
+  "finance/sync": typeof finance_sync;
+  "guard/admission": typeof guard_admission;
+  "guard/bootstrap": typeof guard_bootstrap;
+  "guard/policy": typeof guard_policy;
+  "guard/usage": typeof guard_usage;
   healthCheck: typeof healthCheck;
   http: typeof http;
   privateData: typeof privateData;

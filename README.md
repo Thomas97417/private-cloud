@@ -1,6 +1,6 @@
 # Private Cloud
 
-Private Cloud permet de transférer gratuitement jusqu’à 5 fichiers, pour un total de 500 Mo par envoi, entre deux appareils. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Les destinataires ont deux heures après l’envoi et se partagent 10 téléchargements sans compte.
+Le forfait gratuit de Private Cloud permet de transférer jusqu’à 500 Mo entre deux appareils sur 24 heures glissantes, en 3 envois maximum de 3 fichiers chacun. L’émetteur se connecte et reçoit un lien, un code de transfert et un QR code. Les destinataires ont deux heures après l’envoi et se partagent 10 téléchargements sans compte.
 
 L’application utilise React, TanStack Start, Convex, Better Auth et Cloudflare R2. Les fichiers sont envoyés directement du navigateur vers R2. Convex vérifie les fichiers reçus, gère les liens et lance la purge des transferts expirés toutes les cinq minutes.
 
@@ -79,11 +79,11 @@ Les [plafonds des offres](packages/backend/shared/plans.ts) s’appliquent à ch
 
 | Offre | Volume par envoi | Fichiers par envoi | Volume sur 24 h | Envois sur 24 h |
 | --- | ---: | ---: | ---: | ---: |
-| Gratuit | 500 Mo | 5 | 1 Go | 5 |
+| Gratuit | 500 Mo | 3 | 500 Mo | 3 |
 | Plus | 2 Go | 15 | 15 Go | 25 |
 | Pro | 5 Go | 20 | 50 Go | 50 |
 
-`TRANSFER_DAILY_BYTES` permet de réduire le volume gratuit sur un déploiement de test. Laisser cette variable absente pour utiliser les plafonds publics. Une ancienne valeur de `5000000000` ne relève plus le plafond de `1000000000` octets. Une valeur inférieure à 500 Mo réduit aussi le plafond par envoi dans le catalogue et l’espace de transfert. Les pages statiques présentent la grille publique. Les offres payantes ignorent cette variable.
+`TRANSFER_DAILY_BYTES` permet de réduire le volume gratuit sur un déploiement de test. Laisser cette variable absente pour utiliser les plafonds publics. Une valeur supérieure à `500000000` octets ne relève pas le plafond public. Une valeur inférieure à 500 Mo réduit aussi le plafond par envoi dans le catalogue et l’espace de transfert. Les pages statiques présentent la grille publique. Les offres payantes ignorent cette variable.
 
 Dans **Settings → CORS Policy** du bucket de transfert, ajouter l’objet ci-dessous à la liste existante. Pour une liste vide, coller le tableau complet. En production, autoriser l’origine HTTPS du frontend. Pour les avatars, autoriser la même origine sur leur bucket, avec `PUT` et `Content-Type`. [Configuration CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/)
 
@@ -171,6 +171,28 @@ bunx --bun convex run --prod billing:syncProducts
 # Vérifier les tarifs enregistrés
 bunx --bun convex run --prod billing:getCatalog
 ```
+
+## Administration des transferts
+
+La page `/admin` demande une connexion. Pour ouvrir l’accès, se connecter avec le compte voulu, ouvrir `/admin` et copier son identifiant sur l’écran « Accès réservé ». Sur le déploiement Convex correspondant, dans **Settings → Environment Variables**, définir `FUGACE_ADMIN_USER_IDS` avec cet identifiant Better Auth. Séparer plusieurs identifiants par des virgules. Recharger la page. Le lien **Administration** apparaît dans le menu du compte. Sans cette variable, personne ne peut lire les dépenses ou modifier les protections depuis l’application. La retirer révoque l’accès sans désactiver les limites.
+
+Les réglages sont propres à chaque déploiement. Ils persistent dans Convex. Au premier déploiement, la purge planifiée toutes les cinq minutes reprend les transferts existants par lots. Les nouveaux envois attendent la fin de ce comptage si des données existent déjà. Les anciens envois du jour sont inclus dans le total, sans reconstituer leur offre ni toutes les opérations passées.
+
+| Réglage initial | Effet sur les nouveaux transferts |
+| --- | --- |
+| 1 000 Go de stockage simultané | Toutes offres confondues. Le volume annoncé est réservé dès la création, jusqu’à confirmation de suppression, même après annulation. |
+| 3 000 envois par jour | Tous les brouillons créés entre deux minuits UTC. Reprendre le même brouillon ne consomme rien de plus. Les quotas personnels restent sur 24 heures glissantes. |
+| Seuil gratuit de 80 % | Suspend le gratuit à 800 Go réservés ou 2 400 envois. Le nombre d’envois est arrondi à l’entier supérieur. Une baisse du stockage ou le changement de jour peut rouvrir le gratuit. |
+| Budget de 25 € par mois | Suspend le gratuit si le cumul estimé des dépenses variables atteint le seuil. Remise à zéro le premier jour du mois UTC. Plus et Pro restent soumis aux deux plafonds globaux. |
+| Suspension manuelle, désactivée | Bloque les nouveaux envois pour toutes les offres jusqu’à la levée de la suspension. Les brouillons déjà réservés et les téléchargements restent disponibles. |
+
+Le tableau affiche le détail par fournisseur et un historique quotidien du mois. Les [hypothèses de coûts](docs/rentabilite.md) reposent sur les réservations, les pics journaliers de volume réservé et les autorisations de téléchargement. Les envois interrompus peuvent être surévalués. Les reprises, refus, ouvertures répétées et usages externes peuvent coûter davantage. Les franchises sont supposées disponibles pour Fugace. Le modèle provisionne 1 seconde CPU par ZIP et 100 ms par action Convex. Les abonnements fixes sont exclus. Les cycles réels des fournisseurs peuvent différer du mois UTC.
+
+### Synchronisation des fournisseurs
+
+Les [instructions de connexion](docs/synchronisation.md) détaillent les accès, les périodes et le calcul du budget. Les relevés sont collectés côté serveur chaque heure et à la demande dans **Administration → Synchroniser**. Les clés restent dans les variables du déploiement Convex. Le tableau distingue le stockage R2 finalisé, les relevés des fournisseurs et les estimations locales.
+
+**Le budget ne plafonne pas la facture.** Conserver les alertes Cloudflare et surveiller les factures Convex. Le tableau ne modifie aucun paramètre de facturation chez les fournisseurs.
 
 ## Déployer en production
 

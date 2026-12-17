@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { useTransferUpload } from "@/hooks/use-transfer-upload";
 import { formatFileSize } from "@/lib/transfer-format";
+import { UploadCardContent, UploadCardHeading } from "./upload-card-layout";
 import { FileDropzone } from "./file-dropzone";
 import { SendSignIn } from "./send-sign-in";
 import { TransferStatusCard } from "./transfer-status-card";
@@ -88,6 +89,13 @@ export function SendTransferPanel({
       </p>
       {view !== "select" ? (
         <TransferStatusCard upload={upload} />
+      ) : billing?.uploadsPaused ? (
+        <UploadCardContent role="status" className="flex items-center justify-center">
+          <UploadCardHeading
+            title="Envois temporairement suspendus"
+            description="Les liens existants restent accessibles. Réessayez votre envoi plus tard."
+          />
+        </UploadCardContent>
       ) : (
         <FileDropzone
           limits={limits}

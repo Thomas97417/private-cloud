@@ -11,9 +11,7 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({
         to: "/sign-in",
         search: {
-          next: matches.some((match) => match.routeId === "/_authenticated/settings")
-            ? "settings"
-            : "transfert",
+          next: matches.some((match) => match.routeId === "/_authenticated/admin") ? "admin" : "settings",
         },
       });
     }

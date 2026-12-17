@@ -128,7 +128,7 @@ export const download = action({
     if (!url) return null;
     if (startsDownload) {
       const claimed = await ctx.runMutation(internal.transferState.claimDownload, {
-        transferId: transfer._id,
+        transferId: transfer._id, archive,
       });
       if (claimed === null) return null;
       if (!claimed) return { exhausted: true };

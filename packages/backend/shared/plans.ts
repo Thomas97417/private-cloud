@@ -10,9 +10,9 @@ export const transferPlans = {
     name: "Gratuit",
     limits: {
       maxBytes: 500_000_000,
-      maxFiles: 5,
-      dailyBytes: 1_000_000_000,
-      dailyTransfers: 5,
+      maxFiles: 3,
+      dailyBytes: 500_000_000,
+      dailyTransfers: 3,
     },
   },
   plus: {

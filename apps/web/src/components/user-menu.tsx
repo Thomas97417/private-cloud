@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDownUp, ChevronDown, LogOut, Settings2, UserRound } from "lucide-react";
+import { ArrowDownUp, ChevronDown, LogOut, Settings2, ShieldCheck, UserRound } from "lucide-react";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
@@ -78,6 +78,11 @@ export default function UserMenu() {
         <DropdownMenuItem render={<TransferLink />}>
           <ArrowDownUp aria-hidden="true" /> Transfert
         </DropdownMenuItem>
+        {user?.isAdmin && (
+          <DropdownMenuItem render={<Link to="/admin" />}>
+            <ShieldCheck aria-hidden="true" /> Administration
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem render={<Link to="/settings" />}>
           <Settings2 aria-hidden="true" /> Paramètres
         </DropdownMenuItem>

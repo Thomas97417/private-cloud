@@ -1,6 +1,7 @@
 const destinations = {
   transfert: "/transfert",
   upload: "/transfert",
+  admin: "/admin",
   settings: "/settings",
   pricing: "/pricing",
   "pricing-yearly": "/pricing?interval=year",

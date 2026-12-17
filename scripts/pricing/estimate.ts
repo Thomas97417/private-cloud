@@ -33,7 +33,7 @@ for (const plan of ["free", ...paidPlans] as const) {
 }
 
 const free = { users: 1_000, activity: usage(transferPlans.free.limits, "regular") };
-const oldFree = { maxBytes: 1e9, maxFiles: 10, dailyBytes: 5e9, dailyTransfers: 50 };
+const oldFree = { maxBytes: 500_000_000, maxFiles: 5, dailyBytes: 1e9, dailyTransfers: 5 };
 console.log("Coût de l’ancien gratuit à tous les plafonds, une lecture", euro.format(infrastructure(usage(oldFree, "full")).cost));
 
 console.log("Abonnés nécessaires pour couvrir 1 000 gratuits et les frais fixes, usage régulier pour tous.");

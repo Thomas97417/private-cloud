@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 
+import { internal } from "./_generated/api";
+import { release } from "./guard/admission";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { PURGE_INTERVAL_MS, TRANSFER_QUOTA_WINDOW_MS } from "./transfers/rules";
 
@@ -35,6 +37,7 @@ export const recordPurge = internalMutation({
       await ctx.db.patch(transferId, { purgeAt: recheckAt });
       return;
     }
+    await release(ctx, transfer.reservedBytes);
     await ctx.db.delete(transferId);
   },
 });
@@ -47,5 +50,6 @@ export const purgeQuota = internalMutation({
       .withIndex("by_creation_time", (q) => q.lte("_creationTime", cutoff))
       .take(250);
     await Promise.all(old.map(({ _id }) => ctx.db.delete(_id)));
+    if (old.length === 250) await ctx.scheduler.runAfter(0, internal.transferCleanupDb.purgeQuota, {});
   },
 });

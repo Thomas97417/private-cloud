@@ -6,6 +6,7 @@ import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
 import { authComponent } from "./auth";
+import { updateDay } from "./guard/usage";
 import { MAX_UPLOAD_URL_SECONDS } from "./transfers/rules";
 
 async function ownedTransfer(ctx: QueryCtx, transferId: Id<"transfers">): Promise<Doc<"transfers">> {
@@ -26,14 +27,19 @@ function shareable(transfer: Doc<"transfers"> | null) {
 }
 
 export const claimDownload = internalMutation({
-  args: { transferId: v.id("transfers") },
-  handler: async (ctx, { transferId }) => {
+  args: { transferId: v.id("transfers"), archive: v.optional(v.boolean()) },
+  handler: async (ctx, { transferId, archive }) => {
     // Recheck after signing. Concurrent claims contend on this same document.
     const transfer = shareable(await ctx.db.get(transferId));
     if (!transfer) return null;
     const count = transfer.downloadCount ?? 0;
     if (!remainingDownloads(count)) return false;
     await ctx.db.patch(transferId, { downloadCount: count + 1 });
+    await updateDay(ctx, day => {
+      day.downloads++;
+      day.downloadFiles += archive ? transfer.files.length : 1;
+      if (archive) day.archives++;
+    });
     return true;
   },
 });

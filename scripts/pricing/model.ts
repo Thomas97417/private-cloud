@@ -1,3 +1,4 @@
+import { infrastructure, usdPerEuro, type Usage } from "../../packages/backend/shared/infrastructure";
 import type { TransferLimits } from "../../packages/backend/shared/plans";
 import {
   PARALLEL_UPLOAD_PARTS,
@@ -10,7 +11,7 @@ export const prices = {
   plus: { month: 5.9, year: 59 },
   pro: { month: 12.9, year: 129 },
 };
-export const usdPerEuro = 1.0704;
+export { infrastructure, usdPerEuro, type Usage };
 
 export function monthlyRevenue(priceTtc: number, months: 1 | 12) {
   const exTax = priceTtc / 1.2 / months;
@@ -52,22 +53,6 @@ export function usage(limits: TransferLimits, profile: Profile, downloads = 1, a
     calls: calls * 30,
     gbHours: (actionUnits * 30 * actionMs * 0.5) / 3_600_000,
   };
-}
-
-export type Usage = ReturnType<typeof usage>;
-
-// À l'unité, taux marginaux. Pour le parc, déduire les franchises une seule
-// fois, puis arrondir les unités R2 au Go et au million d'opérations.
-export function infrastructure(u: Usage, fleet = false) {
-  const over = (value: number, included: number) => fleet ? Math.max(0, value - included) : value;
-  const units = (value: number) => fleet ? Math.ceil(value) : value;
-  const storage = units(over(u.peakGB, 10)) * 0.0185;
-  const operations = units(over(u.writes / 1e6, 1)) * 4.5 + units(over(u.reads / 1e6, 10)) * 0.36;
-  const functions = over(u.calls / 1e6, 1) * 2.86 + over(u.gbHours, 20) * 0.429;
-  const io = over(u.calls * 10_000 / 1e9, 1) * 0.286 + over(u.calls * 2_000 / 1e9, 1) * 0.1716;
-  const r2 = (storage + operations) / usdPerEuro;
-  const convex = (functions + io) / usdPerEuro;
-  return { r2, convex, cost: r2 + convex };
 }
 
 export function fleetCost(groups: { users: number; activity: Usage }[], hasPayout: boolean) {

@@ -8,6 +8,7 @@ import { limitsForPlan, planOffers, productOffer } from "./billing/catalog";
 import { connectCustomer } from "./billing/customer";
 import { polar } from "./billing/polar";
 import { accountBilling } from "./billing/subscriptions";
+import { controls } from "./guard/admission";
 import { SITE_URL } from "./env";
 
 export const getCatalog = query({
@@ -38,7 +39,8 @@ export const getAccount = query({
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) return null;
     const billing = await accountBilling(ctx, user._id);
-    return { ...billing, limits: limitsForPlan(billing.plan) };
+    const { paused } = await controls(ctx);
+    return { ...billing, limits: limitsForPlan(billing.plan), uploadsPaused: paused };
   },
 });
 

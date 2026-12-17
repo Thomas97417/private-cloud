@@ -1,11 +1,11 @@
 import { ConvexError, v } from "convex/values";
 
-import { transferPlans } from "../shared/plans";
 import { remainingDownloads, TRANSFER_LIFETIME_MS } from "../shared/transfers";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { limitsForPlan } from "./billing/catalog";
+import { admit } from "./guard/admission";
 import { accountBilling } from "./billing/subscriptions";
 import {
   SHARE_HASH_PATTERN,
@@ -28,9 +28,8 @@ export const create = mutation({
       .query("transfers")
       .withIndex("by_share_hash", (q) => q.eq("shareHash", shareHash))
       .unique();
-    const limits = existing
-      ? transferPlans.pro.limits
-      : limitsForPlan((await accountBilling(ctx, user._id)).plan);
+    const plan = existing ? "pro" : (await accountBilling(ctx, user._id)).plan;
+    const limits = limitsForPlan(plan);
     const { manifest, bytes } = validateManifest(files, limits);
     if (existing) {
       const matches = existing.files.length === manifest.length &&
@@ -52,12 +51,14 @@ export const create = mutation({
       .take(limits.dailyTransfers);
     checkDailyQuota(reservations, bytes, limits);
 
-    await ctx.db.insert("transferReservations", { ownerId: user._id, bytes });
+    await admit(ctx, plan, manifest, bytes);
+    await ctx.db.insert("transferReservations", { ownerId: user._id, bytes, counted: true });
     const expiresAt = now + TRANSFER_LIFETIME_MS;
     return ctx.db.insert("transfers", {
       ownerId: user._id,
       shareHash,
       files: manifest,
+      reservedBytes: bytes,
       state: "draft",
       expiresAt,
       purgeAt: expiresAt,
