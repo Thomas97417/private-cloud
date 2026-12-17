@@ -2,9 +2,11 @@ import { createFileRoute, Outlet, useChildMatches } from "@tanstack/react-router
 
 import { Brand } from "@/components/brand";
 import { AuthRibbon } from "@/components/auth/auth-ribbon";
+import { privatePageHeaders } from "@/lib/seo/robots";
 import "@/components/auth/auth-screen.css";
 
 export const Route = createFileRoute("/_auth")({
+  headers: privatePageHeaders,
   component: AuthLayout,
 });
 

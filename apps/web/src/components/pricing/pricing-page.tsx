@@ -5,14 +5,16 @@ import {
   type BillingInterval,
   type PaidPlan,
 } from "@private-cloud/backend/shared/plans";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useAction, useConvexAuth, useQuery } from "convex/react";
+import { useAction, useConvexAuth, useQuery as useConvexQuery } from "convex/react";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 
 import { TransferLink } from "@/components/transfers/transfer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { notify } from "@/lib/notify";
+import { catalogQuery } from "@/lib/pricing-catalog";
 import { transferError } from "@/lib/transfer-format";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +37,8 @@ export function PricingPage({
   onIntervalChange: (interval: BillingInterval) => void;
 }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const catalog = useQuery(api.billing.getCatalog);
-  const account = useQuery(
+  const { data: catalog, isPending: catalogLoading } = useQuery(catalogQuery);
+  const account = useConvexQuery(
     api.billing.getAccount,
     isAuthenticated ? {} : "skip",
   );
@@ -82,10 +84,13 @@ export function PricingPage({
   return (
     <main
       id="pricing-hero"
-      aria-label="Tarifs"
+      aria-labelledby="pricing-title"
       className="pricing-surface flex min-h-svh flex-1 items-center pt-(--site-header-height) text-hero-foreground"
     >
       <div className="site-container py-10 sm:py-12">
+        <h1 id="pricing-title" className="sr-only">
+          Tarifs et limites de transfert de fichiers
+        </h1>
         <BillingNotice
           account={account}
           checkoutReturned={checkoutReturned}
@@ -115,11 +120,11 @@ export function PricingPage({
           </PlanCard>
           {paidPlans.map((plan) => {
             const offer = paidOffers?.find((entry) => entry.plan === plan);
-            const priceAmount = !offer
+            const priceAmount = catalogLoading
               ? undefined
               : interval === "year"
-                ? (offer.yearlyPriceAmount ?? null)
-                : offer.priceAmount;
+                ? (offer?.yearlyPriceAmount ?? null)
+                : (offer?.priceAmount ?? null);
             const current =
               account?.plan === plan &&
               (account.interval ?? "month") === interval;
