@@ -1,71 +1,73 @@
 import { api } from "@private-cloud/backend/convex/_generated/api";
-import { isShareToken } from "@private-cloud/backend/shared/transfers";
 import { env } from "@private-cloud/env/web";
 import { makeZip, predictLength } from "client-zip";
 import { ConvexHttpClient } from "convex/browser";
+import { ConvexError } from "convex/values";
 
-import { privatePageHeaders } from "./seo/robots";
 import { archiveManifest } from "./transfer-archive-names";
+import {
+  authorizeFile, downloadError, openObject, privateHeaders, readDownloadRequest,
+} from "./transfer-download-server";
 
 declare const FixedLengthStream: new (
   length: number,
 ) => TransformStream<Uint8Array, Uint8Array>;
 
-const privateHeaders = {
-  ...privatePageHeaders(),
-  "X-Content-Type-Options": "nosniff",
-};
-
-export async function downloadTransferArchive(request: Request) {
+export async function downloadTransfer(request: Request, kind: "file" | "archive") {
   const storage = new AbortController();
   const signal = AbortSignal.any([request.signal, storage.signal]);
+  let release: (() => Promise<unknown>) | undefined;
 
   try {
-    const token = await readToken(request);
-    if (!token) return archiveError("unavailable");
-
+    const input = await readDownloadRequest(request, kind);
+    if (!input) return downloadError("unavailable");
     const convex = new ConvexHttpClient(env.VITE_CONVEX_URL, { logger: false });
-    const transfer = await convex.action(api.transferDownloads.open, { token });
-    if (!transfer?.files.length) return archiveError("unavailable");
+    const first = await authorizeFile(convex, input);
+    if (!first) return downloadError("unavailable");
 
-    const metadata = archiveManifest(transfer.files);
-    const openFile = async (fileIndex: number) => {
-      const url = await convex.action(api.transferDownloads.download, {
-        token,
-        fileIndex,
+    const { archiveId, fileIndex, token } = input;
+    if (!archiveId) {
+      const file = first.files[fileIndex];
+      const object = await openObject(first.url, file.size, signal);
+      const disposition = object.headers.get("Content-Disposition");
+      // Never forward the signed storage URL or untrusted content type to the browser.
+      return new Response(object.body, {
+        headers: {
+          ...privateHeaders,
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(file.size),
+          "Content-Disposition": disposition?.startsWith("attachment;") ? disposition : "attachment",
+        },
       });
-      if (!url) return null;
-      const file = metadata[fileIndex];
-      const response = await fetch(url, { signal, redirect: "manual" });
-      const length = response.headers.get("Content-Length");
-      if (
-        response.status !== 200 ||
-        (!response.body && file.size !== 0) ||
-        (length !== null && Number(length) !== file.size)
-      ) {
-        throw new Error("Cannot read transfer object.");
-      }
-      return { ...file, input: response.body ?? new Uint8Array(0) };
-    };
-
-    const first = await openFile(0);
-    if (!first) return archiveError("unavailable");
-
-    // Sign and read each object on demand to avoid idle storage connections.
-    async function* inputs(firstFile: NonNullable<typeof first>) {
-      yield firstFile;
-      for (let index = 1; index < metadata.length; index += 1) {
-        const file = await openFile(index);
-        if (!file) throw new Error("Transfer no longer available.");
-        yield file;
-      }
     }
 
-    // Let Workers advertise the length so browsers can display download progress.
+    const { transferId, files } = first;
+    const releaseSlot = () => convex.mutation(api.transferReads.releaseArchive, { transferId, archiveId })
+      .catch(() => undefined);
+    release = releaseSlot;
+    const metadata = archiveManifest(files);
+    const object = await openObject(first.url, metadata[0].size, signal);
+    // Recheck access for each object so revocation also stops the rest of the ZIP.
+    async function* inputs() {
+      yield { ...metadata[0], input: object.body ?? new Uint8Array(0) };
+      for (let index = 1; index < metadata.length; index += 1) {
+        signal.throwIfAborted();
+        const next = await authorizeFile(convex, { token, archiveId, fileIndex: index });
+        if (next?.transferId !== transferId) throw new Error("Transfer no longer available.");
+        const part = await openObject(next.url, metadata[index].size, signal);
+        yield { ...metadata[index], input: part.body ?? new Uint8Array(0) };
+      }
+      // Wait before emitting the ZIP footer. Workers may stop work once the response closes.
+      await releaseSlot();
+    }
+
     const archive = new FixedLengthStream(Number(predictLength(metadata)));
-    void makeZip(inputs(first))
+    void makeZip(inputs())
       .pipeTo(archive.writable, { signal })
-      .catch(() => storage.abort());
+      .catch(async () => {
+        storage.abort();
+        await releaseSlot();
+      });
     return new Response(archive.readable, {
       headers: {
         ...privateHeaders,
@@ -73,53 +75,10 @@ export async function downloadTransferArchive(request: Request) {
         "Content-Disposition": 'attachment; filename="fugace.zip"',
       },
     });
-  } catch {
+  } catch (error) {
     storage.abort();
-    return archiveError("failed");
+    await release?.();
+    const limited = error instanceof ConvexError && error.data === "TRANSFER_READ_LIMIT";
+    return downloadError(limited ? "limited" : "failed");
   }
-}
-
-async function readToken(request: Request) {
-  const contentType = request.headers.get("Content-Type")?.split(";", 1)[0];
-  if (contentType !== "application/x-www-form-urlencoded" || !request.body) {
-    return null;
-  }
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder();
-  let form = "";
-  let received = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      received += value.byteLength;
-      if (received > 256) {
-        void reader.cancel().catch(() => undefined);
-        return null;
-      }
-      form += decoder.decode(value, { stream: true });
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const token = new URLSearchParams(form + decoder.decode()).get("token");
-  return token && isShareToken(token) ? token : null;
-}
-
-function archiveError(kind: "unavailable" | "failed") {
-  const unavailable = kind === "unavailable";
-  const message = unavailable
-    ? "Le lien est invalide, a expiré ou a été révoqué."
-    : "L’archive est momentanément indisponible. Réessayez.";
-  return new Response(
-    `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Téléchargement du lot</title><p data-archive-error="${kind}">${message}</p></html>`,
-    {
-      status: unavailable ? 404 : 502,
-      headers: {
-        ...privateHeaders,
-        "Content-Type": "text/html; charset=utf-8",
-        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
-      },
-    },
-  );
 }

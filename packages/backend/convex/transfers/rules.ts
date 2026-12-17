@@ -5,7 +5,7 @@ import type { TransferFile } from "../../shared/transfers";
 
 export const TRANSFER_QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const MAX_UPLOAD_URL_SECONDS = 15 * 60;
-export const MAX_DOWNLOAD_URL_SECONDS = 5 * 60;
+export const MAX_DOWNLOAD_URL_SECONDS = 30;
 export const PURGE_INTERVAL_MS = 5 * 60 * 1000;
 export const SHARE_HASH_PATTERN = /^[0-9a-f]{64}$/;
 

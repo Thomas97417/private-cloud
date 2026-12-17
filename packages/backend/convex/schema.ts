@@ -4,6 +4,10 @@ import { v } from "convex/values";
 import { transferFileValidator } from "./transfers/rules";
 
 export default defineSchema({
+  passwordRecovery: defineTable({
+    userId: v.string(),
+    verificationId: v.string(),
+  }).index("by_user", ["userId"]),
   transfers: defineTable({
     ownerId: v.string(),
     shareHash: v.string(),
@@ -16,6 +20,7 @@ export default defineSchema({
     expiresAt: v.number(),
     purgeAt: v.number(),
     lastPutExpiresAt: v.optional(v.number()),
+    archives: v.optional(v.array(v.object({ id: v.string(), until: v.number() }))),
   })
     .index("by_share_hash", ["shareHash"])
     .index("by_code_hash", ["codeHash"])

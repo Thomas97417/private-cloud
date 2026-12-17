@@ -1,13 +1,12 @@
-import { api } from "@private-cloud/backend/convex/_generated/api";
 import type { SharedTransfer } from "@private-cloud/backend/shared/transfers";
-import { useAction } from "convex/react";
-import { Clock3, Download, Files, Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Archive, Clock3, Download, Files } from "lucide-react";
+import { useState } from "react";
 
 import { AttachmentAction } from "@/components/ui/attachment";
 import { CardContent, CardTitle } from "@/components/ui/card";
-import { formatExpiry, formatFileSize, transferError } from "@/lib/transfer-format";
-import { ArchiveDownload } from "./archive-download";
+import { formatExpiry, formatFileSize } from "@/lib/transfer-format";
+import { Button } from "@/components/ui/button";
+import { DownloadForm } from "./download-form";
 import { TransferAttachment } from "./transfer-attachment";
 
 interface ReceivedAttachmentsProps {
@@ -21,31 +20,12 @@ export function ReceivedAttachments({
   token,
   onUnavailable,
 }: ReceivedAttachmentsProps) {
-  const download = useAction(api.transferDownloads.download);
-  const downloadFrame = useRef<HTMLIFrameElement>(null);
-  const [downloading, setDownloading] = useState<number>();
   const [error, setError] = useState("");
   const { files, expiresAt } = transfer;
   const multiple = files.length > 1;
   const totalSize = files.reduce((total, file) => total + file.size, 0);
 
-  async function getFile(fileIndex: number) {
-    setDownloading(fileIndex);
-    setError("");
-    try {
-      const url = await download({ token, fileIndex });
-      if (window.location.hash !== `#${token}`) return;
-      if (!url) return onUnavailable();
-      // Navigating the top-level page can interrupt an upload in the other tab.
-      if (downloadFrame.current) downloadFrame.current.src = url;
-    } catch (failure) {
-      setError(
-        transferError(failure, "Impossible de télécharger le fichier. Réessayez."),
-      );
-    } finally {
-      setDownloading(undefined);
-    }
-  }
+  const downloadProps = { token, onUnavailable, onError: setError };
 
   return (
     <>
@@ -73,21 +53,20 @@ export function ReceivedAttachments({
           </div>
         </div>
         {multiple && (
-          <ArchiveDownload
-            token={token}
-            onUnavailable={onUnavailable}
-            onError={setError}
-          />
+          <DownloadForm {...downloadProps}>
+            <Button type="submit" size="lg" className="w-full justify-between rounded-xl sm:w-auto">
+              <span className="flex items-center gap-2">
+                <Archive aria-hidden="true" />
+                Tout télécharger
+              </span>
+              <span className="rounded-md bg-primary-foreground/10 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide">
+                ZIP
+              </span>
+            </Button>
+          </DownloadForm>
         )}
       </header>
       <CardContent className="space-y-3 py-4">
-        <iframe
-          ref={downloadFrame}
-          title="Téléchargement du fichier"
-          sandbox="allow-downloads"
-          referrerPolicy="no-referrer"
-          hidden
-        />
         {error && (
           <p
             role="alert"
@@ -102,25 +81,20 @@ export function ReceivedAttachments({
               <TransferAttachment
                 name={file.name}
                 description={formatFileSize(file.size)}
-                state={downloading === index ? "processing" : "done"}
                 wrapName
                 action={
-                  <AttachmentAction
-                    type="button"
-                    size="default"
-                    variant={multiple ? "outline" : "default"}
-                    className="size-10 rounded-lg px-0 sm:w-auto sm:px-3.5"
-                    disabled={downloading !== undefined}
-                    aria-label={`Télécharger ${file.name}`}
-                    onClick={() => void getFile(index)}
-                  >
-                    {downloading === index ? (
-                      <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
-                    ) : (
+                  <DownloadForm {...downloadProps} fileIndex={index}>
+                    <AttachmentAction
+                      type="submit"
+                      size="default"
+                      variant={multiple ? "outline" : "default"}
+                      className="size-10 rounded-lg px-0 sm:w-auto sm:px-3.5"
+                      aria-label={`Télécharger ${file.name}`}
+                    >
                       <Download aria-hidden="true" />
-                    )}
-                    <span className="hidden sm:inline">Télécharger</span>
-                  </AttachmentAction>
+                      <span className="hidden sm:inline">Télécharger</span>
+                    </AttachmentAction>
+                  </DownloadForm>
                 }
               />
             </li>

@@ -3,16 +3,18 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
+import { downloadProof } from "../shared/download-proof";
 import { normalizeShareCode } from "../shared/share-code";
 import {
   LEGACY_SHARE_TOKEN_PATTERN,
   SIGNED_SHARE_TOKEN_PATTERN,
   type SharedTransfer,
 } from "../shared/transfers";
-import { internal } from "./_generated/api";
-import { action, type ActionCtx } from "./_generated/server";
+import { api, internal } from "./_generated/api";
+import { action } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { MAX_DOWNLOAD_URL_SECONDS, secondsUntil } from "./transfers/rules";
 import { shareCode, shareCodeHash } from "./transfers/shareCodes";
 import { storageError, transferObjectKey, transferStorage } from "./transfers/storage";
@@ -26,15 +28,15 @@ function shareSignature(transferId: string) {
     .digest();
 }
 
-async function sharedTransfer(ctx: ActionCtx, token: string) {
+function selectorFor(token: string) {
   const code = normalizeShareCode(token);
   if (code) {
-    return ctx.runMutation(internal.transferState.findByCode, { codeHash: shareCodeHash(code) });
+    return { codeHash: shareCodeHash(code) };
   }
 
   if (LEGACY_SHARE_TOKEN_PATTERN.test(token)) {
     const shareHash = createHash("sha256").update(token).digest("hex");
-    return ctx.runQuery(internal.transferState.findShared, { shareHash });
+    return { shareHash };
   }
 
   const match = SIGNED_SHARE_TOKEN_PATTERN.exec(token);
@@ -44,7 +46,7 @@ async function sharedTransfer(ctx: ActionCtx, token: string) {
   if (!expected || !timingSafeEqual(expected, Buffer.from(signature, "hex"))) {
     return null;
   }
-  return ctx.runQuery(internal.transferState.findSharedById, { transferId });
+  return { transferId };
 }
 
 export const share = action({
@@ -62,11 +64,13 @@ export const share = action({
 export const open = action({
   args: { token: v.string() },
   handler: async (ctx, { token }): Promise<SharedTransfer | null> => {
-    const transfer = await sharedTransfer(ctx, token);
+    const selector = selectorFor(token);
+    if (!selector) return null;
+    const transfer = await ctx.runMutation(internal.transferReads.authorize, { selector });
     const serverTime = Date.now();
     if (!transfer || transfer.expiresAt <= serverTime) return null;
     return {
-      files: transfer.files.map(({ name, size }) => ({ name, size })),
+      files: transfer.files,
       expiresAt: transfer.expiresAt,
       serverTime,
     };
@@ -74,10 +78,23 @@ export const open = action({
 });
 
 export const download = action({
-  args: { token: v.string(), fileIndex: v.number() },
-  handler: async (ctx, { token, fileIndex }): Promise<string | null> => {
-    const transfer = await sharedTransfer(ctx, token);
-    if (!transfer || !Number.isInteger(fileIndex) || !transfer.files[fileIndex]) return null;
+  args: {
+    token: v.string(), fileIndex: v.number(), archiveId: v.optional(v.string()),
+    issuedAt: v.number(), proof: v.string(),
+  },
+  handler: async (ctx, request): Promise<{
+    url: string; transferId: Id<"transfers">; files: SharedTransfer["files"];
+  } | null> => {
+    const { token, fileIndex, archiveId, issuedAt, proof } = request;
+    if (!Number.isSafeInteger(issuedAt) || Math.abs(Date.now() - issuedAt) > 30_000 ||
+      !/^[a-f0-9]{64}$/.test(proof) ||
+      !timingSafeEqual(Buffer.from(proof), Buffer.from(downloadProof(process.env.TRANSFER_DOWNLOAD_SECRET, request)))) {
+      throw new ConvexError("Téléchargement non autorisé.");
+    }
+    const selector = selectorFor(token);
+    if (!selector) return null;
+    const transfer = await ctx.runMutation(internal.transferReads.authorize, { selector, fileIndex, archiveId });
+    if (!transfer) return null;
 
     const signingDate = new Date();
     const expiresIn = secondsUntil(transfer.expiresAt, MAX_DOWNLOAD_URL_SECONDS, signingDate.getTime());
@@ -85,11 +102,15 @@ export const download = action({
 
     try {
       const { client, bucket } = transferStorage();
-      return await getSignedUrl(client, new GetObjectCommand({
+      const url = await getSignedUrl(client, new GetObjectCommand({
         Bucket: bucket,
-        Key: transferObjectKey(transfer._id, fileIndex),
+        Key: transferObjectKey(transfer.transferId, fileIndex),
       }), { signingDate, expiresIn });
+      return { url, transferId: transfer.transferId, files: transfer.files };
     } catch (error) {
+      if (archiveId) {
+        await ctx.runMutation(api.transferReads.releaseArchive, { transferId: transfer.transferId, archiveId });
+      }
       throw storageError(error, "Le téléchargement est momentanément indisponible.");
     }
   },

@@ -11,7 +11,7 @@ const currentOrigin = createIsomorphicFn()
 
 type PublicPageContext = {
   match: { fullPath: PublicPath };
-  matches: Pick<AnyRouteMatch, "globalNotFound" | "status">[];
+  matches: Pick<AnyRouteMatch, "_notFound" | "status">[];
 };
 
 export function publicPageHead({ match, matches }: PublicPageContext) {
@@ -19,7 +19,7 @@ export function publicPageHead({ match, matches }: PublicPageContext) {
   if (
     matches.some(
       (m) =>
-        m.globalNotFound || m.status === "notFound" || m.status === "error",
+        m._notFound || m.status === "notFound" || m.status === "error",
     )
   ) {
     return {};

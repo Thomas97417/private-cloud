@@ -1,4 +1,5 @@
 # Local configuration copied into Codex-managed worktrees.
 apps/web/.env
 apps/web/.env.local
+apps/web/.dev.vars
 packages/backend/.env.local

@@ -4,10 +4,10 @@ export const Route = createFileRoute("/api/transfers/archive")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { downloadTransferArchive } = await import(
+        const { downloadTransfer } = await import(
           "@/lib/transfer-archive-server"
         );
-        return downloadTransferArchive(request);
+        return downloadTransfer(request, "archive");
       },
     },
   },

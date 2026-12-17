@@ -32,10 +32,10 @@ export default function Header({
 }: {
   initiallyAuthenticated: boolean;
 }) {
-  const { pathname, loadedAt } = useRouterState({
-    select: ({ location, resolvedLocation, loadedAt }) => ({
+  const { pathname, navigationKey } = useRouterState({
+    select: ({ location, resolvedLocation }) => ({
       pathname: (resolvedLocation ?? location).pathname,
-      loadedAt,
+      navigationKey: (resolvedLocation ?? location).state.__TSR_key,
     }),
     structuralSharing: true,
   });
@@ -75,7 +75,7 @@ export default function Header({
       dimensions.disconnect();
       visibility?.disconnect();
     };
-  }, [heroId, loadedAt]);
+  }, [heroId, navigationKey]);
 
   return (
     <header

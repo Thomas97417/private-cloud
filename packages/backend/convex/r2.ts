@@ -1,39 +1,61 @@
-import { R2 } from "@convex-dev/r2";
-import { ConvexError } from "convex/values";
-import { components } from "./_generated/api";
-import type { DataModel } from "./_generated/dataModel";
-import { mutation, type QueryCtx } from "./_generated/server";
-import { authComponent } from "./auth";
+import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
+import { ConvexError, v } from "convex/values";
+import { components, internal } from "./_generated/api";
+import { internalMutation, query } from "./_generated/server";
+import { authComponent } from "./authComponent";
+import { deleteAvatar, ownsAvatar } from "./avatarStorage";
 
-export const r2 = new R2(components.r2);
+const limiter = new RateLimiter(components.rateLimiter, {
+  avatar: { kind: "token bucket", rate: 10, period: HOUR, capacity: 4 },
+});
 
-async function checkAvatarKey(ctx: QueryCtx, key: string) {
-  const user = await authComponent.safeGetAuthUser(ctx);
-  if (!user || !key.startsWith(`avatars/${user._id}/`)) {
-    throw new ConvexError("You cannot access this avatar.");
-  }
-}
-
-export const { syncMetadata, getMetadata } = r2.clientApi<DataModel>({
-  checkReadKey: async (ctx, _bucket, key) => {
-    await checkAvatarKey(ctx, key);
-  },
-  onUpload: async (ctx, _bucket, key) => {
-    await checkAvatarKey(ctx, key);
+export const getMetadata = query({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user || user.image !== key || !ownsAvatar(user._id, key)) return null;
+    const metadata = await ctx.runQuery(components.r2.lib.getMetadata, { key });
+    return metadata ? { url: metadata.url } : null;
   },
 });
 
-export const generateAvatarUploadUrl = mutation({
+export const reserveAvatar = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new Error("Not authenticated");
-    }
-    const prefix = `avatars/${user._id}/`;
-    if (user.image?.startsWith(prefix)) {
-      await r2.deleteObject(ctx, user.image);
-    }
-    return r2.generateUploadUrl(`${prefix}${crypto.randomUUID()}`);
+    const user = await authComponent.getAuthUser(ctx);
+    await limiter.limit(ctx, "avatar", { key: user._id, throws: true });
+    const key = `avatars/${user._id}/${crypto.randomUUID()}`;
+    // Recover from interrupted writes, including account deletion during upload.
+    await ctx.scheduler.runAfter(15 * 60_000, internal.r2.cleanupAvatar, {
+      userId: user._id, key,
+    });
+    return key;
+  },
+});
+
+export const publishAvatar = internalMutation({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const user = await authComponent.getAuthUser(ctx);
+    if (!ownsAvatar(user._id, key)) throw new ConvexError("Photo invalide.");
+    const updated = await ctx.runMutation(components.betterAuth.adapter.updateOne, {
+      input: {
+        model: "user",
+        where: [{ field: "_id", value: user._id }],
+        update: { image: key, updatedAt: Date.now() },
+      },
+    });
+    if (!updated) throw new ConvexError("Profil indisponible.");
+    if (user.image !== key) await deleteAvatar(ctx, user._id, user.image);
+  },
+});
+
+export const cleanupAvatar = internalMutation({
+  args: { userId: v.string(), key: v.string() },
+  handler: async (ctx, { userId, key }) => {
+    const user = await ctx.runQuery(components.betterAuth.adapter.findOne, {
+      model: "user", where: [{ field: "_id", value: userId }],
+    });
+    if (user?.image !== key) await deleteAvatar(ctx, userId, key);
   },
 });

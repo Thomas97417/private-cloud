@@ -1,0 +1,3 @@
+export const MAX_AVATAR_INPUT_BYTES = 5 * 1024 * 1024;
+export const AVATAR_SIDE = 384;
+export const AVATAR_RGBA_BYTES = AVATAR_SIDE * AVATAR_SIDE * 4;

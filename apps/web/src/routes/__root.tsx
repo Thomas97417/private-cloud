@@ -39,6 +39,11 @@ const overlayScrollbarRoutes = new Set([
 ]);
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
+  headers: () => ({
+    "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+  }),
   head: ({ match }) => ({
     meta: [
       {
@@ -53,7 +58,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: match.globalNotFound ? "Page introuvable — Fugace" : "Fugace",
+        title: match._notFound ? "Page introuvable — Fugace" : "Fugace",
       },
       { name: "robots", content: noIndex },
     ],

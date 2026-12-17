@@ -1,8 +1,6 @@
-import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError, v } from "convex/values";
 
 import { SINGLE_UPLOAD_LIMIT, TRANSFER_LIFETIME_MS } from "../shared/transfers";
-import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -105,42 +103,5 @@ export const reserveCode = internalMutation({
       return { index, expiresAt: transfer.expiresAt };
     }
     throw new ConvexError("Impossible de créer le code de transfert.");
-  },
-});
-
-const limiter = new RateLimiter(components.rateLimiter, {
-  invalidCode: { kind: "token bucket", rate: 10, period: MINUTE, capacity: 10 },
-});
-
-export const findByCode = internalMutation({
-  args: { codeHash: v.string() },
-  handler: async (ctx, { codeHash }) => {
-    // Anonymous requests share 256 buckets, assigned by a server-keyed hash.
-    // Only failed lookups consume capacity, including direct download attempts.
-    const bucket = { key: codeHash.slice(0, 2) };
-    const { ok } = await limiter.check(ctx, "invalidCode", bucket);
-    if (!ok) throw new ConvexError("Trop de tentatives. Réessayez dans quelques instants.");
-    const transfer = shareable(await byCodeHash(ctx, codeHash));
-    if (!transfer) await limiter.limit(ctx, "invalidCode", bucket);
-    return transfer;
-  },
-});
-
-export const findShared = internalQuery({
-  args: { shareHash: v.string() },
-  handler: async (ctx, { shareHash }) => {
-    const transfer = await ctx.db
-      .query("transfers")
-      .withIndex("by_share_hash", (q) => q.eq("shareHash", shareHash))
-      .unique();
-    return shareable(transfer);
-  },
-});
-
-export const findSharedById = internalQuery({
-  args: { transferId: v.string() },
-  handler: async (ctx, { transferId }) => {
-    const id = ctx.db.normalizeId("transfers", transferId);
-    return id ? shareable(await ctx.db.get(id)) : null;
   },
 });
