@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { downloadProof } from "@private-cloud/backend/shared/download-proof";
 
 import worker from "../dist/server/index.js";
@@ -54,6 +54,72 @@ function submit(route, fields = {}) {
     body: new URLSearchParams({ token, ...fields }),
   }));
 }
+
+async function prepare(route, fields = {}) {
+  const response = await submit(route + "?prepare=1", fields);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  const { ticket } = await response.json();
+  expect(ticket).toBeString();
+  expect(ticket).not.toContain(token);
+  expect(ticket).not.toContain("objects.invalid");
+  return ticket;
+}
+
+function retrieve(route, ticket, method = "GET") {
+  const url = new URL("https://fugace.link/api/transfers/" + route);
+  if (ticket) url.searchParams.set("ticket", ticket);
+  return worker.fetch(new Request(url, { method, headers: { Accept: "text/html" } }));
+}
+
+test("a mobile GET downloads the selected file without a POST body or an extra claim", async () => {
+  const ticket = await prepare("download", { fileIndex: "1" });
+  expect(requests).toHaveLength(0);
+  const response = await retrieve("download?fileIndex=0&preview=1", ticket);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-disposition")).toContain("attachment");
+  expect(await response.text()).toBe("two");
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({ token, fileIndex: 1, preview: false });
+  expect(requests[0].proof).toBe(downloadProof(secret, requests[0]));
+
+  exhausted = true;
+  const retry = await retrieve("download", ticket);
+  expect(retry.status).toBe(410);
+  expect(await retry.text()).toContain('data-archive-error="exhausted"');
+});
+
+test("a ZIP ticket is scoped to the archive and keeps per-entry authorization", async () => {
+  const ticket = await prepare("archive");
+  expect((await retrieve("download", ticket)).status).toBe(400);
+  expect(requests).toHaveLength(0);
+  const response = await retrieve("archive", ticket);
+  expect(response.headers.get("content-type")).toBe("application/zip");
+  expect(await response.text()).toContain("two.txt");
+  expect(requests.map(({ fileIndex }) => fileIndex)).toEqual([0, 1]);
+  expect(requests[0].archiveId).toBeTruthy();
+  expect(requests[1].archiveId).toBe(requests[0].archiveId);
+});
+
+test("bare URLs, expired or invalid tickets, previews and HEAD never claim a download", async () => {
+  const bare = await retrieve("download");
+  expect(bare.status).toBe(400);
+  expect(await bare.text()).toContain("Rouvrez le lien de partage");
+  const ticket = await prepare("download", { fileIndex: "0" });
+  expect((await retrieve("download", ticket, "HEAD")).status).toBe(400);
+  expect((await retrieve("archive", ticket)).status).toBe(400);
+  expect((await retrieve("download", "bad" + ticket)).status).toBe(400);
+  expect((await submit("download?prepare=1", { fileIndex: "0", preview: "1" })).status).toBe(404);
+  try {
+    setSystemTime(Date.now() + 31_000);
+    expect((await retrieve("download", ticket)).status).toBe(400);
+  } finally {
+    setSystemTime();
+  }
+  delete process.env.TRANSFER_DOWNLOAD_SECRET;
+  expect((await submit("download?prepare=1", { fileIndex: "0" })).status).toBe(502);
+  expect(requests).toHaveLength(0);
+});
 
 test("single files stream privately without exposing the R2 URL", async () => {
   const response = await submit("download", { fileIndex: "1", archive: "true" });

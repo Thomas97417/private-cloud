@@ -59,7 +59,7 @@ export function ReceivedAttachments({
         {multiple && (
           <Button
             type="submit"
-            formAction="/api/transfers/archive"
+            name="archive"
             disabled={exhausted}
             size="lg"
             className="w-full justify-between rounded-xl sm:w-auto"

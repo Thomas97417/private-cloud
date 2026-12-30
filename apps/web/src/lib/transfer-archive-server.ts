@@ -23,7 +23,7 @@ export async function downloadTransfer(request: Request, kind: "file" | "archive
 
   try {
     const input = await readDownloadRequest(request, kind);
-    if (!input) return downloadError("unavailable");
+    if (input instanceof Response) return input;
     const convex = new ConvexHttpClient(env.VITE_CONVEX_URL, { logger: false });
     if (input.preview) {
       const { getToken } = await import("./auth-server");

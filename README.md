@@ -119,6 +119,8 @@ Générer une valeur dédiée avec `openssl rand -base64 32`, différente pour c
 
 Le Worker signe chaque demande de fichier à destination de Convex. En cas de secret absent, trop court (moins de 32 caractères) ou différent, les téléchargements et les aperçus échouent sans exposer de lien de lecture R2 au navigateur.
 
+Au clic sur « Télécharger » ou « Tout télécharger », le navigateur envoie le code du transfert en POST au Worker. Celui-ci utilise `TRANSFER_DOWNLOAD_SECRET` pour générer un ticket chiffré valable 30 secondes, limité au fichier choisi ou au ZIP. Le navigateur lance ensuite le téléchargement en GET avec ce ticket. Convex vérifie l’accès et décompte le téléchargement à cette étape. Un téléchargement déjà lancé peut durer plus de 30 secondes. Les URL contenant un ticket restent privées et ne doivent pas apparaître dans les journaux.
+
 Pour toutes les offres, le lien, le code, le QR code et les anciens liens d’un même transfert partagent un compteur. Chaque fichier individuel ou ZIP complet consomme une place dès l’autorisation, même si le téléchargement est interrompu. Les entrées suivantes du ZIP restent soumises à l’expiration et à la révocation. Ouvrir le lien et afficher les aperçus privés de l’expéditeur ne consomme rien. Les transferts antérieurs à la mise à jour démarrent à zéro et les anciennes URL R2 déjà signées expirent sous cinq minutes.
 
 ### 5. Démarrer et vérifier un transfert

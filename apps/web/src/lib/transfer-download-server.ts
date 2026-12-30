@@ -4,6 +4,7 @@ import { isShareToken } from "@private-cloud/backend/shared/transfers";
 import type { ConvexHttpClient } from "convex/browser";
 
 import { privatePageHeaders } from "./seo/robots";
+import { issueDownloadTicket, openDownloadTicket, type DownloadKind } from "./transfer-download-ticket";
 
 export const privateHeaders = {
   ...privatePageHeaders(),
@@ -13,7 +14,23 @@ export const privateHeaders = {
   "Cross-Origin-Resource-Policy": "same-origin",
 };
 
-export async function readDownloadRequest(request: Request, kind: "file" | "archive") {
+export async function readDownloadRequest(request: Request, kind: DownloadKind) {
+  // Start also dispatches HEAD to GET handlers. Never claim a download for it.
+  if (request.method !== "GET" && request.method !== "POST") return downloadError("restart");
+  const params = new URL(request.url).searchParams;
+  const input = request.method === "GET"
+    ? await openDownloadTicket(kind, params.get("ticket"))
+    : await readDownloadForm(request, kind);
+  if (!input) return downloadError(request.method === "GET" ? "restart" : "unavailable");
+  if (request.method === "POST" && params.get("prepare") === "1") {
+    if (input.preview) return downloadError("unavailable");
+    const ticket = await issueDownloadTicket(kind, input);
+    return Response.json({ ticket }, { headers: privateHeaders });
+  }
+  return { ...input, archiveId: kind === "archive" ? crypto.randomUUID() : undefined };
+}
+
+async function readDownloadForm(request: Request, kind: DownloadKind) {
   const contentType = request.headers.get("Content-Type")?.split(";", 1)[0];
   if (contentType !== "application/x-www-form-urlencoded" || !request.body) return null;
   const reader = request.body.getReader();
@@ -37,10 +54,10 @@ export async function readDownloadRequest(request: Request, kind: "file" | "arch
   const fields = new URLSearchParams(form + decoder.decode());
   const token = fields.get("token");
   if (!token || !isShareToken(token)) return null;
-  if (kind === "archive") return { token, fileIndex: 0, archiveId: crypto.randomUUID() };
+  if (kind === "archive") return { token, fileIndex: 0, preview: false };
   const index = fields.get("fileIndex");
   if (index === null || !/^(0|[1-9][0-9]?)$/.test(index)) return null;
-  return { token, fileIndex: Number(index), archiveId: undefined, preview: fields.get("preview") === "1" };
+  return { token, fileIndex: Number(index), preview: fields.get("preview") === "1" };
 }
 
 export function authorizeFile(
@@ -63,9 +80,10 @@ export async function openObject(url: string, size: number, signal: AbortSignal)
   return response;
 }
 
-export function downloadError(kind: "unavailable" | "failed" | "limited" | "exhausted") {
-  const status = { unavailable: 404, failed: 502, limited: 429, exhausted: 410 }[kind];
+export function downloadError(kind: "unavailable" | "failed" | "limited" | "exhausted" | "restart") {
+  const status = { unavailable: 404, failed: 502, limited: 429, exhausted: 410, restart: 400 }[kind];
   const message = {
+    restart: "Rouvrez le lien de partage et relancez le téléchargement depuis Fugace.",
     unavailable: "Le lien est invalide, a expiré ou a été révoqué.",
     failed: "Le téléchargement est momentanément indisponible. Réessayez.",
     limited: "Trop de demandes. Réessayez dans quelques instants.",
