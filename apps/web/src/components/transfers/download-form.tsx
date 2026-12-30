@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 interface DownloadFormProps {
   children: ReactNode;
@@ -15,31 +15,55 @@ export function DownloadForm({
   onExhausted,
   onError,
 }: DownloadFormProps) {
-  const target = useId();
-  const [requested, setRequested] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [phase, setPhase] = useState<"idle" | "preparing" | "requested">("idle");
+
+  async function download(button: HTMLButtonElement) {
+    if (phase === "preparing" || window.location.hash !== `#${token}`) return;
+    const archive = button.name === "archive";
+    const path = archive ? "/api/transfers/archive" : "/api/transfers/download";
+    const body = new URLSearchParams({ token });
+    if (!archive) body.set("fileIndex", button.value);
+    onError("");
+    setPhase("preparing");
+    try {
+      // A mobile download manager can reopen only the URL, without the POST body.
+      const response = await fetch(`${path}?prepare=1`, { method: "POST", body, redirect: "error" });
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/json")) {
+        await response.body?.cancel();
+        throw new Error("Cannot prepare download");
+      }
+      const { ticket } = await response.json();
+      if (typeof ticket !== "string" || !ticket) throw new Error("Missing download ticket");
+      if (!frame.current || window.location.hash !== `#${token}`) {
+        setPhase("idle");
+        return;
+      }
+      frame.current.src = `${path}?ticket=${encodeURIComponent(ticket)}`;
+      setPhase("requested");
+    } catch {
+      setPhase("idle");
+      onError("Impossible de préparer le téléchargement. Réessayez.");
+    }
+  }
 
   return (
     <form
-      action="/api/transfers/download"
       className="contents"
       method="post"
-      target={target}
       onSubmit={(event) => {
-        if (window.location.hash !== `#${token}`) {
-          event.preventDefault();
-          return;
-        }
-        onError("");
-        setRequested(true);
+        event.preventDefault();
+        const button = (event.nativeEvent as SubmitEvent).submitter;
+        if (button instanceof HTMLButtonElement) void download(button);
       }}
     >
-      <input type="hidden" name="token" value={token} />
       {children}
       <p role="status" className="sr-only">
-        {requested ? "Téléchargement demandé." : ""}
+        {phase === "preparing" && "Préparation du téléchargement…"}
+        {phase === "requested" && "Téléchargement demandé."}
       </p>
       <iframe
-        name={target}
+        ref={frame}
         title="Téléchargement"
         sandbox="allow-same-origin allow-downloads"
         hidden
@@ -52,7 +76,7 @@ export function DownloadForm({
           ) {
             return;
           }
-          setRequested(false);
+          setPhase("idle");
           if (result.querySelector('[data-archive-error="unavailable"]')) {
             onUnavailable();
           } else if (result.querySelector('[data-archive-error="exhausted"]')) {
