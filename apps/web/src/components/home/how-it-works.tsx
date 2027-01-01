@@ -56,7 +56,7 @@ export function HowItWorks() {
 
         <div ref={stepsRef} className="relative mx-auto mt-12 max-w-[60rem] sm:mt-16 lg:mt-20">
           <ol className="transfer-steps-list grid gap-y-16 sm:gap-y-24 lg:gap-y-30">
-            {steps.map(({ anchor, title, detail, Preview }) => (
+            {steps.map(({ anchor, title, detail, Preview }, index) => (
               <li
                 key={anchor}
                 className="grid place-items-center gap-7 md:grid-cols-2 md:gap-x-14 lg:gap-x-16"
@@ -67,6 +67,12 @@ export function HowItWorks() {
                     anchor === "share" && "md:order-last",
                   )}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 block font-serif text-[clamp(2.5rem,3.8vw,3.5rem)] leading-[0.85] tracking-[-0.035em] text-primary/80 italic md:mb-4"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                   <h3 className="mx-auto text-[clamp(2rem,4vw,3.8rem)] leading-[1.02] font-semibold tracking-[-0.061em] md:max-w-[12ch]">
                     {title}
                   </h3>
@@ -85,7 +91,10 @@ export function HowItWorks() {
                 <div
                   aria-hidden="true"
                   data-transfer-preview={anchor}
-                  className="relative grid aspect-[1.45] w-full min-w-0 place-items-center sm:aspect-[1.65]"
+                  className={cn(
+                    "relative grid w-full min-w-0 place-items-center",
+                    anchor === "share" ? "py-3 md:py-0" : "aspect-[1.45] sm:aspect-[1.65]",
+                  )}
                 >
                   <Preview />
                 </div>

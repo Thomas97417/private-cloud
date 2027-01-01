@@ -3,7 +3,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.upload-preview-pending, .upload-preview-confirmed, .share-preview-file, .share-preview-qr) {
+  :is(.upload-preview-pending, .upload-preview-confirmed, .share-preview-confirmed, .share-preview-file, .share-preview-qr) {
     transition: opacity 200ms ease-out;
   }
 
@@ -15,7 +15,7 @@
     opacity: 1;
   }
 
-  [data-transfer-status="waiting"] .upload-preview-confirmed {
+  [data-transfer-status="waiting"] :is(.upload-preview-confirmed, .share-preview-confirmed) {
     opacity: 0;
   }
 

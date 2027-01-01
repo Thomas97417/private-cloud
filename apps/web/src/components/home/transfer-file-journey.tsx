@@ -1,12 +1,55 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { RefObject } from "react";
 
 import { useTransferPreviewMotion } from "./transfer-preview-motion";
+
+function TransferFilament() {
+  const id = useId();
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible text-primary"
+      fill="none"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="currentColor" stopOpacity="0.35" />
+          <stop offset="0.44" stopColor="currentColor" stopOpacity="0.85" />
+          <stop offset="0.56" stopColor="currentColor" className="text-hero-accent" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      {["share", "receive"].map((destination) => (
+        <g key={destination} data-transfer-line={destination} className="stroke-primary/25">
+          <path id={`${id}-${destination}`} pathLength={1} />
+          <use
+            href={`#${id}-${destination}`}
+            stroke={`url(#${id})`}
+            strokeDasharray="1"
+            strokeDashoffset="1"
+            className="drop-shadow-[0_0_4px_var(--primary)]"
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export function TransferFileJourney({ stepsRef }: { stepsRef: RefObject<HTMLDivElement | null> }) {
   const fileRef = useRef<HTMLDivElement>(null);
   useTransferPreviewMotion(stepsRef, fileRef);
 
+  return (
+    <>
+      <TransferFilament />
+      <TravelingFile fileRef={fileRef} />
+    </>
+  );
+}
+
+function TravelingFile({ fileRef }: { fileRef: RefObject<HTMLDivElement | null> }) {
   return (
     <div
       ref={fileRef}
