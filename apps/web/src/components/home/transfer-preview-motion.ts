@@ -1,29 +1,18 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 
-import { center, clampProgress, journeyPosition, uploadPosition } from "./transfer-journey-path";
+import {
+  center,
+  clampProgress,
+  connectStops,
+  ease,
+  findStop,
+  uploadPosition,
+} from "./transfer-journey-path";
 
 const flightDurations = [650, 1140, 1080] as const;
 const sharePause = 280;
 const viewportInset = 22;
-
-function findStop(steps: HTMLElement, name: string) {
-  const preview = steps.querySelector<HTMLElement>(`[data-transfer-preview="${name}"]`);
-  const target = preview?.querySelector("[data-transfer-target]");
-  const row = preview?.closest("li");
-  if (!preview || !target || !row) return null;
-
-  return {
-    preview,
-    target,
-    row,
-    measure: () => ({
-      ...center(target),
-      preview: preview.getBoundingClientRect(),
-      row: row.getBoundingClientRect(),
-    }),
-  };
-}
 
 export function useTransferPreviewMotion(
   stepsRef: RefObject<HTMLDivElement | null>,
@@ -41,7 +30,12 @@ export function useTransferPreviewMotion(
     const downloadPanel = receive?.preview.querySelector(".receive-preview-panel");
     if (!phone || !send || !share || !receive || !downloadPanel) return;
 
+    const toShare = connectStops(steps, send, share);
+    const toReceive = connectStops(steps, share, receive);
+    if (!toShare || !toReceive) return;
+
     const stops = [send, share, receive];
+    const lines = [null, toShare, toReceive];
     const markers = [phone, ...stops.map(({ target }) => target)];
     const header = document.querySelector<HTMLElement>(".site-header");
     const viewport = window.visualViewport;
@@ -59,11 +53,13 @@ export function useTransferPreviewMotion(
       window.clearTimeout(pause);
       pause = 0;
       for (const { preview } of stops) preview.dataset.transferStatus = "waiting";
+      for (const line of lines) line?.illuminate(0);
     };
 
     const arrive = (count: number) => {
-      for (const { preview } of stops.slice(completed, count)) {
-        preview.dataset.transferStatus = "arrived";
+      for (let i = completed; i < count; i++) {
+        stops[i].preview.dataset.transferStatus = "arrived";
+        lines[i]?.illuminate(1);
       }
       completed = count;
     };
@@ -73,6 +69,13 @@ export function useTransferPreviewMotion(
       if (preference.matches) return;
 
       const bounds = steps.getBoundingClientRect();
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      if (bounds.top >= viewportBottom) {
+        if (completed > 0 || flight) reset();
+        return;
+      }
+
       if (flight) {
         const { index, startedAt } = flight;
         const progress = clampProgress((now - startedAt) / flightDurations[index]);
@@ -91,23 +94,19 @@ export function useTransferPreviewMotion(
           return;
         }
 
-        const target = stops[index].measure();
-        const position = index === 0
-          ? uploadPosition(center(phone), target, progress)
-          : journeyPosition(stops[index - 1].measure(), target, progress, bounds.right);
+        const movement = ease(progress);
+        const line = lines[index];
+        const position = line
+          ? line.position(movement)
+          : uploadPosition(center(phone), center(send.target), movement, bounds);
+        line?.illuminate(movement);
         const lift = Math.sin(Math.PI * progress);
         file.style.opacity = String(Math.min(1, progress * 10, (1 - progress) * 10));
-        file.style.transform = `translate3d(${position.x - bounds.left}px, ${position.y - bounds.top}px, 0) rotate(${(progress * 24 - 12) * lift}deg) scale(${0.72 + lift * 0.28})`;
+        file.style.transform = `translate3d(${position.x}px, ${position.y}px, 0) rotate(${(progress * 24 - 12) * lift}deg) scale(${0.72 + lift * 0.28})`;
         schedule();
         return;
       }
 
-      const viewportTop = viewport?.offsetTop ?? 0;
-      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-      if (bounds.top >= viewportBottom) {
-        if (completed > 0) reset();
-        return;
-      }
       if (completed === stops.length || pause) return;
 
       const top = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0) + viewportInset;
@@ -115,25 +114,19 @@ export function useTransferPreviewMotion(
       const left = viewport?.offsetLeft ?? 0;
       const right = left + (viewport?.width ?? window.innerWidth);
       const points = markers.map(center);
-      const downloadBottom = downloadPanel.getBoundingClientRect().bottom;
 
-      // Start at the pair in view if the visitor scrolled past an earlier flight.
-      const next = stops.findIndex((stop, index) => {
-        if (index < completed) return false;
-        const from = points[index];
-        const to = points[index + 1];
-        if (from.x < left || from.x > right || to.x < left || to.x > right) return false;
-        if (to.y < top || to.y > bottom) return false;
-        if (stop === receive && downloadBottom > viewportBottom - 8) return false;
+      // Keep the trail lit if a fast scroll skipped a destination.
+      while (completed < stops.length && points[completed + 1].y < top) arrive(completed + 1);
+      if (completed === stops.length) return;
 
-        // On short screens the source may have left the viewport before the destination fits.
-        const end = stop === receive ? downloadBottom : to.y;
-        return from.y >= top || end - from.y >= bottom - top;
-      });
-      if (next < 0) return;
+      const from = points[completed];
+      const to = points[completed + 1];
+      if (from.x < left || from.x > right || to.x < left || to.x > right || to.y > bottom) return;
+      if (stops[completed] === receive && downloadPanel.getBoundingClientRect().bottom > viewportBottom - 8) {
+        return;
+      }
 
-      arrive(next);
-      flight = { index: next, startedAt: now };
+      flight = { index: completed, startedAt: now };
       schedule();
     };
 
@@ -143,12 +136,21 @@ export function useTransferPreviewMotion(
 
     function updatePreference() {
       reset();
-      schedule();
+      if (preference.matches) arrive(stops.length);
+      else schedule();
     }
 
-    const dimensions = new ResizeObserver(schedule);
+    const dimensions = new ResizeObserver(() => {
+      const bounds = steps.getBoundingClientRect();
+      for (const line of lines) line?.measure(bounds);
+      schedule();
+    });
     dimensions.observe(steps);
-    for (const { row } of stops) dimensions.observe(row);
+    for (const { row, preview, target } of stops) {
+      dimensions.observe(row);
+      dimensions.observe(preview);
+      dimensions.observe(target);
+    }
     if (header) dimensions.observe(header);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);

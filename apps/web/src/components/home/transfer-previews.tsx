@@ -1,6 +1,7 @@
-import { Check, FileText, Link2, Upload } from "lucide-react";
+import { Check, FileText, Hash, Link2, Upload } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { transferExample } from "./transfer-example";
 import { TransferPhone } from "./transfer-phone";
@@ -38,33 +39,50 @@ export function UploadPreview() {
 
 export function SharePreview() {
   return (
-    <div className={cn(panel, "flex w-[91%] max-w-[22rem] items-center gap-3 p-3 sm:gap-4 sm:p-4")}>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <Link2 className="size-4 shrink-0 text-primary sm:size-5" strokeWidth={1.65} />
-          <p className="text-xs leading-tight font-semibold sm:text-sm">Lien de transfert</p>
-        </div>
-        <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
+    <div className="w-[94%] max-w-[25rem] [container-type:inline-size]">
+      <Card
+        className={cn(
+          panel,
+          "gap-[4.5cqw] rounded-[5.5cqw] border-primary/25 bg-linear-to-br from-primary/10 to-transparent p-[5cqw] sm:py-[5cqw]",
+        )}
+      >
+        <div className="flex items-center gap-[3cqw] border-b border-primary/15 pb-[4cqw]">
           <span
             data-transfer-target=""
-            className="share-preview-file grid size-6 shrink-0 place-items-center rounded-md bg-accent text-primary sm:size-7"
+            className="share-preview-file grid size-[10cqw] shrink-0 place-items-center rounded-[2.8cqw] bg-primary/15 text-hero-accent"
           >
-            <FileText className="size-3.5 sm:size-4" strokeWidth={1.65} />
+            <FileText className="size-[5.5cqw]" strokeWidth={1.65} />
           </span>
-          <p className="text-xs leading-tight text-muted-foreground [overflow-wrap:anywhere]">
-            {transferExample.name}
-          </p>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[4cqw] font-semibold">{transferExample.name}</p>
+            <p className="mt-[0.5cqw] text-[3.3cqw] text-muted-foreground">{transferExample.size}</p>
+          </div>
+          <Check className="share-preview-confirmed size-[5cqw] text-primary" />
         </div>
-      </div>
-      <div className="shrink-0 rounded-xl border border-primary/15 bg-[#fffefa] p-2 sm:p-2.5">
-        <QRCodeSVG
-          value="Fugace"
-          size={64}
-          fgColor="#452282"
-          bgColor="#fffefa"
-          className="share-preview-qr size-[clamp(2.5rem,5vw,4rem)]"
-        />
-      </div>
+        <div className="flex items-center gap-[5cqw]">
+          <div className="min-w-0 flex-1 text-[max(0.6875rem,3.8cqw)] leading-tight">
+            <p className="flex items-center gap-[1.5cqw] text-[max(0.625rem,3.3cqw)] text-muted-foreground">
+              <Link2 className="size-[4cqw] text-primary" /> Lien de partage
+            </p>
+            <p className="mt-[1cqw] truncate font-medium">{transferExample.link}</p>
+            <p className="mt-[4cqw] flex items-center gap-[1.5cqw] text-[max(0.625rem,3.3cqw)] text-muted-foreground">
+              <Hash className="size-[4cqw] text-primary" /> Code de transfert
+            </p>
+            <code className="mt-[1cqw] block font-semibold whitespace-nowrap text-hero-accent uppercase">
+              {transferExample.code}
+            </code>
+          </div>
+          <div className="shrink-0 rounded-[3.5cqw] bg-[#fffefa] p-[2.5cqw]">
+            <QRCodeSVG
+              value={transferExample.qrUrl}
+              size={96}
+              fgColor="#452282"
+              bgColor="#fffefa"
+              className="share-preview-qr size-[22cqw]"
+            />
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

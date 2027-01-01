@@ -29,10 +29,6 @@
   .transfer-steps-list {
     row-gap: clamp(1.75rem, 8svh, 4rem);
   }
-
-  .transfer-steps-list [data-transfer-preview="share"] {
-    max-block-size: clamp(8rem, 33svh, 10rem);
-  }
 }
 
 /* Leave room for the PDF to cross between columns on short screens. */
